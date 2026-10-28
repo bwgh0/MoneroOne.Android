@@ -84,6 +84,9 @@ android {
             excludes += "lib/x86/libtor.so"
         }
     }
+
+    // Device tests read the same seed vectors as the unit tests (and iOS).
+    sourceSets.getByName("androidTest").resources.srcDir("src/test/resources")
 }
 
 dependencies {
