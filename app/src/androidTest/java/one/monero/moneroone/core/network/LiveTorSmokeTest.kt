@@ -97,7 +97,7 @@ class LiveTorSmokeTest {
     private fun withTorRoute(block: suspend () -> Unit) = runBlocking<Unit> {
         val original = TorNetwork.current
         try {
-            TorNetwork.save(TorConfig(true, proxy!!))
+            TorNetwork.save(TorConfig(true, proxy!!, TorMode.Custom))
             block()
         } finally { TorNetwork.save(original) }
     }

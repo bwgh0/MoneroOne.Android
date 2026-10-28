@@ -195,6 +195,7 @@
     <string name="l10n_british_pound_9bc3c68e" formatted="false">"İngiliz Sterlini"</string>
     <string name="l10n_broadcast_failed_s_99ac586d" formatted="false">"Yayınlama başarısız oldu: %1$s"</string>
     <string name="l10n_broadcasting_01aaf862" formatted="false">"Yayınlanıyor…"</string>
+    <string name="l10n_built_in_1f439481" formatted="false">"Yerleşik"</string>
     <string name="l10n_but_a_rating_really_helps_people_find_monero_one_i_ll_n_5af2ce08" formatted="false">"Ama bir puan, insanların Monero One\'ı bulmasına gerçekten yardımcı oluyor. Bir daha asla istemeyeceğim."</string>
     <string name="l10n_camera_permission_required_9407beac" formatted="false">"Kamera izni gerekli"</string>
     <string name="l10n_camera_input_not_supported_55e44330" formatted="false">"Kamera girişi desteklenmiyor"</string>
@@ -270,8 +271,10 @@
     <string name="l10n_confirmed_fe00b67b" formatted="false">"Onaylandı"</string>
     <string name="l10n_connect_trezor_acbbb3c5" formatted="false">"Trezor\'u Bağla"</string>
     <string name="l10n_connect_your_hardware_device_to_sign_this_transaction_b6ba9d1c" formatted="false">"Bu işlemi imzalamak için donanım aygıtınızı bağlayın."</string>
+    <string name="l10n_connected_to_tor_0a45782d" formatted="false">"Tor’a bağlandı"</string>
     <string name="l10n_connecting_d403c686" formatted="false">"Bağlanıyor"</string>
     <string name="l10n_connecting_to_monero_network_027b5946" formatted="false">"Monero ağına bağlanıyor"</string>
+    <string name="l10n_connecting_to_tor_s_72bcdf0f" formatted="false">"Tor’a bağlanıyor… %%%s"</string>
     <string name="l10n_connecting_5f04ae9e" formatted="false">"Bağlanıyor…"</string>
     <string name="l10n_connecting_72021eb7" formatted="false">"Bağlanıyor…"</string>
     <string name="l10n_connection_639a40e8" formatted="false">"Bağlantı"</string>
@@ -360,6 +363,7 @@
     <string name="l10n_custom_494ca78f" formatted="false">"Özel"</string>
     <string name="l10n_custom_node_cceacba3" formatted="false">"Uzak Düğüm"</string>
     <string name="l10n_custom_nodes_f6cf1837" formatted="false">"Özel düğümler"</string>
+    <string name="l10n_custom_proxy_3dccb927" formatted="false">"Özel proxy"</string>
     <string name="l10n_dnssec_check_failed_someone_may_have_changed_this_answe_577e9bb5" formatted="false">"DNSSEC denetimi başarısız oldu. Bu yanıtı biri değiştirmiş olabilir."</string>
     <string name="l10n_dnssec_off_990dc782" formatted="false">"DNSSEC kapalı"</string>
     <string name="l10n_dnssec_valid_29c0c46e" formatted="false">"DNSSEC geçerli"</string>
@@ -630,6 +634,7 @@
     <string name="l10n_monero_one_is_a_self_custody_wallet_your_seed_phrase_is_3a95ff43" formatted="false">"Monero One, anahtarların yalnızca sizde olduğu bir cüzdandır (self-custody). Fonlarınıza erişmenin tek yolu kurtarma ifadenizdir. Onu sizin için kurtaramayız."</string>
     <string name="l10n_monero_one_is_open_source_you_can_verify_exactly_how_lo_4560ff4d" formatted="false">"Monero One açık kaynaktır. Konumun nasıl kullanıldığını kodda tam olarak doğrulayabilirsiniz."</string>
     <string name="l10n_monero_one_names_come_in_a_later_update_f8c2a952" formatted="false">"Monero One adları sonraki bir güncellemeyle gelecek"</string>
+    <string name="l10n_monero_one_runs_tor_itself_wallet_sync_prices_and_name__1fcbead7" formatted="false">"Monero One, Tor’u kendisi çalıştırır. Cüzdan eşzamanlama, fiyatlar ve ad aramaları Tor üzerinden geçer."</string>
     <string name="l10n_monero_one_switches_language_the_next_time_it_opens_907ff7de" formatted="false">"Monero One bir sonraki açılışta dili değiştirir."</string>
     <string name="l10n_monero_price_38751a53" formatted="false">"Monero Fiyatı"</string>
     <string name="l10n_monero_view_only_wallet_27bc3604" formatted="false">"Monero Yalnızca Görüntüleme Cüzdanı"</string>
@@ -1191,6 +1196,7 @@
     <string name="l10n_tor_nodes_064c373a" formatted="false">"Tor düğümleri"</string>
     <string name="l10n_tor_proxy_f1738d98" formatted="false">"Tor Proxy\'si"</string>
     <string name="l10n_tor_proxy_required_681efdb1" formatted="false">"Tor Proxy\'si Gerekli"</string>
+    <string name="l10n_tor_could_not_connect_no_node_will_connect_until_it_doe_931d1ca1" formatted="false">"Tor bağlanamadı. Bağlanana kadar hiçbir düğüm bağlanmaz."</string>
     <string name="l10n_total_c9b3c382" formatted="false">"Toplam"</string>
     <string name="l10n_touch_id_34c9675f" formatted="false">"Touch ID"</string>
     <string name="l10n_transaction_failed_9c5c6ed9" formatted="false">"İşlem Başarısız"</string>

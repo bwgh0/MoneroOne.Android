@@ -195,6 +195,7 @@
     <string name="l10n_british_pound_9bc3c68e" formatted="false">"Libra esterlina"</string>
     <string name="l10n_broadcast_failed_s_99ac586d" formatted="false">"Falha na transmissão: %1$s"</string>
     <string name="l10n_broadcasting_01aaf862" formatted="false">"Transmitindo…"</string>
+    <string name="l10n_built_in_1f439481" formatted="false">"Integrado"</string>
     <string name="l10n_but_a_rating_really_helps_people_find_monero_one_i_ll_n_5af2ce08" formatted="false">"Mas uma avaliação ajuda muito as pessoas a encontrarem o Monero One. Nunca mais vou pedir."</string>
     <string name="l10n_camera_permission_required_9407beac" formatted="false">"Permissão de câmera necessária"</string>
     <string name="l10n_camera_input_not_supported_55e44330" formatted="false">"Entrada de câmera não compatível"</string>
@@ -270,8 +271,10 @@
     <string name="l10n_confirmed_fe00b67b" formatted="false">"Confirmada"</string>
     <string name="l10n_connect_trezor_acbbb3c5" formatted="false">"Conectar Trezor"</string>
     <string name="l10n_connect_your_hardware_device_to_sign_this_transaction_b6ba9d1c" formatted="false">"Conecte seu dispositivo de hardware para assinar esta transação."</string>
+    <string name="l10n_connected_to_tor_0a45782d" formatted="false">"Conectado ao Tor"</string>
     <string name="l10n_connecting_d403c686" formatted="false">"Conectando"</string>
     <string name="l10n_connecting_to_monero_network_027b5946" formatted="false">"Conectando à rede Monero"</string>
+    <string name="l10n_connecting_to_tor_s_72bcdf0f" formatted="false">"Conectando ao Tor… %s%%"</string>
     <string name="l10n_connecting_5f04ae9e" formatted="false">"Conectando…"</string>
     <string name="l10n_connecting_72021eb7" formatted="false">"Conectando…"</string>
     <string name="l10n_connection_639a40e8" formatted="false">"Conexão"</string>
@@ -360,6 +363,7 @@
     <string name="l10n_custom_494ca78f" formatted="false">"Personalizado"</string>
     <string name="l10n_custom_node_cceacba3" formatted="false">"Nó Remoto"</string>
     <string name="l10n_custom_nodes_f6cf1837" formatted="false">"Nós personalizados"</string>
+    <string name="l10n_custom_proxy_3dccb927" formatted="false">"Proxy personalizado"</string>
     <string name="l10n_dnssec_check_failed_someone_may_have_changed_this_answe_577e9bb5" formatted="false">"A verificação DNSSEC falhou. Alguém pode ter alterado esta resposta."</string>
     <string name="l10n_dnssec_off_990dc782" formatted="false">"DNSSEC desativado"</string>
     <string name="l10n_dnssec_valid_29c0c46e" formatted="false">"DNSSEC válido"</string>
@@ -630,6 +634,7 @@
     <string name="l10n_monero_one_is_a_self_custody_wallet_your_seed_phrase_is_3a95ff43" formatted="false">"O Monero One é uma carteira de autocustódia. Sua frase-semente é a única forma de acessar seus fundos. Não podemos recuperá-la para você."</string>
     <string name="l10n_monero_one_is_open_source_you_can_verify_exactly_how_lo_4560ff4d" formatted="false">"O Monero One tem código aberto. Você pode verificar no código exatamente como a localização é usada."</string>
     <string name="l10n_monero_one_names_come_in_a_later_update_f8c2a952" formatted="false">"Os nomes Monero One chegam em uma atualização futura"</string>
+    <string name="l10n_monero_one_runs_tor_itself_wallet_sync_prices_and_name__1fcbead7" formatted="false">"O Monero One executa o Tor por conta própria. A sincronização da carteira, os preços e as buscas de nomes passam por ele."</string>
     <string name="l10n_monero_one_switches_language_the_next_time_it_opens_907ff7de" formatted="false">"O Monero One mudará de idioma na próxima vez que for aberto."</string>
     <string name="l10n_monero_price_38751a53" formatted="false">"Preço do Monero"</string>
     <string name="l10n_monero_view_only_wallet_27bc3604" formatted="false">"Carteira Somente Leitura do Monero"</string>
@@ -1191,6 +1196,7 @@
     <string name="l10n_tor_nodes_064c373a" formatted="false">"Nós Tor"</string>
     <string name="l10n_tor_proxy_f1738d98" formatted="false">"Proxy Tor"</string>
     <string name="l10n_tor_proxy_required_681efdb1" formatted="false">"Proxy Tor Necessário"</string>
+    <string name="l10n_tor_could_not_connect_no_node_will_connect_until_it_doe_931d1ca1" formatted="false">"Não foi possível conectar ao Tor. Nenhum nó vai se conectar até que isso aconteça."</string>
     <string name="l10n_total_c9b3c382" formatted="false">"Total"</string>
     <string name="l10n_touch_id_34c9675f" formatted="false">"Touch ID"</string>
     <string name="l10n_transaction_failed_9c5c6ed9" formatted="false">"Falha na Transação"</string>

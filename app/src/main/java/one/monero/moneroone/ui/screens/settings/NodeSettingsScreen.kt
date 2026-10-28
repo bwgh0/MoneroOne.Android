@@ -170,6 +170,7 @@ fun NodeSettingsScreen(
     val customTls = remember { CustomNodeTls(prefs) }
     var benchmarkAttempt by remember { mutableIntStateOf(0) }
     val torConfig by TorNetwork.config.collectAsState()
+    val builtInTor by BuiltInTor.state.collectAsState()
     val json = remember { Json { ignoreUnknownKeys = true } }
 
     val customNodes = remember { mutableStateListOf<NodeInfo>() }
@@ -217,6 +218,8 @@ fun NodeSettingsScreen(
     LaunchedEffect(customNodes.map { Triple(it.uri, it.hasCredentials, it.tls) }, torConfig, benchmarkAttempt) {
         isBenchmarking = true
         latencyMap.clear()
+        // Built-in Tor has not bootstrapped: no node can answer yet. The rows wait for Tor's route.
+        if (torConfig.waitsForTor) return@LaunchedEffect
         val allNodes = (DEFAULT_NODES + DefaultNodes.TOR.map { NodeInfo(it.uri, it.name, true) } + customNodes)
             .filter { torConfig.enabled || !isOnionNode(it.uri) }
         val results = allNodes.map { node ->
@@ -433,7 +436,7 @@ fun NodeSettingsScreen(
         }
 
         // After the node lists, as on iOS. Every change reconnects the wallet on the new route.
-        TorProxySection(torConfig, onRetry = { benchmarkAttempt++; onNodeChanged() }) { next ->
+        TorProxySection(torConfig, builtInTor, onRetry = { benchmarkAttempt++; onNodeChanged() }) { next ->
             if (!next.enabled && isOnionNode(selectedNode)) {
                 selectedNode = DefaultNodes.TOR_OFF_FALLBACK
                 prefs.edit().putString("selected_node", selectedNode).apply()

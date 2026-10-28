@@ -195,6 +195,7 @@
     <string name="l10n_british_pound_9bc3c68e" formatted="false">"Brits pond"</string>
     <string name="l10n_broadcast_failed_s_99ac586d" formatted="false">"Uitzenden mislukt: %1$s"</string>
     <string name="l10n_broadcasting_01aaf862" formatted="false">"Uitzenden…"</string>
+    <string name="l10n_built_in_1f439481" formatted="false">"Ingebouwd"</string>
     <string name="l10n_but_a_rating_really_helps_people_find_monero_one_i_ll_n_5af2ce08" formatted="false">"Maar een beoordeling helpt mensen echt om Monero One te vinden. Ik vraag het nooit meer."</string>
     <string name="l10n_camera_permission_required_9407beac" formatted="false">"Cameratoestemming vereist"</string>
     <string name="l10n_camera_input_not_supported_55e44330" formatted="false">"Camera-invoer wordt niet ondersteund"</string>
@@ -270,8 +271,10 @@
     <string name="l10n_confirmed_fe00b67b" formatted="false">"Bevestigd"</string>
     <string name="l10n_connect_trezor_acbbb3c5" formatted="false">"Verbind Trezor"</string>
     <string name="l10n_connect_your_hardware_device_to_sign_this_transaction_b6ba9d1c" formatted="false">"Verbind je hardwareapparaat om deze transactie te ondertekenen."</string>
+    <string name="l10n_connected_to_tor_0a45782d" formatted="false">"Verbonden met Tor"</string>
     <string name="l10n_connecting_d403c686" formatted="false">"Verbinden"</string>
     <string name="l10n_connecting_to_monero_network_027b5946" formatted="false">"Verbinden met het Monero-netwerk"</string>
+    <string name="l10n_connecting_to_tor_s_72bcdf0f" formatted="false">"Verbinden met Tor… %s%%"</string>
     <string name="l10n_connecting_5f04ae9e" formatted="false">"Verbinden…"</string>
     <string name="l10n_connecting_72021eb7" formatted="false">"Verbinden…"</string>
     <string name="l10n_connection_639a40e8" formatted="false">"Verbinding"</string>
@@ -360,6 +363,7 @@
     <string name="l10n_custom_494ca78f" formatted="false">"Aangepast"</string>
     <string name="l10n_custom_node_cceacba3" formatted="false">"Externe node"</string>
     <string name="l10n_custom_nodes_f6cf1837" formatted="false">"Eigen nodes"</string>
+    <string name="l10n_custom_proxy_3dccb927" formatted="false">"Eigen proxy"</string>
     <string name="l10n_dnssec_check_failed_someone_may_have_changed_this_answe_577e9bb5" formatted="false">"DNSSEC-controle mislukt. Iemand heeft dit antwoord mogelijk gewijzigd."</string>
     <string name="l10n_dnssec_off_990dc782" formatted="false">"DNSSEC uit"</string>
     <string name="l10n_dnssec_valid_29c0c46e" formatted="false">"DNSSEC geldig"</string>
@@ -630,6 +634,7 @@
     <string name="l10n_monero_one_is_a_self_custody_wallet_your_seed_phrase_is_3a95ff43" formatted="false">"Monero One is een portemonnee in eigen beheer. Je seedzin is de enige toegang tot je tegoed. Wij kunnen hem niet voor je herstellen."</string>
     <string name="l10n_monero_one_is_open_source_you_can_verify_exactly_how_lo_4560ff4d" formatted="false">"Monero One is open source. In de code kun je precies controleren hoe locatie wordt gebruikt."</string>
     <string name="l10n_monero_one_names_come_in_a_later_update_f8c2a952" formatted="false">"Monero One-namen komen in een latere update"</string>
+    <string name="l10n_monero_one_runs_tor_itself_wallet_sync_prices_and_name__1fcbead7" formatted="false">"Monero One draait Tor zelf. De synchronisatie van je portemonnee, prijzen en naamopzoekingen lopen erdoorheen."</string>
     <string name="l10n_monero_one_switches_language_the_next_time_it_opens_907ff7de" formatted="false">"Monero One wisselt van taal als je de app de volgende keer opent."</string>
     <string name="l10n_monero_price_38751a53" formatted="false">"Monero-prijs"</string>
     <string name="l10n_monero_view_only_wallet_27bc3604" formatted="false">"Alleen-lezen portemonnee voor Monero"</string>
@@ -1191,6 +1196,7 @@
     <string name="l10n_tor_nodes_064c373a" formatted="false">"Tor-nodes"</string>
     <string name="l10n_tor_proxy_f1738d98" formatted="false">"Tor-proxy"</string>
     <string name="l10n_tor_proxy_required_681efdb1" formatted="false">"Tor-proxy vereist"</string>
+    <string name="l10n_tor_could_not_connect_no_node_will_connect_until_it_doe_931d1ca1" formatted="false">"Tor kon geen verbinding maken. Tot dat lukt, maakt geen enkele node verbinding."</string>
     <string name="l10n_total_c9b3c382" formatted="false">"Totaal"</string>
     <string name="l10n_touch_id_34c9675f" formatted="false">"Touch ID"</string>
     <string name="l10n_transaction_failed_9c5c6ed9" formatted="false">"Transactie mislukt"</string>

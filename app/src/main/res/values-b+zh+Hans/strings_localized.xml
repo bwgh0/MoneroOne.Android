@@ -195,6 +195,7 @@
     <string name="l10n_british_pound_9bc3c68e" formatted="false">"英镑"</string>
     <string name="l10n_broadcast_failed_s_99ac586d" formatted="false">"广播失败：%1$s"</string>
     <string name="l10n_broadcasting_01aaf862" formatted="false">"正在广播…"</string>
+    <string name="l10n_built_in_1f439481" formatted="false">"内置"</string>
     <string name="l10n_but_a_rating_really_helps_people_find_monero_one_i_ll_n_5af2ce08" formatted="false">"但评分真的能帮助更多人找到 Monero One。我保证不会再问了。"</string>
     <string name="l10n_camera_permission_required_9407beac" formatted="false">"需要相机权限"</string>
     <string name="l10n_camera_input_not_supported_55e44330" formatted="false">"不支持相机输入"</string>
@@ -270,8 +271,10 @@
     <string name="l10n_confirmed_fe00b67b" formatted="false">"已确认"</string>
     <string name="l10n_connect_trezor_acbbb3c5" formatted="false">"连接 Trezor"</string>
     <string name="l10n_connect_your_hardware_device_to_sign_this_transaction_b6ba9d1c" formatted="false">"连接你的硬件设备以签署此交易。"</string>
+    <string name="l10n_connected_to_tor_0a45782d" formatted="false">"已连接到 Tor"</string>
     <string name="l10n_connecting_d403c686" formatted="false">"正在连接"</string>
     <string name="l10n_connecting_to_monero_network_027b5946" formatted="false">"正在连接 Monero 网络"</string>
+    <string name="l10n_connecting_to_tor_s_72bcdf0f" formatted="false">"正在连接 Tor…%s%%"</string>
     <string name="l10n_connecting_5f04ae9e" formatted="false">"正在连接…"</string>
     <string name="l10n_connecting_72021eb7" formatted="false">"正在连接…"</string>
     <string name="l10n_connection_639a40e8" formatted="false">"连接"</string>
@@ -360,6 +363,7 @@
     <string name="l10n_custom_494ca78f" formatted="false">"自定义"</string>
     <string name="l10n_custom_node_cceacba3" formatted="false">"远程节点"</string>
     <string name="l10n_custom_nodes_f6cf1837" formatted="false">"自定义节点"</string>
+    <string name="l10n_custom_proxy_3dccb927" formatted="false">"自定义代理"</string>
     <string name="l10n_dnssec_check_failed_someone_may_have_changed_this_answe_577e9bb5" formatted="false">"DNSSEC 验证失败。此应答可能已被他人篡改。"</string>
     <string name="l10n_dnssec_off_990dc782" formatted="false">"DNSSEC 未启用"</string>
     <string name="l10n_dnssec_valid_29c0c46e" formatted="false">"DNSSEC 有效"</string>
@@ -630,6 +634,7 @@
     <string name="l10n_monero_one_is_a_self_custody_wallet_your_seed_phrase_is_3a95ff43" formatted="false">"Monero One 是自托管钱包。助记词是访问你资金的唯一方式。我们无法为你找回。"</string>
     <string name="l10n_monero_one_is_open_source_you_can_verify_exactly_how_lo_4560ff4d" formatted="false">"Monero One 是开源软件。你可以在代码中查证位置信息的具体使用方式。"</string>
     <string name="l10n_monero_one_names_come_in_a_later_update_f8c2a952" formatted="false">"Monero One 名称将在后续更新中推出"</string>
+    <string name="l10n_monero_one_runs_tor_itself_wallet_sync_prices_and_name__1fcbead7" formatted="false">"Monero One 自行运行 Tor。钱包同步、价格和名称查询都会经过它。"</string>
     <string name="l10n_monero_one_switches_language_the_next_time_it_opens_907ff7de" formatted="false">"Monero One 将在下次打开时切换语言。"</string>
     <string name="l10n_monero_price_38751a53" formatted="false">"Monero 价格"</string>
     <string name="l10n_monero_view_only_wallet_27bc3604" formatted="false">"Monero 只读钱包"</string>
@@ -1191,6 +1196,7 @@
     <string name="l10n_tor_nodes_064c373a" formatted="false">"Tor 节点"</string>
     <string name="l10n_tor_proxy_f1738d98" formatted="false">"Tor 代理"</string>
     <string name="l10n_tor_proxy_required_681efdb1" formatted="false">"需要 Tor 代理"</string>
+    <string name="l10n_tor_could_not_connect_no_node_will_connect_until_it_doe_931d1ca1" formatted="false">"Tor 无法连接。在它连接之前，任何节点都无法连接。"</string>
     <string name="l10n_total_c9b3c382" formatted="false">"总计"</string>
     <string name="l10n_touch_id_34c9675f" formatted="false">"触控 ID"</string>
     <string name="l10n_transaction_failed_9c5c6ed9" formatted="false">"交易失败"</string>
