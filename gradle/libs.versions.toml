@@ -24,6 +24,12 @@ vico = "1.13.1"
 okhttp = "4.12.0"
 serialization = "1.6.3"
 work = "2.10.0"
+# Built-in Tor: C tor 0.4.9.14 (Guardian Project), released 2026-10-09. Strict pin.
+# AAR SHA-256 28ff2bb6d4d42eabe57183dedd7a97fce77e8ce4b6f5af6fa03993b3ca054edd
+# (matches the Maven Central .sha512). jtorctl 0.4.5.7 SHA-256
+# 51bbed22de9fe0028095223ceeb4694d8731eda2fc01edee07b8c0c8a46681c3.
+torAndroid = { strictly = "0.4.9.14" }
+jtorctl = { strictly = "0.4.5.7" }
 glance = "1.2.0-rc01"
 
 [libraries]
@@ -103,6 +109,8 @@ androidx-glance-material3 = { group = "androidx.glance", name = "glance-material
 # Logging
 timber = { group = "com.jakewharton.timber", name = "timber", version = "5.0.1" }
 netcipher = { group = "info.guardianproject.netcipher", name = "netcipher", version = "2.1.0" }
+tor-android = { group = "info.guardianproject", name = "tor-android", version.ref = "torAndroid" }
+jtorctl = { group = "info.guardianproject", name = "jtorctl", version.ref = "jtorctl" }
 
 # HD Wallet Kit (for BIP39 mnemonic generation)
 hd-wallet-kit = { module = "com.github.horizontalsystems:hd-wallet-kit-android", version = "a74b51f3" }

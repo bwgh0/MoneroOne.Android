@@ -79,6 +79,10 @@ android {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }
+        // tor-android also has x86. The wallet library has no x86 build, so ship tor for the same ABIs only.
+        jniLibs {
+            excludes += "lib/x86/libtor.so"
+        }
     }
 }
 
@@ -155,6 +159,10 @@ dependencies {
     implementation(libs.timber)
     implementation(libs.netcipher)
 
+    // Built-in Tor. Its classes are plain Java: leave out its kotlin-stdlib 2.2, which Kotlin 2.0 cannot read.
+    implementation(libs.tor.android) { exclude(group = "org.jetbrains.kotlin", module = "kotlin-stdlib") }
+    implementation(libs.jtorctl)
+
     // HD Wallet Kit (for BIP39 mnemonic generation)
     implementation(libs.hd.wallet.kit)
 
@@ -167,3 +175,8 @@ dependencies {
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
 }
+
+// tor-android 0.4.9.14 marks itself "compile against API 37 or later" in its AAR metadata, but its
+// classes use only API 1 calls (Service, Binder, FileObserver, Intent, Log; checked with javap).
+// AGP 8.11 has no API 37, so this check is off for :app until the app moves to compileSdk 37.
+tasks.matching { it.name.startsWith("check") && it.name.endsWith("AarMetadata") }.configureEach { enabled = false }
