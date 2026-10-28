@@ -629,7 +629,6 @@
     <string name="l10n_min_dea79332" formatted="false">"Min."</string>
     <string name="l10n_monero_address_c561cf4d" formatted="false">"Monero Adresi"</string>
     <string name="l10n_monero_one_cannot_read_the_wallet_keys_on_this_iphone_s_440dd510" formatted="false">"Monero One bu iPhone\'daki cüzdan anahtarlarını okuyamıyor, bu yüzden bunları geri yüklemelidir."</string>
-    <string name="l10n_monero_one_does_not_include_tor_start_orbot_or_another__67399fa1" formatted="false">"Monero One, Tor içermez. Bu özelliği açmadan önce Orbot’u veya başka bir Tor proxy’sini başlatın."</string>
     <string name="l10n_monero_one_has_no_built_in_tor_without_orbot_or_another_f79ac3c0" formatted="false">"Monero One\'da yerleşik Tor yoktur. Orbot veya başka bir Tor uygulaması çalışmıyorsa hiçbir düğüm bağlanmaz."</string>
     <string name="l10n_monero_one_is_a_self_custody_wallet_your_seed_phrase_is_3a95ff43" formatted="false">"Monero One, anahtarların yalnızca sizde olduğu bir cüzdandır (self-custody). Fonlarınıza erişmenin tek yolu kurtarma ifadenizdir. Onu sizin için kurtaramayız."</string>
     <string name="l10n_monero_one_is_open_source_you_can_verify_exactly_how_lo_4560ff4d" formatted="false">"Monero One açık kaynaktır. Konumun nasıl kullanıldığını kodda tam olarak doğrulayabilirsiniz."</string>
@@ -956,7 +955,6 @@
     <string name="l10n_review_the_transaction_details_on_the_device_screen_e6d8886c" formatted="false">"Aygıt ekranındaki işlem ayrıntılarını inceleyin."</string>
     <string name="l10n_romanian_leu_b988a3b0" formatted="false">"Romanya Leyi"</string>
     <string name="l10n_rounded_qr_codes_4bdb3d47" formatted="false">"Yuvarlatılmış QR kodları."</string>
-    <string name="l10n_route_traffic_through_socks5_proxy_9704e8d1" formatted="false">"Trafiği SOCKS5 proxy üzerinden yönlendir"</string>
     <string name="l10n_russian_ruble_e43aeba8" formatted="false">"Rus Rublesi"</string>
     <string name="l10n_same_address_as_your_last_payment_0c07a4bf" formatted="false">"Son ödemenizdeki adresle aynı"</string>
     <string name="l10n_save_1509f561" formatted="false">"Kaydet"</string>
@@ -1071,6 +1069,7 @@
     <string name="l10n_something_went_wrong_ab827e3f" formatted="false">"Bir şeyler ters gitti"</string>
     <string name="l10n_south_korean_won_9c88b386" formatted="false">"Güney Kore Wonu"</string>
     <string name="l10n_standard_ef669154" formatted="false">"Standart"</string>
+    <string name="l10n_start_orbot_or_another_tor_proxy_before_you_choose_cust_2f7e0b8f" formatted="false">"“Özel proxy” seçeneğini seçmeden önce Orbot’u veya başka bir Tor proxy’sini başlatın."</string>
     <string name="l10n_statistics_a656107e" formatted="false">"İstatistikler"</string>
     <string name="l10n_status_920e413c" formatted="false">"Durum"</string>
     <string name="l10n_status_s_8c0b936b" formatted="false">"Durum: %1$s"</string>
@@ -1194,7 +1193,6 @@
     <string name="l10n_too_many_failed_attempts_try_again_in_ss_a7a8452c" formatted="false">"Çok fazla başarısız deneme yapıldı. %1$s sn. sonra yeniden deneyin"</string>
     <string name="l10n_tor_e7121e9f" formatted="false">"Tor"</string>
     <string name="l10n_tor_nodes_064c373a" formatted="false">"Tor düğümleri"</string>
-    <string name="l10n_tor_proxy_f1738d98" formatted="false">"Tor Proxy\'si"</string>
     <string name="l10n_tor_proxy_required_681efdb1" formatted="false">"Tor Proxy\'si Gerekli"</string>
     <string name="l10n_tor_could_not_connect_no_node_will_connect_until_it_doe_931d1ca1" formatted="false">"Tor bağlanamadı. Bağlanana kadar hiçbir düğüm bağlanmaz."</string>
     <string name="l10n_total_c9b3c382" formatted="false">"Toplam"</string>
@@ -1266,7 +1264,7 @@
     <string name="l10n_use_biometrics_11377f11" formatted="false">"Biyometri"</string>
     <string name="l10n_use_new_address_4d01a4ee" formatted="false">"Yeni adresi kullan"</string>
     <string name="l10n_use_pin_3e03ee29" formatted="false">"PIN Kullan"</string>
-    <string name="l10n_use_tor_proxy_89445203" formatted="false">"Tor Proxy\'si Kullan"</string>
+    <string name="l10n_use_tor_b0dc81f5" formatted="false">"Tor’u Kullan"</string>
     <string name="l10n_use_an_ip_address_and_port_for_example_127_0_0_1_9050_2e0d26ba" formatted="false">"Bir IP adresi ve bağlantı noktası kullanın, örneğin 127.0.0.1:9050."</string>
     <string name="l10n_use_biometrics_7827a57f" formatted="false">"Biyometri"</string>
     <string name="l10n_use_fingerprint_or_face_to_unlock_5fdb5d2e" formatted="false">"Parmak izi veya yüz ile kilidi aç"</string>
@@ -1320,6 +1318,7 @@
     <string name="l10n_wallet_name_ff5cf34a" formatted="false">"Cüzdan adı"</string>
     <string name="l10n_wallet_not_ready_please_wait_for_sync_to_complete_bd652720" formatted="false">"Cüzdan hazır değil. Eşzamanlamanın tamamlanmasını bekleyin."</string>
     <string name="l10n_wallet_sync_node_checks_and_prices_use_this_proxy_if_it_55354cd4" formatted="false">"Cüzdan eşitlemesi, düğüm kontrolleri ve fiyatlar bu proxy’yi kullanır. Kullanılamıyorsa bağlantılar çevrimdışı kalır."</string>
+    <string name="l10n_wallet_sync_prices_and_name_lookups_go_through_tor_92d44173" formatted="false">"Cüzdan eşzamanlama, fiyatlar ve ad aramaları Tor üzerinden geçer."</string>
     <string name="l10n_wallet_s_6c7a3ca8" formatted="false">"Cüzdan: %1$s"</string>
     <string name="l10n_warn_only_4605a608" formatted="false">"Yalnızca Uyar"</string>
     <string name="l10n_warning_e981ddae" formatted="false">"Uyarı"</string>

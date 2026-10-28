@@ -629,7 +629,6 @@
     <string name="l10n_min_dea79332" formatted="false">"최소"</string>
     <string name="l10n_monero_address_c561cf4d" formatted="false">"Monero 주소"</string>
     <string name="l10n_monero_one_cannot_read_the_wallet_keys_on_this_iphone_s_440dd510" formatted="false">"Monero One에서 이 iPhone의 지갑 키를 읽을 수 없으므로 복원해야 합니다."</string>
-    <string name="l10n_monero_one_does_not_include_tor_start_orbot_or_another__67399fa1" formatted="false">"Monero One에는 Tor가 포함되어 있지 않습니다. 이 기능을 켜기 전에 Orbot 또는 다른 Tor 프록시를 시작하세요."</string>
     <string name="l10n_monero_one_has_no_built_in_tor_without_orbot_or_another_f79ac3c0" formatted="false">"Monero One에는 Tor가 내장되어 있지 않습니다. Orbot 또는 다른 Tor 앱이 실행 중이 아니면 어떤 노드에도 연결되지 않습니다."</string>
     <string name="l10n_monero_one_is_a_self_custody_wallet_your_seed_phrase_is_3a95ff43" formatted="false">"Monero One은 자기 수탁형 지갑입니다. 시드 문구는 자금에 접근할 수 있는 유일한 방법입니다. 저희는 시드 문구를 복구해 드릴 수 없습니다."</string>
     <string name="l10n_monero_one_is_open_source_you_can_verify_exactly_how_lo_4560ff4d" formatted="false">"Monero One은 오픈 소스입니다. 위치가 어떻게 사용되는지 코드에서 정확히 확인할 수 있습니다."</string>
@@ -956,7 +955,6 @@
     <string name="l10n_review_the_transaction_details_on_the_device_screen_e6d8886c" formatted="false">"기기 화면에서 거래 세부사항을 검토하세요."</string>
     <string name="l10n_romanian_leu_b988a3b0" formatted="false">"루마니아 레우"</string>
     <string name="l10n_rounded_qr_codes_4bdb3d47" formatted="false">"둥근 모양의 QR 코드."</string>
-    <string name="l10n_route_traffic_through_socks5_proxy_9704e8d1" formatted="false">"SOCKS5 프록시를 통해 트래픽 라우팅"</string>
     <string name="l10n_russian_ruble_e43aeba8" formatted="false">"러시아 루블"</string>
     <string name="l10n_same_address_as_your_last_payment_0c07a4bf" formatted="false">"지난 결제와 같은 주소"</string>
     <string name="l10n_save_1509f561" formatted="false">"저장"</string>
@@ -1071,6 +1069,7 @@
     <string name="l10n_something_went_wrong_ab827e3f" formatted="false">"문제가 발생했습니다"</string>
     <string name="l10n_south_korean_won_9c88b386" formatted="false">"대한민국 원"</string>
     <string name="l10n_standard_ef669154" formatted="false">"표준"</string>
+    <string name="l10n_start_orbot_or_another_tor_proxy_before_you_choose_cust_2f7e0b8f" formatted="false">"‘사용자 지정 프록시’를 선택하기 전에 Orbot 또는 다른 Tor 프록시를 시작하세요."</string>
     <string name="l10n_statistics_a656107e" formatted="false">"통계"</string>
     <string name="l10n_status_920e413c" formatted="false">"상태"</string>
     <string name="l10n_status_s_8c0b936b" formatted="false">"상태: %1$s"</string>
@@ -1194,7 +1193,6 @@
     <string name="l10n_too_many_failed_attempts_try_again_in_ss_a7a8452c" formatted="false">"실패한 시도가 너무 많습니다. %1$s초 후에 다시 시도하세요."</string>
     <string name="l10n_tor_e7121e9f" formatted="false">"Tor"</string>
     <string name="l10n_tor_nodes_064c373a" formatted="false">"Tor 노드"</string>
-    <string name="l10n_tor_proxy_f1738d98" formatted="false">"Tor 프록시"</string>
     <string name="l10n_tor_proxy_required_681efdb1" formatted="false">"Tor 프록시 필요"</string>
     <string name="l10n_tor_could_not_connect_no_node_will_connect_until_it_doe_931d1ca1" formatted="false">"Tor에 연결할 수 없습니다. 연결될 때까지 어떤 노드에도 연결되지 않습니다."</string>
     <string name="l10n_total_c9b3c382" formatted="false">"합계"</string>
@@ -1266,7 +1264,7 @@
     <string name="l10n_use_biometrics_11377f11" formatted="false">"생체 인식"</string>
     <string name="l10n_use_new_address_4d01a4ee" formatted="false">"새 주소 사용"</string>
     <string name="l10n_use_pin_3e03ee29" formatted="false">"PIN 사용"</string>
-    <string name="l10n_use_tor_proxy_89445203" formatted="false">"Tor 프록시 사용"</string>
+    <string name="l10n_use_tor_b0dc81f5" formatted="false">"Tor 사용"</string>
     <string name="l10n_use_an_ip_address_and_port_for_example_127_0_0_1_9050_2e0d26ba" formatted="false">"IP 주소와 포트를 사용하세요. 예: 127.0.0.1:9050."</string>
     <string name="l10n_use_biometrics_7827a57f" formatted="false">"생체 인식"</string>
     <string name="l10n_use_fingerprint_or_face_to_unlock_5fdb5d2e" formatted="false">"지문 또는 얼굴로 잠금 해제"</string>
@@ -1320,6 +1318,7 @@
     <string name="l10n_wallet_name_ff5cf34a" formatted="false">"지갑 이름"</string>
     <string name="l10n_wallet_not_ready_please_wait_for_sync_to_complete_bd652720" formatted="false">"지갑이 준비되지 않았습니다. 동기화가 완료될 때까지 기다려 주세요."</string>
     <string name="l10n_wallet_sync_node_checks_and_prices_use_this_proxy_if_it_55354cd4" formatted="false">"지갑 동기화, 노드 확인 및 가격 조회에 이 프록시를 사용합니다. 사용할 수 없으면 연결은 오프라인 상태로 유지됩니다."</string>
+    <string name="l10n_wallet_sync_prices_and_name_lookups_go_through_tor_92d44173" formatted="false">"지갑 동기화, 가격, 이름 조회가 Tor를 거칩니다."</string>
     <string name="l10n_wallet_s_6c7a3ca8" formatted="false">"지갑: %1$s"</string>
     <string name="l10n_warn_only_4605a608" formatted="false">"경고만"</string>
     <string name="l10n_warning_e981ddae" formatted="false">"경고"</string>

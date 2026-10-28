@@ -629,7 +629,6 @@
     <string name="l10n_min_dea79332" formatted="false">"最低"</string>
     <string name="l10n_monero_address_c561cf4d" formatted="false">"Monero 地址"</string>
     <string name="l10n_monero_one_cannot_read_the_wallet_keys_on_this_iphone_s_440dd510" formatted="false">"Monero One 无法读取这部 iPhone 上的钱包密钥，因此需要恢复它们。"</string>
-    <string name="l10n_monero_one_does_not_include_tor_start_orbot_or_another__67399fa1" formatted="false">"Monero One 不包含 Tor。启用前请启动 Orbot 或其他 Tor 代理。"</string>
     <string name="l10n_monero_one_has_no_built_in_tor_without_orbot_or_another_f79ac3c0" formatted="false">"Monero One 没有内置 Tor。如果没有运行 Orbot 或其他 Tor App，任何节点都无法连接。"</string>
     <string name="l10n_monero_one_is_a_self_custody_wallet_your_seed_phrase_is_3a95ff43" formatted="false">"Monero One 是自托管钱包。助记词是访问你资金的唯一方式。我们无法为你找回。"</string>
     <string name="l10n_monero_one_is_open_source_you_can_verify_exactly_how_lo_4560ff4d" formatted="false">"Monero One 是开源软件。你可以在代码中查证位置信息的具体使用方式。"</string>
@@ -956,7 +955,6 @@
     <string name="l10n_review_the_transaction_details_on_the_device_screen_e6d8886c" formatted="false">"在设备屏幕上核对交易详细信息。"</string>
     <string name="l10n_romanian_leu_b988a3b0" formatted="false">"罗马尼亚列伊"</string>
     <string name="l10n_rounded_qr_codes_4bdb3d47" formatted="false">"圆角二维码。"</string>
-    <string name="l10n_route_traffic_through_socks5_proxy_9704e8d1" formatted="false">"通过 SOCKS5 代理路由流量"</string>
     <string name="l10n_russian_ruble_e43aeba8" formatted="false">"俄罗斯卢布"</string>
     <string name="l10n_same_address_as_your_last_payment_0c07a4bf" formatted="false">"与你上次付款的地址相同"</string>
     <string name="l10n_save_1509f561" formatted="false">"存储"</string>
@@ -1071,6 +1069,7 @@
     <string name="l10n_something_went_wrong_ab827e3f" formatted="false">"出了点问题"</string>
     <string name="l10n_south_korean_won_9c88b386" formatted="false">"韩元"</string>
     <string name="l10n_standard_ef669154" formatted="false">"标准"</string>
+    <string name="l10n_start_orbot_or_another_tor_proxy_before_you_choose_cust_2f7e0b8f" formatted="false">"选择“自定义代理”前，请启动 Orbot 或其他 Tor 代理。"</string>
     <string name="l10n_statistics_a656107e" formatted="false">"统计"</string>
     <string name="l10n_status_920e413c" formatted="false">"状态"</string>
     <string name="l10n_status_s_8c0b936b" formatted="false">"状态：%1$s"</string>
@@ -1194,7 +1193,6 @@
     <string name="l10n_too_many_failed_attempts_try_again_in_ss_a7a8452c" formatted="false">"失败次数过多。请在 %1$s 秒后重试"</string>
     <string name="l10n_tor_e7121e9f" formatted="false">"Tor"</string>
     <string name="l10n_tor_nodes_064c373a" formatted="false">"Tor 节点"</string>
-    <string name="l10n_tor_proxy_f1738d98" formatted="false">"Tor 代理"</string>
     <string name="l10n_tor_proxy_required_681efdb1" formatted="false">"需要 Tor 代理"</string>
     <string name="l10n_tor_could_not_connect_no_node_will_connect_until_it_doe_931d1ca1" formatted="false">"Tor 无法连接。在它连接之前，任何节点都无法连接。"</string>
     <string name="l10n_total_c9b3c382" formatted="false">"总计"</string>
@@ -1266,7 +1264,7 @@
     <string name="l10n_use_biometrics_11377f11" formatted="false">"生物识别"</string>
     <string name="l10n_use_new_address_4d01a4ee" formatted="false">"使用新地址"</string>
     <string name="l10n_use_pin_3e03ee29" formatted="false">"使用 PIN 码"</string>
-    <string name="l10n_use_tor_proxy_89445203" formatted="false">"使用 Tor 代理"</string>
+    <string name="l10n_use_tor_b0dc81f5" formatted="false">"使用 Tor"</string>
     <string name="l10n_use_an_ip_address_and_port_for_example_127_0_0_1_9050_2e0d26ba" formatted="false">"请使用 IP 地址和端口，例如 127.0.0.1:9050。"</string>
     <string name="l10n_use_biometrics_7827a57f" formatted="false">"生物识别"</string>
     <string name="l10n_use_fingerprint_or_face_to_unlock_5fdb5d2e" formatted="false">"使用指纹或面部解锁"</string>
@@ -1320,6 +1318,7 @@
     <string name="l10n_wallet_name_ff5cf34a" formatted="false">"钱包名称"</string>
     <string name="l10n_wallet_not_ready_please_wait_for_sync_to_complete_bd652720" formatted="false">"钱包尚未就绪。请等待同步完成。"</string>
     <string name="l10n_wallet_sync_node_checks_and_prices_use_this_proxy_if_it_55354cd4" formatted="false">"钱包同步、节点检查和价格查询均使用此代理。代理不可用时，连接将保持离线。"</string>
+    <string name="l10n_wallet_sync_prices_and_name_lookups_go_through_tor_92d44173" formatted="false">"钱包同步、价格和名称查询都会经过 Tor。"</string>
     <string name="l10n_wallet_s_6c7a3ca8" formatted="false">"钱包：%1$s"</string>
     <string name="l10n_warn_only_4605a608" formatted="false">"仅警告"</string>
     <string name="l10n_warning_e981ddae" formatted="false">"警告"</string>

@@ -629,7 +629,6 @@
     <string name="l10n_min_dea79332" formatted="false">"Min"</string>
     <string name="l10n_monero_address_c561cf4d" formatted="false">"Monero Address"</string>
     <string name="l10n_monero_one_cannot_read_the_wallet_keys_on_this_iphone_s_440dd510" formatted="false">"Monero One cannot read the wallet keys on this iPhone, so it needs to restore them."</string>
-    <string name="l10n_monero_one_does_not_include_tor_start_orbot_or_another__67399fa1" formatted="false">"Monero One does not include Tor. Start Orbot or another Tor proxy before turning this on."</string>
     <string name="l10n_monero_one_has_no_built_in_tor_without_orbot_or_another_f79ac3c0" formatted="false">"Monero One has no built-in Tor. Without Orbot or another Tor app running, no node will connect."</string>
     <string name="l10n_monero_one_is_a_self_custody_wallet_your_seed_phrase_is_3a95ff43" formatted="false">"Monero One is a self-custody wallet. Your seed phrase is the only way to access your funds. We cannot recover it for you."</string>
     <string name="l10n_monero_one_is_open_source_you_can_verify_exactly_how_lo_4560ff4d" formatted="false">"Monero One is open source. You can verify exactly how location is used in the code."</string>
@@ -956,7 +955,6 @@
     <string name="l10n_review_the_transaction_details_on_the_device_screen_e6d8886c" formatted="false">"Review the transaction details on the device screen."</string>
     <string name="l10n_romanian_leu_b988a3b0" formatted="false">"Romanian Leu"</string>
     <string name="l10n_rounded_qr_codes_4bdb3d47" formatted="false">"Rounded QR codes."</string>
-    <string name="l10n_route_traffic_through_socks5_proxy_9704e8d1" formatted="false">"Route traffic through SOCKS5 proxy"</string>
     <string name="l10n_russian_ruble_e43aeba8" formatted="false">"Russian Ruble"</string>
     <string name="l10n_same_address_as_your_last_payment_0c07a4bf" formatted="false">"Same address as your last payment"</string>
     <string name="l10n_save_1509f561" formatted="false">"Save"</string>
@@ -1071,6 +1069,7 @@
     <string name="l10n_something_went_wrong_ab827e3f" formatted="false">"Something went wrong"</string>
     <string name="l10n_south_korean_won_9c88b386" formatted="false">"South Korean Won"</string>
     <string name="l10n_standard_ef669154" formatted="false">"Standard"</string>
+    <string name="l10n_start_orbot_or_another_tor_proxy_before_you_choose_cust_2f7e0b8f" formatted="false">"Start Orbot or another Tor proxy before you choose Custom proxy."</string>
     <string name="l10n_statistics_a656107e" formatted="false">"Statistics"</string>
     <string name="l10n_status_920e413c" formatted="false">"Status"</string>
     <string name="l10n_status_s_8c0b936b" formatted="false">"Status: %s"</string>
@@ -1194,7 +1193,6 @@
     <string name="l10n_too_many_failed_attempts_try_again_in_ss_a7a8452c" formatted="false">"Too many failed attempts. Try again in %ss"</string>
     <string name="l10n_tor_e7121e9f" formatted="false">"Tor"</string>
     <string name="l10n_tor_nodes_064c373a" formatted="false">"Tor Nodes"</string>
-    <string name="l10n_tor_proxy_f1738d98" formatted="false">"Tor Proxy"</string>
     <string name="l10n_tor_proxy_required_681efdb1" formatted="false">"Tor Proxy Required"</string>
     <string name="l10n_tor_could_not_connect_no_node_will_connect_until_it_doe_931d1ca1" formatted="false">"Tor could not connect. No node will connect until it does."</string>
     <string name="l10n_total_c9b3c382" formatted="false">"Total"</string>
@@ -1266,7 +1264,7 @@
     <string name="l10n_use_biometrics_11377f11" formatted="false">"Use Biometrics"</string>
     <string name="l10n_use_new_address_4d01a4ee" formatted="false">"Use New Address"</string>
     <string name="l10n_use_pin_3e03ee29" formatted="false">"Use PIN"</string>
-    <string name="l10n_use_tor_proxy_89445203" formatted="false">"Use Tor Proxy"</string>
+    <string name="l10n_use_tor_b0dc81f5" formatted="false">"Use Tor"</string>
     <string name="l10n_use_an_ip_address_and_port_for_example_127_0_0_1_9050_2e0d26ba" formatted="false">"Use an IP address and port, for example 127.0.0.1:9050."</string>
     <string name="l10n_use_biometrics_7827a57f" formatted="false">"Use biometrics"</string>
     <string name="l10n_use_fingerprint_or_face_to_unlock_5fdb5d2e" formatted="false">"Use fingerprint or face to unlock"</string>
@@ -1320,6 +1318,7 @@
     <string name="l10n_wallet_name_ff5cf34a" formatted="false">"Wallet name"</string>
     <string name="l10n_wallet_not_ready_please_wait_for_sync_to_complete_bd652720" formatted="false">"Wallet not ready. Please wait for sync to complete."</string>
     <string name="l10n_wallet_sync_node_checks_and_prices_use_this_proxy_if_it_55354cd4" formatted="false">"Wallet sync, node checks, and prices use this proxy. If it is unavailable, connections stay offline."</string>
+    <string name="l10n_wallet_sync_prices_and_name_lookups_go_through_tor_92d44173" formatted="false">"Wallet sync, prices and name lookups go through Tor."</string>
     <string name="l10n_wallet_s_6c7a3ca8" formatted="false">"Wallet: %s"</string>
     <string name="l10n_warn_only_4605a608" formatted="false">"Warn Only"</string>
     <string name="l10n_warning_e981ddae" formatted="false">"Warning"</string>

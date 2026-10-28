@@ -33,8 +33,8 @@ class TorSettingsTest {
         rule.setContent { MoneroOneTheme { Column { TorProxySection(TorConfig(mode = TorMode.Custom)) {} } } }
         rule.onAllNodes(isToggleable()).assertCountEquals(1)
         torToggle()
-            .assert(hasText(tr("Use Tor Proxy")))
-            .assert(hasText(tr("Route traffic through SOCKS5 proxy")))
+            .assert(hasText(tr("Use Tor")))
+            .assert(hasText(tr("Wallet sync, prices and name lookups go through Tor.")))
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Switch))
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.ToggleableState, ToggleableState.Off))
     }

@@ -629,7 +629,6 @@
     <string name="l10n_min_dea79332" formatted="false">"最小"</string>
     <string name="l10n_monero_address_c561cf4d" formatted="false">"Moneroアドレス"</string>
     <string name="l10n_monero_one_cannot_read_the_wallet_keys_on_this_iphone_s_440dd510" formatted="false">"Monero OneはこのiPhone上のウォレットのキーを読み取れないため、復元する必要があります。"</string>
-    <string name="l10n_monero_one_does_not_include_tor_start_orbot_or_another__67399fa1" formatted="false">"Monero OneにTorは含まれていません。有効にする前にOrbotなどのTorプロキシを起動してください。"</string>
     <string name="l10n_monero_one_has_no_built_in_tor_without_orbot_or_another_f79ac3c0" formatted="false">"Monero OneにはTorが内蔵されていません。OrbotまたはほかのTor Appが動作していないと、どのノードにも接続できません。"</string>
     <string name="l10n_monero_one_is_a_self_custody_wallet_your_seed_phrase_is_3a95ff43" formatted="false">"Monero Oneはセルフカストディ型のウォレットです。資金にアクセスする唯一の方法はシードフレーズです。シードフレーズを代わりに復元することはできません。"</string>
     <string name="l10n_monero_one_is_open_source_you_can_verify_exactly_how_lo_4560ff4d" formatted="false">"Monero Oneはオープンソースです。位置情報がどのように使われているかをコードで正確に確認できます。"</string>
@@ -956,7 +955,6 @@
     <string name="l10n_review_the_transaction_details_on_the_device_screen_e6d8886c" formatted="false">"デバイスの画面でトランザクションの詳細を確認してください。"</string>
     <string name="l10n_romanian_leu_b988a3b0" formatted="false">"ルーマニアレウ"</string>
     <string name="l10n_rounded_qr_codes_4bdb3d47" formatted="false">"角の丸いQRコード。"</string>
-    <string name="l10n_route_traffic_through_socks5_proxy_9704e8d1" formatted="false">"SOCKS5プロキシ経由で通信します"</string>
     <string name="l10n_russian_ruble_e43aeba8" formatted="false">"ロシアルーブル"</string>
     <string name="l10n_same_address_as_your_last_payment_0c07a4bf" formatted="false">"前回の支払いと同じアドレス"</string>
     <string name="l10n_save_1509f561" formatted="false">"保存"</string>
@@ -1071,6 +1069,7 @@
     <string name="l10n_something_went_wrong_ab827e3f" formatted="false">"問題が発生しました"</string>
     <string name="l10n_south_korean_won_9c88b386" formatted="false">"韓国ウォン"</string>
     <string name="l10n_standard_ef669154" formatted="false">"標準"</string>
+    <string name="l10n_start_orbot_or_another_tor_proxy_before_you_choose_cust_2f7e0b8f" formatted="false">"「カスタムプロキシ」を選ぶ前に、OrbotなどのTorプロキシを起動してください。"</string>
     <string name="l10n_statistics_a656107e" formatted="false">"統計"</string>
     <string name="l10n_status_920e413c" formatted="false">"状態"</string>
     <string name="l10n_status_s_8c0b936b" formatted="false">"状態：%1$s"</string>
@@ -1194,7 +1193,6 @@
     <string name="l10n_too_many_failed_attempts_try_again_in_ss_a7a8452c" formatted="false">"失敗回数が多すぎます。%1$s秒後にもう一度お試しください"</string>
     <string name="l10n_tor_e7121e9f" formatted="false">"Tor"</string>
     <string name="l10n_tor_nodes_064c373a" formatted="false">"Torノード"</string>
-    <string name="l10n_tor_proxy_f1738d98" formatted="false">"Torプロキシ"</string>
     <string name="l10n_tor_proxy_required_681efdb1" formatted="false">"Torプロキシが必要です"</string>
     <string name="l10n_tor_could_not_connect_no_node_will_connect_until_it_doe_931d1ca1" formatted="false">"Torに接続できませんでした。接続できるまで、どのノードにも接続されません。"</string>
     <string name="l10n_total_c9b3c382" formatted="false">"合計"</string>
@@ -1266,7 +1264,7 @@
     <string name="l10n_use_biometrics_11377f11" formatted="false">"生体認証"</string>
     <string name="l10n_use_new_address_4d01a4ee" formatted="false">"新しいアドレスを使用"</string>
     <string name="l10n_use_pin_3e03ee29" formatted="false">"PINを使用"</string>
-    <string name="l10n_use_tor_proxy_89445203" formatted="false">"Torプロキシを使用"</string>
+    <string name="l10n_use_tor_b0dc81f5" formatted="false">"Torを使用"</string>
     <string name="l10n_use_an_ip_address_and_port_for_example_127_0_0_1_9050_2e0d26ba" formatted="false">"IPアドレスとポートを入力してください。例：127.0.0.1:9050。"</string>
     <string name="l10n_use_biometrics_7827a57f" formatted="false">"生体認証"</string>
     <string name="l10n_use_fingerprint_or_face_to_unlock_5fdb5d2e" formatted="false">"指紋または顔でロック解除"</string>
@@ -1320,6 +1318,7 @@
     <string name="l10n_wallet_name_ff5cf34a" formatted="false">"ウォレット名"</string>
     <string name="l10n_wallet_not_ready_please_wait_for_sync_to_complete_bd652720" formatted="false">"ウォレットの準備ができていません。同期が完了するまでお待ちください。"</string>
     <string name="l10n_wallet_sync_node_checks_and_prices_use_this_proxy_if_it_55354cd4" formatted="false">"ウォレットの同期、ノードの確認、価格の取得にこのプロキシを使用します。利用できない場合、接続はオフラインのままになります。"</string>
+    <string name="l10n_wallet_sync_prices_and_name_lookups_go_through_tor_92d44173" formatted="false">"ウォレットの同期、価格、名前の検索はTorを経由します。"</string>
     <string name="l10n_wallet_s_6c7a3ca8" formatted="false">"ウォレット：%1$s"</string>
     <string name="l10n_warn_only_4605a608" formatted="false">"警告のみ"</string>
     <string name="l10n_warning_e981ddae" formatted="false">"警告"</string>

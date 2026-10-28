@@ -58,7 +58,7 @@ internal fun TorProxySection(
         try { available = TorProxyProbe.available(config.address) } finally { checking = false }
     }
 
-    SettingsSectionHeader(tr("Tor Proxy"))
+    SettingsSectionHeader(tr("Tor"))
     GlassCard(Modifier.fillMaxWidth(), cornerRadius = 16.dp, shadow = false) {
         Column {
             // Built-in Tor needs nothing else running. A custom proxy asks first, as before.
@@ -77,8 +77,8 @@ internal fun TorProxySection(
                 onClick { toggle(!config.enabled); true }
             }, verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(tr("Use Tor Proxy"), style = MaterialTheme.typography.titleSmall)
-                    Text(tr("Route traffic through SOCKS5 proxy"), style = MaterialTheme.typography.bodySmall,
+                    Text(tr("Use Tor"), style = MaterialTheme.typography.titleSmall)
+                    Text(tr("Wallet sync, prices and name lookups go through Tor."), style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Box(Modifier.clearAndSetSemantics {}) { MoneroSwitch(checked = config.enabled, onCheckedChange = toggle) }
@@ -127,7 +127,7 @@ internal fun TorProxySection(
 
     if (confirmEnable) AlertDialog(
         onDismissRequest = { confirmEnable = false }, title = { Text(tr("Tor Proxy Required")) },
-        text = { Text(tr("Monero One does not include Tor. Start Orbot or another Tor proxy before turning this on.")) },
+        text = { Text(tr("Start Orbot or another Tor proxy before you choose Custom proxy.")) },
         confirmButton = { TextButton(onClick = {
             confirmEnable = false
             if (parseProxyEndpoint(config.address) != null) onChange(config.copy(enabled = true)) else editing = true
