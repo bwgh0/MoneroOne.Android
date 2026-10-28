@@ -62,6 +62,13 @@ object WalletManager {
     /** Bare node URI and login the current kit was opened with, null when no kit. */
     private var currentNode: Pair<String, NodeCredentials?>? = null
 
+    /** The proxy the current kit was opened with ("" direct), null when no kit. */
+    var kitProxy: String? = null
+        private set
+
+    /** The current kit was opened while built-in Tor bootstrapped: it may not start, it reopens on Tor's port. */
+    val kitWaitsForTor: Boolean get() = kit != null && kitProxy == one.monero.moneroone.core.network.TOR_PENDING_PROXY
+
     /**
      * The bare node URI and login [kit] was opened with, or null when [kit] is no longer the running kit.
      * The saved node setting can already name another node while this kit still runs on its own.
@@ -98,12 +105,13 @@ object WalletManager {
 
         // getInstance derives the Electrum seed from BIP39 (PBKDF2 + keccak)
         // and builds the native service; keep that off the main thread.
+        // Fails closed: an unloaded or invalid Tor setting throws instead of connecting directly. While
+        // built-in Tor bootstraps the kit gets a closed port (TOR_PENDING_PROXY) and start() skips it.
+        val proxy = one.monero.moneroone.core.network.TorNetwork.route.kitProxy
+        check(proxy.isNotEmpty() || !one.monero.moneroone.core.network.isOnionNode(node)) {
+            "Tor is required for this node"
+        }
         val newKit = withContext(Dispatchers.IO) {
-            // Fails closed: an unloaded or invalid Tor setting throws instead of connecting directly.
-            val proxy = one.monero.moneroone.core.network.TorNetwork.route.walletProxy
-            check(proxy.isNotEmpty() || !one.monero.moneroone.core.network.isOnionNode(node)) {
-                "Tor is required for this node"
-            }
             MoneroKit.getInstance(
                 context = context,
                 seed = seed,
@@ -118,9 +126,11 @@ object WalletManager {
         kit = newKit
         currentWalletId = walletId
         currentNode = NodeCredentialStore.splitInline(node)
+        kitProxy = proxy
         resetFlows()
         observeKit(newKit)
-        Timber.d("WalletManager: initialized kit for walletId=$walletId")
+        Timber.d("WalletManager: initialized kit for walletId=$walletId, route=%s",
+            when { proxy.isEmpty() -> "direct"; proxy == one.monero.moneroone.core.network.TOR_PENDING_PROXY -> "waiting for Tor"; else -> "SOCKS $proxy" })
         return newKit
     }
 
@@ -155,6 +165,10 @@ object WalletManager {
         awaitPendingStop()
         val k = kit ?: run {
             Timber.w("WalletManager.start() called but kit is null")
+            return
+        }
+        if (k === kit && kitWaitsForTor) {
+            Timber.d("WalletManager.start(): waiting for built-in Tor")
             return
         }
         withContext(Dispatchers.IO) { k.start() }
@@ -211,6 +225,7 @@ object WalletManager {
         kit = null
         currentWalletId = null
         currentNode = null
+        kitProxy = null
         Timber.d("WalletManager: stopped and released kit")
     }
 

@@ -30,8 +30,11 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
+import one.monero.moneroone.core.network.TorNetwork
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -293,6 +296,15 @@ class WalletViewModel(application: Application) : AndroidViewModel(application) 
         checkAndApplyAutoLock()
         // The kit does not try again after a start or a refresh that had no network (SyncRecovery).
         viewModelScope.launch { NetworkMonitor.networkReturns.collect { startWallet() } }
+        // Built-in Tor bootstrapped, or came back on another port: the price and a wallet opened without
+        // it (WalletManager.kitWaitsForTor) go on its route now.
+        viewModelScope.launch {
+            TorNetwork.config.map { if (it.runsBuiltInTor) it.builtInPort else null }.distinctUntilChanged().collect { port ->
+                if (port == null) return@collect
+                if (_walletState.value.hasWallet) fetchPrice()
+                reopenOnTorRoute()
+            }
+        }
         // The rating ask waits for the first send that went out. It only watches every send's result.
         val reviewPrompt = ReviewPromptGate(prefs)
         viewModelScope.launch { sendState.collect(reviewPrompt::sendStateChanged) }
@@ -580,6 +592,7 @@ class WalletViewModel(application: Application) : AndroidViewModel(application) 
                     }
                 }
                 WalletManager.start()
+                reopenOnTorRoute()
                 // An abandon from a tap that since came back to this wallet (B, C, B) can land after
                 // the start it was meant for: this start then gives up although the wallet is active.
                 if (startWasAbandoned(running) && _activeWallet.value?.id == info.id && !reopenRequested) {
@@ -627,6 +640,7 @@ class WalletViewModel(application: Application) : AndroidViewModel(application) 
             if (_activeWallet.value?.id != info.id) return
 
             WalletManager.start()
+            reopenOnTorRoute()
 
             // Neither started nor failed: the start was abandoned for a newer tap or a node change (see
             // WalletManager.abandonStart), whose transition opens the right wallet next.
@@ -666,6 +680,21 @@ class WalletViewModel(application: Application) : AndroidViewModel(application) 
                 )
             }
         }
+    }
+
+    /**
+     * The kit was opened on another route than the current one: before built-in Tor bootstrapped
+     * (it waits, unstarted), or on a port Tor no longer uses. Open it again on Tor's route. Queued behind
+     * the open in progress, as a node change is.
+     */
+    private fun reopenOnTorRoute() {
+        if (WalletManager.kit == null) return
+        val route = TorNetwork.current
+        if (route.waitsForTor || !route.runsBuiltInTor && !WalletManager.kitWaitsForTor) return
+        val proxy = runCatching { route.kitProxy }.getOrNull() ?: return
+        if (WalletManager.kitProxy == proxy || reopenRequested) return
+        Timber.d("Built-in Tor is ready: opening the wallet on its route")
+        changeNode()
     }
 
     /** Neither started nor failed: an abandon (WalletManager.abandonStart) made the start give up. */
@@ -2108,6 +2137,8 @@ class WalletViewModel(application: Application) : AndroidViewModel(application) 
     // a successful sync (or a manual node change) resets the budget.
     private fun maybeFailover(state: SyncState.NotSynced) {
         if (state.error is MoneroKit.SyncError.NotStarted) return
+        // Built-in Tor is not ready: no node can answer, and that is not the node's fault.
+        if (TorNetwork.current.waitsForTor) return
         // A seed/cache problem is not a node problem: rotating the global node
         // setting cannot fix it and silently changes every wallet's node.
         if (isWalletLevelStartError(state.error)) return

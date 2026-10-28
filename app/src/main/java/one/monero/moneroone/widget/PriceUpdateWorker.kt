@@ -58,6 +58,11 @@ class PriceUpdateWorker(
 
         // WorkManager can start this before Application.onCreate loads the Tor setting.
         TorNetwork.initialize(context)
+        // Built-in Tor starts with the process: this run waits for it, or is skipped, never sent without it.
+        if (!TorNetwork.awaitRoute(TorNetwork.BACKGROUND_WAIT_MS)) {
+            Timber.d("Built-in Tor is not ready: skipping this run")
+            return Result.success()
+        }
         val priceRepository = PriceRepository()
         priceRepository.fetchCurrentPrice(currency).onSuccess { result ->
             WidgetDataStore.savePrice(

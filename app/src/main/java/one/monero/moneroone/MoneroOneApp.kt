@@ -64,6 +64,8 @@ class MoneroOneApp : Application() {
 
         override fun onStart(owner: LifecycleOwner) {
             WalletSyncService.stop(this@MoneroOneApp)
+            // A built-in Tor that stopped while the app was away starts again.
+            one.monero.moneroone.core.network.TorNetwork.foregrounded()
         }
     }
 

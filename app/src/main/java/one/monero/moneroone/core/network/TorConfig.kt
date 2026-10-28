@@ -39,11 +39,59 @@ fun parseProxyEndpoint(input: String): ProxyEndpoint? {
     return ProxyEndpoint(host, port)
 }
 
-data class TorConfig(val enabled: Boolean = false, val address: String = DEFAULT_TOR_PROXY) {
-    fun endpoint(): ProxyEndpoint? = if (!enabled) null else parseProxyEndpoint(address)
-        ?: throw IOException("Invalid Tor proxy address")
+/** Where Tor runs: inside the app ([BuiltIn], the default), or behind a SOCKS5 proxy such as Orbot ([Custom]). */
+enum class TorMode(val saved: String) {
+    BuiltIn("builtin"), Custom("custom");
+
+    companion object {
+        fun fromSaved(value: String?): TorMode? = entries.firstOrNull { it.saved == value }
+
+        /**
+         * The mode of a saved setting. Before built-in Tor, Tor on meant a SOCKS5 proxy (Orbot): such a
+         * user keeps it. Everyone else, Tor on for the first time included, gets built-in Tor.
+         */
+        fun migrated(saved: String?, torEnabled: Boolean): TorMode =
+            fromSaved(saved) ?: if (torEnabled) Custom else BuiltIn
+    }
+}
+
+/** Built-in Tor listens on this address only. */
+const val TOR_LOOPBACK = "127.0.0.1"
+
+/**
+ * The wallet kit's proxy while built-in Tor bootstraps: loopback port 9, which only root may listen on,
+ * so no app can stand in for Tor there and every connection is refused. The kit opens the wallet offline
+ * on it and is not started; it reopens on Tor's port once Tor is ready.
+ */
+const val TOR_PENDING_PROXY = "$TOR_LOOPBACK:9"
+
+/**
+ * The app's connection route. [address] is the Custom proxy, kept while another mode is on.
+ * [builtInPort] is built-in Tor's SOCKS port once it has bootstrapped, else null: it is not saved.
+ */
+data class TorConfig(
+    val enabled: Boolean = false,
+    val address: String = DEFAULT_TOR_PROXY,
+    val mode: TorMode = TorMode.BuiltIn,
+    val builtInPort: Int? = null,
+) {
+    /** Null only with Tor off. Tor on without a usable proxy throws: it never becomes direct. */
+    fun endpoint(): ProxyEndpoint? = when {
+        !enabled -> null
+        mode == TorMode.Custom -> parseProxyEndpoint(address) ?: throw IOException("Invalid Tor proxy address")
+        else -> builtInPort?.let { ProxyEndpoint(TOR_LOOPBACK, it) } ?: throw IOException("Tor is not ready")
+    }
     val walletProxy: String get() = endpoint()?.address.orEmpty()
     fun javaProxy(): Proxy = endpoint()?.let { Proxy(Proxy.Type.SOCKS, it.socketAddress()) } ?: Proxy.NO_PROXY
+
+    /** Built-in Tor is on and has not bootstrapped: nothing may connect yet. */
+    val waitsForTor: Boolean get() = enabled && mode == TorMode.BuiltIn && builtInPort == null
+
+    /** The wallet kit's proxy: [TOR_PENDING_PROXY] while built-in Tor bootstraps, else [walletProxy]. */
+    val kitProxy: String get() = if (waitsForTor) TOR_PENDING_PROXY else walletProxy
+
+    /** Built-in Tor must run for this setting. */
+    val runsBuiltInTor: Boolean get() = enabled && mode == TorMode.BuiltIn
 }
 
 fun isOnionNode(uri: String): Boolean = uri.substringAfterLast('@').substringBefore('/').substringBeforeLast(':')

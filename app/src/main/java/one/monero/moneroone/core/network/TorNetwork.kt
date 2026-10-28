@@ -2,28 +2,84 @@ package one.monero.moneroone.core.network
 
 import android.content.Context
 import android.content.SharedPreferences
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
+import one.monero.moneroone.core.util.NetworkMonitor
 import okhttp3.ConnectionPool
 import okhttp3.OkHttpClient
 import java.io.IOException
 import java.net.UnknownHostException
 import java.util.concurrent.TimeUnit
 
-/** One saved route for wallet setup, node checks, prices, and background price workers. */
+/**
+ * One saved route for wallet setup, node checks, prices, and background price workers. With built-in Tor
+ * on, the route has no proxy until Tor has bootstrapped, and every connection fails until then.
+ */
 object TorNetwork {
     private var preferences: SharedPreferences? = null
+    private var appContext: Context? = null
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val clients = mutableSetOf<OkHttpClient>()
     private val configState = MutableStateFlow(TorConfig())
     val config = configState.asStateFlow()
     val current: TorConfig get() = configState.value
 
-    /** Loads the saved route. Safe to call again: background workers call it too, as they can run first. */
+    /**
+     * Loads the saved route, and starts built-in Tor when it is on (app launch, or a background worker
+     * in a new process). Safe to call again: background workers call it too, as they can run first.
+     */
     @Synchronized fun initialize(context: Context) {
         if (preferences != null) return
         val prefs = context.applicationContext.getSharedPreferences("monero_wallet", Context.MODE_PRIVATE)
-        configState.value = TorConfig(prefs.getBoolean("tor_enabled", false), prefs.getString("tor_proxy", DEFAULT_TOR_PROXY) ?: DEFAULT_TOR_PROXY)
+        val enabled = prefs.getBoolean("tor_enabled", false)
+        val savedMode = prefs.getString("tor_mode", null)
+        val mode = TorMode.migrated(savedMode, enabled)
+        if (savedMode == null) prefs.edit().putString("tor_mode", mode.saved).commit()
+        configState.value = TorConfig(enabled, prefs.getString("tor_proxy", DEFAULT_TOR_PROXY) ?: DEFAULT_TOR_PROXY, mode)
+        appContext = context.applicationContext
         preferences = prefs
+        scope.launch { BuiltInTor.state.collect(::builtInTorChanged) }
+        scope.launch { NetworkMonitor.networkReturns.collect { BuiltInTor.retryIfStopped() } }
+        applyBuiltInTor()
+    }
+
+    /** Built-in Tor bootstrapped, stopped or moved: the route follows its SOCKS port. */
+    @Synchronized private fun builtInTorChanged(state: BuiltInTor.State) {
+        val port = (state as? BuiltInTor.State.Ready)?.socksPort
+        val config = configState.value
+        val next = config.copy(builtInPort = port.takeIf { config.runsBuiltInTor })
+        if (next == config) return
+        configState.value = next
+        cancelClients()
+    }
+
+    /** Runs built-in Tor while the saved route needs it, and stops it otherwise. */
+    private fun applyBuiltInTor() {
+        val context = appContext ?: return
+        if (configState.value.runsBuiltInTor) BuiltInTor.start(context) else BuiltInTor.stop()
+    }
+
+    /** How long a background run waits for built-in Tor (WorkManager allows a run 10 minutes). */
+    const val BACKGROUND_WAIT_MS = 90_000L
+
+    /**
+     * For background work: waits up to [timeoutMs] for the route to be usable. False means built-in Tor
+     * has not bootstrapped in time: skip this run, never send it another way.
+     */
+    suspend fun awaitRoute(timeoutMs: Long): Boolean {
+        if (!configState.value.waitsForTor) return true
+        return withTimeoutOrNull(timeoutMs) { configState.first { !it.waitsForTor } } != null
+    }
+
+    /** The app came to the front: start again a built-in Tor that stopped. */
+    fun foregrounded() {
+        if (configState.value.runsBuiltInTor) BuiltInTor.retryIfStopped()
     }
 
     /**
@@ -37,11 +93,21 @@ object TorNetwork {
         }
 
     @Synchronized fun save(config: TorConfig) {
-        require(!config.enabled || parseProxyEndpoint(config.address) != null) { "Invalid Tor proxy address" }
+        require(!config.enabled || config.mode == TorMode.BuiltIn || parseProxyEndpoint(config.address) != null) {
+            "Invalid Tor proxy address"
+        }
         // Written at once: after a crash, a lost write would reopen the wallet on the old, maybe direct, route.
-        preferences?.edit()?.putBoolean("tor_enabled", config.enabled)?.putString("tor_proxy", config.address)?.commit()
-        configState.value = config
-        // Switching routes cannot reuse a direct connection or accept its late response.
+        preferences?.edit()?.putBoolean("tor_enabled", config.enabled)?.putString("tor_proxy", config.address)
+            ?.putString("tor_mode", config.mode.saved)?.commit()
+        // The port is Tor's, not the caller's: only a running, bootstrapped built-in Tor gives one.
+        val port = (BuiltInTor.state.value as? BuiltInTor.State.Ready)?.socksPort
+        configState.value = config.copy(builtInPort = port.takeIf { config.runsBuiltInTor })
+        cancelClients()
+        applyBuiltInTor()
+    }
+
+    /** Switching routes cannot reuse a connection of the old one or accept its late response. */
+    private fun cancelClients() {
         clients.forEach { it.dispatcher.cancelAll(); it.connectionPool.evictAll() }
     }
 

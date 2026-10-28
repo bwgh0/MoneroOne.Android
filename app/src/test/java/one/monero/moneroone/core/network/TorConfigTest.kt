@@ -24,10 +24,78 @@ class TorConfigTest {
             .forEach { assertNull(it, parseProxyEndpoint(it)) }
     }
     @Test fun enabledInvalidConfigurationNeverBecomesDirect() {
-        assertThrows(IOException::class.java) { TorConfig(true, "bad").javaProxy() }
-        assertThrows(IOException::class.java) { TorConfig(true, "").walletProxy }
-        assertEquals(Proxy.Type.SOCKS, TorConfig(true).javaProxy().type())
-        assertEquals(DEFAULT_TOR_PROXY, TorConfig(true).walletProxy)
+        assertThrows(IOException::class.java) { TorConfig(true, "bad", TorMode.Custom).javaProxy() }
+        assertThrows(IOException::class.java) { TorConfig(true, "", TorMode.Custom).walletProxy }
+        assertEquals(Proxy.Type.SOCKS, TorConfig(true, mode = TorMode.Custom).javaProxy().type())
+        assertEquals(DEFAULT_TOR_PROXY, TorConfig(true, mode = TorMode.Custom).walletProxy)
+    }
+    @Test fun builtInTorBeforeBootstrapFailsClosed() {
+        val waiting = TorConfig(true)
+        assertEquals(TorMode.BuiltIn, waiting.mode)
+        assertThrows(IOException::class.java) { waiting.endpoint() }
+        assertThrows(IOException::class.java) { waiting.javaProxy() }
+        assertThrows(IOException::class.java) { waiting.walletProxy }
+        assertTrue(waiting.waitsForTor)
+        // The wallet kit gets a port no app can listen on, never "" (a direct connection).
+        assertEquals(TOR_PENDING_PROXY, waiting.kitProxy)
+        assertEquals("127.0.0.1:9", TOR_PENDING_PROXY)
+    }
+    @Test fun builtInTorAfterBootstrapUsesItsLoopbackPort() {
+        val ready = TorConfig(true, builtInPort = 43121)
+        assertFalse(ready.waitsForTor)
+        assertEquals("127.0.0.1:43121", ready.walletProxy)
+        assertEquals(ready.walletProxy, ready.kitProxy)
+        assertEquals(Proxy.Type.SOCKS, ready.javaProxy().type())
+        assertEquals(java.net.InetSocketAddress("127.0.0.1", 43121), ready.javaProxy().address())
+    }
+    @Test fun builtInTorIgnoresTheSavedCustomAddress() {
+        // A custom proxy kept from before must not stand in for built-in Tor.
+        assertThrows(IOException::class.java) { TorConfig(true, "127.0.0.1:9150", TorMode.BuiltIn).walletProxy }
+        assertEquals("127.0.0.1:50000", TorConfig(true, "127.0.0.1:9150", TorMode.BuiltIn, 50000).walletProxy)
+    }
+    @Test fun customProxyIgnoresBuiltInTorsPort() {
+        val custom = TorConfig(true, "127.0.0.1:9150", TorMode.Custom, builtInPort = 50000)
+        assertEquals("127.0.0.1:9150", custom.walletProxy)
+        assertFalse(custom.waitsForTor)
+        assertFalse(custom.runsBuiltInTor)
+    }
+    @Test fun toggleOffConnectsDirectlyInBothModes() {
+        TorMode.entries.forEach { mode ->
+            val off = TorConfig(false, mode = mode)
+            assertEquals(Proxy.NO_PROXY, off.javaProxy())
+            assertEquals("", off.kitProxy)
+            assertFalse(off.waitsForTor)
+            assertFalse(off.runsBuiltInTor)
+        }
+    }
+    @Test fun builtInTorRunsOnlyWhileTorIsOnInBuiltInMode() {
+        assertTrue(TorConfig(true).runsBuiltInTor)
+        assertTrue(TorConfig(true, builtInPort = 43121).runsBuiltInTor)
+        assertFalse(TorConfig(true, mode = TorMode.Custom).runsBuiltInTor)
+        assertFalse(TorConfig(false).runsBuiltInTor)
+    }
+    @Test fun builtInIsTheDefaultMode() {
+        assertEquals(TorMode.BuiltIn, TorConfig().mode)
+        assertEquals(listOf(TorMode.BuiltIn, TorMode.Custom), TorMode.entries)
+    }
+    @Test fun modeIsSavedByAStableName() {
+        assertEquals("builtin", TorMode.BuiltIn.saved)
+        assertEquals("custom", TorMode.Custom.saved)
+        TorMode.entries.forEach { assertEquals(it, TorMode.fromSaved(it.saved)) }
+        assertNull(TorMode.fromSaved(null))
+        assertNull(TorMode.fromSaved("orbot"))
+    }
+    @Test fun migrationKeepsACustomProxyThatWasOn() {
+        // Before built-in Tor, Tor on always meant a SOCKS5 proxy such as Orbot.
+        assertEquals(TorMode.Custom, TorMode.migrated(saved = null, torEnabled = true))
+    }
+    @Test fun migrationGivesBuiltInTorToEveryoneElse() {
+        assertEquals(TorMode.BuiltIn, TorMode.migrated(saved = null, torEnabled = false))
+    }
+    @Test fun migrationKeepsAModeThatIsSaved() {
+        assertEquals(TorMode.BuiltIn, TorMode.migrated(saved = "builtin", torEnabled = true))
+        assertEquals(TorMode.Custom, TorMode.migrated(saved = "custom", torEnabled = false))
+        assertEquals(TorMode.Custom, TorMode.migrated(saved = "unknown", torEnabled = true))
     }
     @Test fun disabledProxyRetainsAddressButConnectsDirectly() {
         assertEquals(Proxy.NO_PROXY, TorConfig(false, "127.0.0.1:9150").javaProxy())

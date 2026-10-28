@@ -1,0 +1,68 @@
+package one.monero.moneroone.core.network
+
+import java.io.IOException
+import java.net.InetAddress
+import java.net.ServerSocket
+import org.junit.Assert.*
+import org.junit.Test
+
+/** Built-in Tor's settings and the parts of its start that need no Android service. */
+class BuiltInTorRuntimeTest {
+    @Test fun torrcListensOnLoopbackOnlyAtThePickedPort() {
+        val torrc = TorRuntime.torrc(43121).lines()
+        assertTrue(torrc.contains("SOCKSPort 127.0.0.1:43121"))
+        assertEquals(1, torrc.count { it.startsWith("SOCKSPort") })
+    }
+    @Test fun torrcClosesTheHttpTunnelAndWritesNoLog() {
+        val torrc = TorRuntime.torrc(43121)
+        assertTrue(torrc.lines().contains("HTTPTunnelPort 0"))
+        assertTrue(torrc.lines().contains("ClientOnly 1"))
+        assertFalse(torrc.lines().any { it.startsWith("Log") })
+        assertFalse(torrc.contains("ControlPort"))
+        assertFalse(torrc.contains("9050"))
+    }
+    @Test fun portChoiceNeverTakesOrbotsPort() {
+        val ports = ArrayDeque(listOf(9050, 9050, 47001))
+        assertEquals(47001, TorRuntime.pickSocksPort(null, isFree = { true }, ephemeral = { ports.removeFirst() }))
+        assertEquals(47002, TorRuntime.pickSocksPort(9050, isFree = { true }, ephemeral = { 47002 }))
+    }
+    @Test fun portChoiceKeepsThePreviousPortWhileItIsFree() {
+        assertEquals(43121, TorRuntime.pickSocksPort(43121, isFree = { true }, ephemeral = { fail(); 0 }))
+        assertEquals(47003, TorRuntime.pickSocksPort(43121, isFree = { false }, ephemeral = { 47003 }))
+        // A privileged or invalid port is never kept.
+        assertEquals(47004, TorRuntime.pickSocksPort(80, isFree = { true }, ephemeral = { 47004 }))
+        assertEquals(47005, TorRuntime.pickSocksPort(70000, isFree = { true }, ephemeral = { 47005 }))
+    }
+    @Test fun portChoiceGivesUpRatherThanUseABadPort() {
+        assertThrows(IOException::class.java) { TorRuntime.pickSocksPort(null, isFree = { true }, ephemeral = { 9050 }) }
+        assertThrows(IOException::class.java) { TorRuntime.pickSocksPort(null, isFree = { true }, ephemeral = { 0 }) }
+    }
+    @Test fun portChoiceAtRunTimeGivesAFreeLoopbackPort() {
+        val port = TorRuntime.pickSocksPort(null)
+        assertNotEquals(TorRuntime.ORBOT_SOCKS_PORT, port)
+        assertTrue(port in 1024..65535)
+        ServerSocket(port, 1, InetAddress.getByName(TOR_LOOPBACK)).close()
+    }
+    @Test fun portChoiceLeavesAPortThatAnotherAppHolds() {
+        ServerSocket(0, 1, InetAddress.getByName(TOR_LOOPBACK)).use { taken ->
+            assertNotEquals(taken.localPort, TorRuntime.pickSocksPort(taken.localPort))
+        }
+    }
+    @Test fun readsBootstrapProgress() {
+        assertEquals(0, TorRuntime.bootstrapProgress("NOTICE BOOTSTRAP PROGRESS=0 TAG=starting SUMMARY=\"Starting\""))
+        assertEquals(45, TorRuntime.bootstrapProgress("NOTICE BOOTSTRAP PROGRESS=45 TAG=requesting_descriptors SUMMARY=\"Asking for relay descriptors\""))
+        assertEquals(100, TorRuntime.bootstrapProgress("NOTICE BOOTSTRAP PROGRESS=100 TAG=done SUMMARY=\"Done\""))
+        assertNull(TorRuntime.bootstrapProgress(null))
+        assertNull(TorRuntime.bootstrapProgress("NOTICE BOOTSTRAP TAG=done"))
+        assertEquals(100, TorRuntime.bootstrapProgress("PROGRESS=250"))
+    }
+    @Test fun readsOnlyALoopbackSocksListener() {
+        assertEquals(43121, TorRuntime.socksPort("\"127.0.0.1:43121\""))
+        assertEquals(43121, TorRuntime.socksPort("127.0.0.1:43121"))
+        assertEquals(43121, TorRuntime.socksPort("\"[::1]:9150\" \"127.0.0.1:43121\""))
+        assertNull(TorRuntime.socksPort("\"0.0.0.0:43121\""))
+        assertNull(TorRuntime.socksPort("\"unix:/data/tor/socks\""))
+        assertNull(TorRuntime.socksPort(""))
+        assertNull(TorRuntime.socksPort(null))
+    }
+}
