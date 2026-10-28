@@ -2175,23 +2175,6 @@
     "zh-Hans": "Tor 无法连接。在它连接之前，任何节点都无法连接。",
     "zh-Hant": "Tor 無法連線。在它連線之前，任何節點都無法連線。"
   },
-  "Monero One runs Tor itself. Wallet sync, prices and name lookups go through it.": {
-    "de": "Monero One startet Tor selbst. Wallet-Sync, Preise und Namensabfragen laufen darüber.",
-    "es": "Monero One ejecuta Tor por sí mismo. La sincronización de la cartera, los precios y las búsquedas de nombres pasan por él.",
-    "fr": "Monero One exécute Tor lui-même. La synchronisation du portefeuille, les prix et les recherches de noms passent par lui.",
-    "it": "Monero One esegue Tor da sé. La sincronizzazione del portafoglio, i prezzi e le ricerche dei nomi passano da lì.",
-    "ja": "Monero OneがTorを自ら実行します。ウォレットの同期、価格、名前の検索はTorを経由します。",
-    "ko": "Monero One이 Tor를 직접 실행합니다. 지갑 동기화, 가격, 이름 조회가 Tor를 거칩니다.",
-    "nl": "Monero One draait Tor zelf. De synchronisatie van je portemonnee, prijzen en naamopzoekingen lopen erdoorheen.",
-    "pl": "Monero One samo uruchamia Tor. Synchronizacja portfela, ceny i wyszukiwanie nazw idą przez Tor.",
-    "pt-BR": "O Monero One executa o Tor por conta própria. A sincronização da carteira, os preços e as buscas de nomes passam por ele.",
-    "ro": "Monero One rulează Tor singur. Sincronizarea portofelului, prețurile și căutările de nume trec prin el.",
-    "ru": "Monero One сам запускает Tor. Синхронизация кошелька, цены и поиск имён идут через него.",
-    "tr": "Monero One, Tor’u kendisi çalıştırır. Cüzdan eşzamanlama, fiyatlar ve ad aramaları Tor üzerinden geçer.",
-    "uk": "Monero One сам запускає Tor. Синхронізація гаманця, ціни та пошук імен ідуть через нього.",
-    "zh-Hans": "Monero One 自行运行 Tor。钱包同步、价格和名称查询都会经过它。",
-    "zh-Hant": "Monero One 自行執行 Tor。錢包同步、價格和名稱查詢都會經過它。"
-  },
   "Use Tor": {
     "de": "Tor verwenden",
     "es": "Usar Tor",
@@ -2242,5 +2225,22 @@
     "uk": "Перед вибором варіанта «Власний проксі» запустіть Orbot або інший проксі Tor.",
     "zh-Hans": "选择“自定义代理”前，请启动 Orbot 或其他 Tor 代理。",
     "zh-Hant": "選擇「自訂代理伺服器」前，請啟動 Orbot 或其他 Tor 代理伺服器。"
+  },
+  "Monero One runs Tor itself.": {
+    "de": "Monero One startet Tor selbst.",
+    "es": "Monero One ejecuta Tor por sí mismo.",
+    "fr": "Monero One exécute Tor lui-même.",
+    "it": "Monero One esegue Tor da sé.",
+    "ja": "Monero OneがTorを自ら実行します。",
+    "ko": "Monero One이 Tor를 직접 실행합니다.",
+    "nl": "Monero One draait Tor zelf.",
+    "pl": "Monero One samo uruchamia Tor.",
+    "pt-BR": "O Monero One executa o Tor por conta própria.",
+    "ro": "Monero One rulează Tor singur.",
+    "ru": "Monero One сам запускает Tor.",
+    "tr": "Monero One, Tor’u kendisi çalıştırır.",
+    "uk": "Monero One сам запускає Tor.",
+    "zh-Hans": "Monero One 自行运行 Tor。",
+    "zh-Hant": "Monero One 自行執行 Tor。"
   }
 }

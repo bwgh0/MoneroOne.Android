@@ -636,7 +636,7 @@ internal val localizedStrings: Map<String, Int> = mapOf(
     "Monero One is a self-custody wallet. Your seed phrase is the only way to access your funds. We cannot recover it for you." to R.string.l10n_monero_one_is_a_self_custody_wallet_your_seed_phrase_is_3a95ff43,
     "Monero One is open source. You can verify exactly how location is used in the code." to R.string.l10n_monero_one_is_open_source_you_can_verify_exactly_how_lo_4560ff4d,
     "Monero One names come in a later update" to R.string.l10n_monero_one_names_come_in_a_later_update_f8c2a952,
-    "Monero One runs Tor itself. Wallet sync, prices and name lookups go through it." to R.string.l10n_monero_one_runs_tor_itself_wallet_sync_prices_and_name__1fcbead7,
+    "Monero One runs Tor itself." to R.string.l10n_monero_one_runs_tor_itself_b6d14dff,
     "Monero One switches language the next time it opens." to R.string.l10n_monero_one_switches_language_the_next_time_it_opens_907ff7de,
     "Monero Price" to R.string.l10n_monero_price_38751a53,
     "Monero View-Only Wallet" to R.string.l10n_monero_view_only_wallet_27bc3604,

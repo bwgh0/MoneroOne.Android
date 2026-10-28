@@ -633,7 +633,7 @@
     <string name="l10n_monero_one_is_a_self_custody_wallet_your_seed_phrase_is_3a95ff43" formatted="false">"Monero One, anahtarların yalnızca sizde olduğu bir cüzdandır (self-custody). Fonlarınıza erişmenin tek yolu kurtarma ifadenizdir. Onu sizin için kurtaramayız."</string>
     <string name="l10n_monero_one_is_open_source_you_can_verify_exactly_how_lo_4560ff4d" formatted="false">"Monero One açık kaynaktır. Konumun nasıl kullanıldığını kodda tam olarak doğrulayabilirsiniz."</string>
     <string name="l10n_monero_one_names_come_in_a_later_update_f8c2a952" formatted="false">"Monero One adları sonraki bir güncellemeyle gelecek"</string>
-    <string name="l10n_monero_one_runs_tor_itself_wallet_sync_prices_and_name__1fcbead7" formatted="false">"Monero One, Tor’u kendisi çalıştırır. Cüzdan eşzamanlama, fiyatlar ve ad aramaları Tor üzerinden geçer."</string>
+    <string name="l10n_monero_one_runs_tor_itself_b6d14dff" formatted="false">"Monero One, Tor’u kendisi çalıştırır."</string>
     <string name="l10n_monero_one_switches_language_the_next_time_it_opens_907ff7de" formatted="false">"Monero One bir sonraki açılışta dili değiştirir."</string>
     <string name="l10n_monero_price_38751a53" formatted="false">"Monero Fiyatı"</string>
     <string name="l10n_monero_view_only_wallet_27bc3604" formatted="false">"Monero Yalnızca Görüntüleme Cüzdanı"</string>

@@ -633,7 +633,7 @@
     <string name="l10n_monero_one_is_a_self_custody_wallet_your_seed_phrase_is_3a95ff43" formatted="false">"Monero One 是自行保管的錢包。助記詞是存取你資金的唯一方式。我們無法幫你找回。"</string>
     <string name="l10n_monero_one_is_open_source_you_can_verify_exactly_how_lo_4560ff4d" formatted="false">"Monero One 是開放原始碼軟體。你可以在程式碼中查證位置資訊的確切使用方式。"</string>
     <string name="l10n_monero_one_names_come_in_a_later_update_f8c2a952" formatted="false">"Monero One 名稱將在後續更新中推出"</string>
-    <string name="l10n_monero_one_runs_tor_itself_wallet_sync_prices_and_name__1fcbead7" formatted="false">"Monero One 自行執行 Tor。錢包同步、價格和名稱查詢都會經過它。"</string>
+    <string name="l10n_monero_one_runs_tor_itself_b6d14dff" formatted="false">"Monero One 自行執行 Tor。"</string>
     <string name="l10n_monero_one_switches_language_the_next_time_it_opens_907ff7de" formatted="false">"Monero One 將在下次開啟時切換語言。"</string>
     <string name="l10n_monero_price_38751a53" formatted="false">"Monero 價格"</string>
     <string name="l10n_monero_view_only_wallet_27bc3604" formatted="false">"Monero 唯讀錢包"</string>

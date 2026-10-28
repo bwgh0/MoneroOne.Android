@@ -118,7 +118,7 @@ internal fun TorProxySection(
     }
     // Custom proxy keeps its texts. Built-in Tor needs nothing else running.
     Text(tr(when {
-            !custom -> "Monero One runs Tor itself. Wallet sync, prices and name lookups go through it."
+            !custom -> "Monero One runs Tor itself."
             config.enabled -> "Wallet sync, node checks, and prices use this proxy. If it is unavailable, connections stay offline."
             else -> "Requires Orbot or a local Tor daemon"
         }),

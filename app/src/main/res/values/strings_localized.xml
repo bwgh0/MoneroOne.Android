@@ -633,7 +633,7 @@
     <string name="l10n_monero_one_is_a_self_custody_wallet_your_seed_phrase_is_3a95ff43" formatted="false">"Monero One is a self-custody wallet. Your seed phrase is the only way to access your funds. We cannot recover it for you."</string>
     <string name="l10n_monero_one_is_open_source_you_can_verify_exactly_how_lo_4560ff4d" formatted="false">"Monero One is open source. You can verify exactly how location is used in the code."</string>
     <string name="l10n_monero_one_names_come_in_a_later_update_f8c2a952" formatted="false">"Monero One names come in a later update"</string>
-    <string name="l10n_monero_one_runs_tor_itself_wallet_sync_prices_and_name__1fcbead7" formatted="false">"Monero One runs Tor itself. Wallet sync, prices and name lookups go through it."</string>
+    <string name="l10n_monero_one_runs_tor_itself_b6d14dff" formatted="false">"Monero One runs Tor itself."</string>
     <string name="l10n_monero_one_switches_language_the_next_time_it_opens_907ff7de" formatted="false">"Monero One switches language the next time it opens."</string>
     <string name="l10n_monero_price_38751a53" formatted="false">"Monero Price"</string>
     <string name="l10n_monero_view_only_wallet_27bc3604" formatted="false">"Monero View-Only Wallet"</string>

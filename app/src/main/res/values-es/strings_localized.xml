@@ -633,7 +633,7 @@
     <string name="l10n_monero_one_is_a_self_custody_wallet_your_seed_phrase_is_3a95ff43" formatted="false">"Monero One es una cartera de autocustodia. Tu frase semilla es la única forma de acceder a tus fondos. No podemos recuperarla por ti."</string>
     <string name="l10n_monero_one_is_open_source_you_can_verify_exactly_how_lo_4560ff4d" formatted="false">"Monero One es de código abierto. Puedes verificar en el código exactamente cómo se usa la ubicación."</string>
     <string name="l10n_monero_one_names_come_in_a_later_update_f8c2a952" formatted="false">"Los nombres de Monero One llegarán en una próxima actualización"</string>
-    <string name="l10n_monero_one_runs_tor_itself_wallet_sync_prices_and_name__1fcbead7" formatted="false">"Monero One ejecuta Tor por sí mismo. La sincronización de la cartera, los precios y las búsquedas de nombres pasan por él."</string>
+    <string name="l10n_monero_one_runs_tor_itself_b6d14dff" formatted="false">"Monero One ejecuta Tor por sí mismo."</string>
     <string name="l10n_monero_one_switches_language_the_next_time_it_opens_907ff7de" formatted="false">"Monero One cambiará de idioma la próxima vez que lo abras."</string>
     <string name="l10n_monero_price_38751a53" formatted="false">"Precio de Monero"</string>
     <string name="l10n_monero_view_only_wallet_27bc3604" formatted="false">"Cartera de solo visualización de Monero"</string>
