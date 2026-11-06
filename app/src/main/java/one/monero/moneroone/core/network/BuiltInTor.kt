@@ -11,23 +11,21 @@ import android.os.SystemClock
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import net.freehaven.tor.control.TorControlConnection
 import org.torproject.jni.TorService
-import timber.log.Timber
 import java.io.IOException
 import java.net.InetAddress
 import java.net.ServerSocket
 
 /**
- * Tor inside the app (tor-android's [TorService], C tor in this process). [TorNetwork] starts it while
+ * Tor inside the app (tor-android's [TorService], C tor in this process). [TorNetwork] turns it on while
  * built-in Tor is on and points every route at its SOCKS port once it has bootstrapped.
+ *
+ * Tor starts the first time it is on in this process and then stays in memory until the process ends:
+ * Tor off turns its network off ([BuiltInTorMachine] has the rules). The service is never unbound, as
+ * unbinding stops tor ([TorService.onDestroy] sends SHUTDOWN) and a stopped tor crashes the app.
  *
  * Tor's data stays app-private: the library keeps its DataDirectory in `app_TorService/data` and its
  * cached consensus in `cache/TorService`, so later starts are faster. It writes no log file. Its
@@ -38,198 +36,88 @@ object BuiltInTor {
         data object Off : State
         data class Starting(val progress: Int) : State
         data class Ready(val socksPort: Int) : State
-        /** Tor stopped, or has not bootstrapped in [STALL_MS]. While it runs it keeps trying. */
+        /**
+         * Tor has not bootstrapped in [STALL_MS] (it keeps trying), or it stopped (no node connects until
+         * the next launch).
+         */
         data object Failed : State
     }
 
     /** Tor still not bootstrapped after this long shows as failed (it keeps trying). */
-    internal const val STALL_MS = 120_000L
-    private const val POLL_MS = 500L
-    private const val THREAD_EXIT_WAIT_MS = 15_000L
-    private const val CONTROL_WAIT_MS = 10_000L
-    private val RESTART_DELAYS_MS = longArrayOf(2_000L, 10_000L, 30_000L)
+    internal const val STALL_MS = BuiltInTorMachine.STALL_MS
 
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-    private val stateFlow = MutableStateFlow<State>(State.Off)
-    val state: StateFlow<State> = stateFlow.asStateFlow()
+    @Volatile private var appContext: Context? = null
 
-    private var appContext: Context? = null
-    private var wanted = false
-    private var session: Session? = null
-    private var opener: Job? = null
-    private var lastPort: Int? = null
-    private var restarts = 0
+    private val machine = BuiltInTorMachine(
+        scope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
+        makeEngine = { ServiceTorEngine(appContext ?: throw IOException("No app context for Tor")) },
+        pickPort = { previous -> TorRuntime.pickSocksPort(previous) },
+        now = SystemClock::elapsedRealtime,
+    )
 
-    /** Starts Tor, or does nothing while it runs or starts. */
-    fun start(context: Context) = synchronized(this) {
+    val state: StateFlow<State> = machine.state
+
+    /** Turns Tor on: starts it the first time, else turns its network on. Never blocks. */
+    fun start(context: Context) {
         appContext = context.applicationContext
-        wanted = true
-        if (session != null || opener?.isActive == true) return@synchronized
-        if (stateFlow.value !is State.Starting) stateFlow.value = State.Starting(0)
-        opener = scope.launch { open() }
+        machine.start()
     }
 
-    /** Stops Tor. */
-    fun stop() = synchronized(this) {
-        wanted = false
-        restarts = 0
-        opener?.cancel()
-        opener = null
-        session?.close()
-        session = null
-        stateFlow.value = State.Off
-    }
+    /** Turns Tor off: its network goes off and tor stays in memory. Never blocks. */
+    fun stop() = machine.stop()
 
-    /** After the network returns or the app comes to the front: start again a Tor that stopped. */
-    fun retryIfStopped() = synchronized(this) {
-        val context = appContext ?: return@synchronized
-        if (!wanted || session != null || opener?.isActive == true) return@synchronized
-        restarts = 0
-        start(context)
-    }
+    /** After the network returns or the app comes to the front: try again a start that failed before tor ran. */
+    fun retryIfStopped() = machine.retryIfStopped()
 
-    private suspend fun open() {
-        // A Tor that is still shutting down shares this process: a second one may not run beside it.
-        if (!awaitTorThreadExit()) {
-            Timber.w("BuiltInTor: the previous Tor did not stop")
-            synchronized(this) { if (wanted && session == null) stateFlow.value = State.Failed }
-            return
-        }
-        synchronized(this) {
-            val context = appContext
-            if (!wanted || session != null || context == null) return
-            try {
-                val port = TorRuntime.pickSocksPort(lastPort).also { lastPort = it }
-                TorService.getTorrc(context).writeText(TorRuntime.torrc(port))
-                session = Session(context).also { it.bind() }
-                Timber.i("BuiltInTor: starting")
-            } catch (e: Exception) {
-                Timber.e(e, "BuiltInTor: start failed")
-                stateFlow.value = State.Failed
-                scheduleRestart()
-            }
-        }
-    }
-
-    /** Tor's own thread ([TorService] names it "tor") has ended. */
-    private suspend fun awaitTorThreadExit(): Boolean {
-        val deadline = SystemClock.elapsedRealtime() + THREAD_EXIT_WAIT_MS
-        while (torThreadAlive()) {
-            if (SystemClock.elapsedRealtime() > deadline) return false
-            delay(100)
-        }
-        return true
-    }
-
-    private fun torThreadAlive(): Boolean {
-        var group = Thread.currentThread().threadGroup
-        while (group?.parent != null) group = group.parent
-        val threads = arrayOfNulls<Thread>((group?.activeCount() ?: 0) * 2 + 16)
-        val count = group?.enumerate(threads, true) ?: 0
-        return (0 until count).any { threads[it]?.let { t -> t.name == "tor" && t.isAlive } == true }
-    }
-
-    private fun publish(owner: Session, next: State) = synchronized(this) {
-        if (session === owner && stateFlow.value != next) stateFlow.value = next
-    }
-
-    /** Tor stopped by itself: report it and start again a few times. */
-    private fun ended(owner: Session, reason: String) = synchronized(this) {
-        if (session !== owner) return@synchronized
-        Timber.w("BuiltInTor: Tor stopped (%s)", reason)
-        owner.close()
-        session = null
-        stateFlow.value = State.Failed
-        scheduleRestart()
-    }
-
-    /** The state stays Failed until the next run publishes progress. */
-    private fun scheduleRestart() {
-        val wait = RESTART_DELAYS_MS.getOrNull(restarts++) ?: return
-        opener = scope.launch {
-            delay(wait)
-            synchronized(this@BuiltInTor) { if (!wanted || session != null) return@launch }
-            open()
-        }
-    }
-
-    /** One run of Tor: the service binding and the bootstrap watch. */
-    private class Session(private val context: Context) {
+    /** tor-android's [TorService], bound once and never unbound. */
+    private class ServiceTorEngine(private val context: Context) : TorEngine {
         @Volatile private var service: TorService? = null
-        @Volatile private var closed = false
-        private var watcher: Job? = null
+        private val control: TorControlConnection? get() = service?.torControlConnection
 
-        private val connection = object : ServiceConnection {
-            override fun onServiceConnected(name: ComponentName?, binder: IBinder?) {
-                service = (binder as? TorService.LocalBinder)?.service
-            }
-
-            override fun onServiceDisconnected(name: ComponentName?) {
-                service = null
-                ended(this@Session, "service disconnected")
-            }
-        }
-
-        private val receiver = object : BroadcastReceiver() {
-            override fun onReceive(context: Context, intent: Intent) {
-                when {
-                    intent.action == TorService.ACTION_ERROR -> ended(this@Session, "error")
-                    intent.getStringExtra(TorService.EXTRA_STATUS) == TorService.STATUS_STOPPING ->
-                        ended(this@Session, "stopping")
-                }
-            }
-        }
-
-        fun bind() {
-            LocalBroadcastManager.getInstance(context).registerReceiver(receiver,
-                IntentFilter(TorService.ACTION_STATUS).apply { addAction(TorService.ACTION_ERROR) })
-            if (!context.bindService(Intent(context, TorService::class.java), connection, Context.BIND_AUTO_CREATE)) {
-                LocalBroadcastManager.getInstance(context).unregisterReceiver(receiver)
-                throw IOException("TorService did not bind")
-            }
-            watcher = scope.launch { watch() }
-        }
-
-        private suspend fun watch() {
-            val started = SystemClock.elapsedRealtime()
-            var progress = 0
-            while (!closed) {
-                val control = service?.torControlConnection
-                if (control != null) {
-                    val phase = runCatching { control.getInfo("status/bootstrap-phase") }.getOrNull()
-                    TorRuntime.bootstrapProgress(phase)?.let { progress = maxOf(progress, it) }
-                    if (progress >= 100) {
-                        // Only the port that Tor itself reports listening on: never a port another app holds.
-                        val port = TorRuntime.socksPort(runCatching { control.getInfo("net/listeners/socks") }.getOrNull())
-                        if (port != null) {
-                            Timber.i("BuiltInTor: bootstrapped in %d ms", SystemClock.elapsedRealtime() - started)
-                            synchronized(BuiltInTor) { if (session === this) restarts = 0 }
-                            publish(this, State.Ready(port))
-                            return
-                        }
+        override fun start(socksPort: Int, died: (reason: String) -> Unit) {
+            TorService.getTorrc(context).writeText(TorRuntime.torrc(socksPort))
+            val receiver = object : BroadcastReceiver() {
+                override fun onReceive(context: Context, intent: Intent) {
+                    when {
+                        intent.action == TorService.ACTION_ERROR -> died("error")
+                        intent.getStringExtra(TorService.EXTRA_STATUS) == TorService.STATUS_STOPPING -> died("stopping")
                     }
                 }
-                val stalled = SystemClock.elapsedRealtime() - started > STALL_MS
-                publish(this, if (stalled) State.Failed else State.Starting(progress.coerceAtMost(99)))
-                delay(POLL_MS)
+            }
+            val connection = object : ServiceConnection {
+                override fun onServiceConnected(name: ComponentName?, binder: IBinder?) {
+                    service = (binder as? TorService.LocalBinder)?.service
+                }
+
+                override fun onServiceDisconnected(name: ComponentName?) {
+                    service = null
+                    died("service disconnected")
+                }
+            }
+            val broadcasts = LocalBroadcastManager.getInstance(context)
+            broadcasts.registerReceiver(receiver,
+                IntentFilter(TorService.ACTION_STATUS).apply { addAction(TorService.ACTION_ERROR) })
+            if (!context.bindService(Intent(context, TorService::class.java), connection, Context.BIND_AUTO_CREATE)) {
+                broadcasts.unregisterReceiver(receiver)
+                throw IOException("TorService did not bind")
             }
         }
 
-        /** Unbinding stops Tor ([TorService.onDestroy] sends SHUTDOWN). */
-        fun close() {
-            if (closed) return
-            closed = true
-            watcher?.cancel()
-            runCatching { LocalBroadcastManager.getInstance(context).unregisterReceiver(receiver) }
-            scope.launch {
-                // TorService can stop Tor only through its control socket: before that is open, an unbind
-                // would leave Tor running with nothing to stop it.
-                val deadline = SystemClock.elapsedRealtime() + CONTROL_WAIT_MS
-                while (service != null && service?.torControlConnection == null &&
-                    SystemClock.elapsedRealtime() < deadline) delay(100)
-                withContext(Dispatchers.Main) { runCatching { context.unbindService(connection) } }
-            }
+        override val controlReady: Boolean get() = control != null
+
+        override fun setNetwork(enabled: Boolean, socksPort: Int?) {
+            val control = control ?: throw IOException("Tor has no control connection")
+            control.setConf(TorRuntime.networkSettings(enabled, socksPort))
         }
+
+        override fun bootstrapProgress(): Int? =
+            TorRuntime.bootstrapProgress(runCatching { control?.getInfo("status/bootstrap-phase") }.getOrNull())
+
+        override fun socksPort(): Int? =
+            TorRuntime.socksPort(runCatching { control?.getInfo("net/listeners/socks") }.getOrNull())
+
+        override fun circuitEstablished(): Boolean =
+            TorRuntime.circuitEstablished(runCatching { control?.getInfo("status/circuit-established") }.getOrNull())
     }
 }
 
@@ -250,9 +138,21 @@ internal object TorRuntime {
         SafeLogging 1
     """.trimIndent() + "\n"
 
+    /**
+     * The SETCONF settings ("key value") that turn tor's network on or off. With [socksPort], tor's SOCKS
+     * listener moves to that loopback port.
+     */
+    fun networkSettings(enabled: Boolean, socksPort: Int?): List<String> = buildList {
+        if (socksPort != null) add("SOCKSPort $TOR_LOOPBACK:$socksPort")
+        add("DisableNetwork ${if (enabled) 0 else 1}")
+    }
+
     /** PROGRESS from Tor's reply to GETINFO status/bootstrap-phase, 0 to 100, or null. */
     fun bootstrapProgress(phase: String?): Int? =
         phase?.let { Regex("""\bPROGRESS=(\d{1,3})\b""").find(it) }?.groupValues?.get(1)?.toIntOrNull()?.coerceIn(0, 100)
+
+    /** Tor's reply to GETINFO status/circuit-established: true only for "1". */
+    fun circuitEstablished(reply: String?): Boolean = reply?.trim() == "1"
 
     /** The loopback port in Tor's reply to GETINFO net/listeners/socks ("127.0.0.1:43121", quoted), or null. */
     fun socksPort(listeners: String?): Int? = listeners?.split(' ', '\n')?.map { it.trim().trim('"') }
@@ -263,7 +163,7 @@ internal object TorRuntime {
 
     /**
      * A free loopback port for Tor's SOCKS listener, picked at run time and never [ORBOT_SOCKS_PORT].
-     * [previous] is kept while it is free, so a restart of Tor keeps the address the wallet knows.
+     * [previous] is kept while it is free, so Tor on again keeps the address the wallet knows.
      */
     fun pickSocksPort(
         previous: Int?,
