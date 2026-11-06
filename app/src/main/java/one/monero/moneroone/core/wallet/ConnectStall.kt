@@ -4,8 +4,8 @@ import io.horizontalsystems.monerokit.MoneroKit
 import io.horizontalsystems.monerokit.SyncState
 
 /**
- * A wallet whose kit stays in Connecting (not waiting for another kit) has had no answer from its node:
- * the ladder stands on its 2nd dot, "Reaching node...".
+ * A wallet whose kit stays in Connecting (not waiting for another kit) while its node sends no data has had
+ * no answer from its node: the ladder stands on its 2nd dot, "Reaching node...".
  *
  * wallet2 reports nothing while a request waits. On a node that never answers, the kit's start waits 20 s
  * for TLS and then up to 3.5 min for the plain RPC. On a node whose answers stop after the first bytes,
@@ -13,25 +13,55 @@ import io.horizontalsystems.monerokit.SyncState
  * wallet stood on "Reaching node..." for minutes on each node (1.1.0 (22) reports, 2026-11). iOS ends
  * the same wait after 30 s (MoneroKit.Swift SyncStateManager.connectTimeout).
  *
+ * Connecting alone is not silence. The kit leaves it only at a new block, and on each open wallet2's first
+ * refresh pulls again up to 1023 blocks the wallet already has (it asks an untrusted node from the last
+ * 1024-block boundary), which report no new block. Over Tor that took 4 min with data flowing (QA,
+ * 2026-11-06). So the count runs only while wallet2's own node connection reads less than
+ * [MIN_PROGRESS_BYTES] ([MoneroKit.bytesReceived]); more data starts it again.
+ *
  * After the time limit the wallet shows the node error ([error]) and fails over, as for a start that
  * failed. The time counts only while the phone is online: offline, the ladder shows "No network".
  */
 internal class ConnectStall(private val timeoutMs: Long) {
 
+    /** Start of the current time with no data. */
     private var since: Long? = null
+
+    /** Bytes received at the last data seen; null before an open wallet has reported a count. */
+    private var mark: Long? = null
+
     private var reported = false
 
     /**
-     * True once per wait: the kit has reported [state] Connecting, while [online], for [timeoutMs] at
-     * [nowMs]. Any other state, and a time offline, starts the count again.
+     * True once per silent wait: the kit has reported [state] Connecting, while [online], and wallet2 has
+     * read less than [MIN_PROGRESS_BYTES] from the node ([bytesReceived], null when no wallet is open) for
+     * [timeoutMs] at [nowMs]. Any other state, and a time offline, starts the count again. So does data
+     * from the node, which also allows a new report after a later silence.
      */
-    fun check(state: SyncState, online: Boolean, nowMs: Long): Boolean {
+    fun check(state: SyncState, online: Boolean, bytesReceived: Long?, nowMs: Long): Boolean {
         if (!online || state !is SyncState.Connecting || state.waiting) {
             since = null
+            mark = null
             reported = false
             return false
         }
-        val start = since ?: nowMs.also { since = it }
+        val start = since
+        if (start == null) {
+            since = nowMs
+            mark = bytesReceived
+            return false
+        }
+        if (bytesReceived != null) {
+            // No count before, or a count below the last one (a new open of the wallet): it started from 0.
+            val from = mark?.takeIf { bytesReceived >= it } ?: 0L
+            mark = from
+            if (bytesReceived - from >= MIN_PROGRESS_BYTES) {
+                since = nowMs
+                mark = bytesReceived
+                reported = false
+                return false
+            }
+        }
         if (reported || nowMs - start < timeoutMs) return false
         reported = true
         return true
@@ -45,6 +75,13 @@ internal class ConnectStall(private val timeoutMs: Long) {
         const val PROXY_TIMEOUT_MS = 120_000L
 
         const val CHECK_INTERVAL_MS = 5_000L
+
+        /**
+         * Data that counts as an answer: one full read of wallet2's 16 KB buffer. wallet2 keeps a request
+         * open while each read brings a byte, so a node that trickles less than this per time limit
+         * (0.27 KB/s direct) still ends the wait; no sync can move at that rate.
+         */
+        const val MIN_PROGRESS_BYTES = 16L * 1024
 
         const val MESSAGE = "No answer from the node"
 

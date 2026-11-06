@@ -1687,12 +1687,17 @@ class WalletViewModel(application: Application) : AndroidViewModel(application) 
                 }
             },
             viewModelScope.launch {
-                // A kit that hears nothing from its node ends in the node error (ConnectStall).
+                // A kit that hears nothing from its node ends in the node error (ConnectStall). Data from the
+                // node (wallet2's byte count) is an answer, also before the kit reports a block.
                 val stall = ConnectStall(ConnectStall.timeoutMs(proxied = !WalletManager.kitProxy.isNullOrEmpty()))
                 while (true) {
                     delay(ConnectStall.CHECK_INTERVAL_MS)
                     val online = NetworkMonitor.isConnected.value
-                    if (stall.check(kit.syncStateFlow.value, online, android.os.SystemClock.elapsedRealtime())) {
+                    val state = kit.syncStateFlow.value
+                    // Read only while reaching the node: a getter on the open wallet, under the kit's read lock.
+                    val bytes = if (state is SyncState.Connecting && !state.waiting) kit.bytesReceived else null
+                    if (bytes != null) Timber.d("SyncState: reaching the node, %d bytes from it", bytes)
+                    if (stall.check(state, online, bytes, android.os.SystemClock.elapsedRealtime())) {
                         onConnectStall(kit)
                     }
                 }
