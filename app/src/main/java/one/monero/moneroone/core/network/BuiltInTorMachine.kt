@@ -32,8 +32,14 @@ internal interface TorEngine {
      */
     fun setNetwork(enabled: Boolean, socksPort: Int? = null)
 
-    /** Tor's bootstrap progress, 0 to 100, or null. */
+    /** Tor's bootstrap progress, 0 to 100, or null. It stays 100 after the network goes off and on again. */
     fun bootstrapProgress(): Int?
+
+    /**
+     * Tor has a working circuit now (GETINFO status/circuit-established). Tor sets it to false when its
+     * network goes off, and to true again once it has built a circuit after the network is back on.
+     */
+    fun circuitEstablished(): Boolean
 
     /** The loopback port tor itself reports listening on for SOCKS, or null. */
     fun socksPort(): Int?
@@ -45,7 +51,9 @@ internal interface TorEngine {
  * - Tor starts the first time Tor is on in this process, and then stays in memory until the process ends.
  * - Off sets the state Off at once (the route goes direct) and then turns tor's network off.
  * - On sets the state Starting at once (no connection until Tor is ready), turns tor's network on, and
- *   gives Ready only when tor has bootstrapped and reports its SOCKS listener.
+ *   gives Ready only when tor has bootstrapped, has a circuit and reports its SOCKS listener. Tor's
+ *   bootstrap stays at 100 after its network was off: only the circuit shows that tor works again.
+ *   With no circuit after [nudgeMs], tor's network goes off and on once more, as a user toggle does.
  * - A tor that stopped is never started again in this process: Tor on stays Failed (fail closed) until the
  *   next launch. Only a start that failed before tor ran may try again ([retryIfStopped]).
  *
@@ -60,6 +68,7 @@ internal class BuiltInTorMachine(
     private val stallMs: Long = STALL_MS,
     private val pollMs: Long = POLL_MS,
     private val controlWaitMs: Long = CONTROL_WAIT_MS,
+    private val nudgeMs: Long = NUDGE_MS,
 ) {
     private data class Request(val on: Boolean, val epoch: Long)
 
@@ -188,17 +197,26 @@ internal class BuiltInTorMachine(
 
     private suspend fun watchBootstrap(engine: TorEngine, request: Request) {
         val started = now()
+        var lastTry = started
         var progress = 0
         while (true) {
             if (engine.controlReady) {
                 engine.bootstrapProgress()?.let { progress = maxOf(progress, it) }
                 if (progress >= 100) {
-                    // Only the port that tor itself reports listening on: never a port another app holds.
-                    val port = engine.socksPort()
-                    if (port != null) {
-                        Timber.i("BuiltInTor: bootstrapped in %d ms", now() - started)
-                        publish(request, BuiltInTor.State.Ready(port))
-                        return
+                    if (engine.circuitEstablished()) {
+                        // Only the port that tor itself reports listening on: never a port another app holds.
+                        val port = engine.socksPort()
+                        if (port != null) {
+                            Timber.i("BuiltInTor: bootstrapped in %d ms", now() - started)
+                            publish(request, BuiltInTor.State.Ready(port))
+                            return
+                        }
+                    } else if (now() - lastTry > nudgeMs) {
+                        // Bootstrapped, but no circuit: a slow guard can hold tor here for minutes.
+                        lastTry = now()
+                        Timber.w("BuiltInTor: no circuit after %d ms, turning the network off and on", lastTry - started)
+                        runCatching { engine.setNetwork(enabled = false); engine.setNetwork(enabled = true) }
+                            .onFailure { Timber.e(it, "BuiltInTor: network off and on failed") }
                     }
                 }
             }
@@ -232,5 +250,7 @@ internal class BuiltInTorMachine(
         /** TorService gives tor 10 s to open its control socket, then reports an error. */
         const val CONTROL_WAIT_MS = 15_000L
         private const val CONTROL_POLL_MS = 100L
+        /** After this long bootstrapped with no circuit, tor's network goes off and on again. */
+        const val NUDGE_MS = 30_000L
     }
 }

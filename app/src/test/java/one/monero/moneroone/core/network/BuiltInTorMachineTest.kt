@@ -28,6 +28,9 @@ class BuiltInTorMachineTest {
         @Volatile var networkOn = false
         @Volatile var port: Int? = null
         @Volatile var died: ((String) -> Unit)? = null
+        /** Tor builds a circuit as soon as its network is on. False: no circuit until [circuit] is set. */
+        @Volatile var autoCircuit = true
+        @Volatile var circuit = false
         val calls: MutableList<String> = Collections.synchronizedList(mutableListOf())
 
         override fun start(socksPort: Int, died: (reason: String) -> Unit) {
@@ -36,6 +39,7 @@ class BuiltInTorMachineTest {
             this.died = died
             port = socksPort
             networkOn = true
+            circuit = autoCircuit
         }
 
         override val controlReady: Boolean get() = controlOpen
@@ -45,10 +49,13 @@ class BuiltInTorMachineTest {
             calls += "network " + (if (enabled) "on" else "off") + (socksPort?.let { " $it" } ?: "")
             if (socksPort != null) port = socksPort
             networkOn = enabled
+            circuit = enabled && autoCircuit
         }
 
-        override fun bootstrapProgress(): Int? = if (networkOn) progress else null
+        // As in tor: the bootstrap stays at 100 while the network is off; the circuit does not.
+        override fun bootstrapProgress(): Int? = progress
         override fun socksPort(): Int? = if (networkOn) port else null
+        override fun circuitEstablished(): Boolean = networkOn && circuit
 
         fun count(call: String) = synchronized(calls) { calls.count { it == call } }
         fun last() = synchronized(calls) { calls.lastOrNull() }
@@ -60,6 +67,7 @@ class BuiltInTorMachineTest {
 
     private fun machine(
         stallMs: Long = 60_000,
+        nudgeMs: Long = 60_000,
         pickPort: (Int?) -> Int = { it ?: PORT },
     ) = BuiltInTorMachine(
         scope = scope,
@@ -69,6 +77,7 @@ class BuiltInTorMachineTest {
         stallMs = stallMs,
         pollMs = 5,
         controlWaitMs = 2_000,
+        nudgeMs = nudgeMs,
     )
 
     private val engine: FakeEngine get() = engines.single()
@@ -250,6 +259,51 @@ class BuiltInTorMachineTest {
         tor.start()
         tor.awaitState(State.Ready(47001))
         assertEquals(1, engine.count("network on 47001"))
+    }
+
+    @Test fun onAgainWaitsForANewCircuitNotTheOldBootstrap() {
+        val tor = machine()
+        tor.start()
+        tor.awaitState(State.Ready(PORT))
+        tor.stop()
+        awaitTrue("network off") { !engine.networkOn }
+        engine.autoCircuit = false
+        tor.start()
+        // Bootstrap still says 100, the listener is open, but no circuit yet: no connection may go out.
+        tor.awaitState(State.Starting(99))
+        Thread.sleep(100)
+        assertEquals(State.Starting(99), tor.state.value)
+        engine.circuit = true
+        tor.awaitState(State.Ready(PORT))
+    }
+
+    @Test fun noCircuitForLongTurnsTheNetworkOffAndOnAgain() {
+        val tor = machine(nudgeMs = 100)
+        tor.start()
+        tor.awaitState(State.Ready(PORT))
+        tor.stop()
+        awaitTrue("network off") { !engine.networkOn }
+        engine.autoCircuit = false
+        tor.start()
+        awaitTrue("a 2nd network off and on") { engine.count("network on") >= 2 }
+        assertTrue(tor.state.value is State.Starting)
+        engine.circuit = true
+        tor.awaitState(State.Ready(PORT))
+        assertEquals(1, engines.size)
+        assertEquals(1, engine.count("start $PORT"))
+    }
+
+    @Test fun aStalledCircuitStillShowsFailedInTime() {
+        val tor = machine(stallMs = 150, nudgeMs = 50)
+        tor.start()
+        tor.awaitState(State.Ready(PORT))
+        tor.stop()
+        engine.autoCircuit = false
+        tor.start()
+        tor.awaitState(State.Failed)
+        engine.circuit = true
+        engine.autoCircuit = true
+        tor.awaitState(State.Ready(PORT))
     }
 
     @Test fun repeatedOnOrOffDoesNothing() {

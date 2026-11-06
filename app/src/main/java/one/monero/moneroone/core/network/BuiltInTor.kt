@@ -115,6 +115,9 @@ object BuiltInTor {
 
         override fun socksPort(): Int? =
             TorRuntime.socksPort(runCatching { control?.getInfo("net/listeners/socks") }.getOrNull())
+
+        override fun circuitEstablished(): Boolean =
+            TorRuntime.circuitEstablished(runCatching { control?.getInfo("status/circuit-established") }.getOrNull())
     }
 }
 
@@ -147,6 +150,9 @@ internal object TorRuntime {
     /** PROGRESS from Tor's reply to GETINFO status/bootstrap-phase, 0 to 100, or null. */
     fun bootstrapProgress(phase: String?): Int? =
         phase?.let { Regex("""\bPROGRESS=(\d{1,3})\b""").find(it) }?.groupValues?.get(1)?.toIntOrNull()?.coerceIn(0, 100)
+
+    /** Tor's reply to GETINFO status/circuit-established: true only for "1". */
+    fun circuitEstablished(reply: String?): Boolean = reply?.trim() == "1"
 
     /** The loopback port in Tor's reply to GETINFO net/listeners/socks ("127.0.0.1:43121", quoted), or null. */
     fun socksPort(listeners: String?): Int? = listeners?.split(' ', '\n')?.map { it.trim().trim('"') }
