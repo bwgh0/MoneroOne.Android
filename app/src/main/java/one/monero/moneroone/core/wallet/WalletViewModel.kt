@@ -1687,6 +1687,17 @@ class WalletViewModel(application: Application) : AndroidViewModel(application) 
                 }
             },
             viewModelScope.launch {
+                // A kit that hears nothing from its node ends in the node error (ConnectStall).
+                val stall = ConnectStall(ConnectStall.timeoutMs(proxied = !WalletManager.kitProxy.isNullOrEmpty()))
+                while (true) {
+                    delay(ConnectStall.CHECK_INTERVAL_MS)
+                    val online = NetworkMonitor.isConnected.value
+                    if (stall.check(kit.syncStateFlow.value, online, android.os.SystemClock.elapsedRealtime())) {
+                        onConnectStall(kit)
+                    }
+                }
+            },
+            viewModelScope.launch {
                 // drop(1): the StateFlow's initial Balance(0,0) default must not
                 // overwrite the cached balance painted during a switch.
                 kit.balanceFlow.drop(1).collect { balance ->
@@ -1716,6 +1727,18 @@ class WalletViewModel(application: Application) : AndroidViewModel(application) 
                 }
             }
         )
+    }
+
+    /**
+     * [kit] has stayed in Connecting past ConnectStall's time limit: its node does not answer. Show the
+     * node error and fail over, as for a start that failed. A later answer from the kit replaces the error.
+     */
+    private fun onConnectStall(kit: MoneroKit) {
+        if (observedKit !== kit) return
+        val error = ConnectStall.error()
+        Timber.w("SyncState: still connecting after the time limit, no answer from the node")
+        _walletState.update { it.copy(syncState = error) }
+        maybeFailover(error)
     }
 
     private fun persistCachedBalance(balance: Balance) {

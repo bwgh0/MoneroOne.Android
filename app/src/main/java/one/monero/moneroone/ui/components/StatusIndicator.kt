@@ -217,7 +217,7 @@ private fun ConnectionStepIndicator(
 
         // Status text below dots
         Text(
-            text = statusText,
+            text = tr(statusText),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
