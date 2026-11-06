@@ -31,6 +31,8 @@ class BuiltInTorMachineTest {
         /** Tor builds a circuit as soon as its network is on. False: no circuit until [circuit] is set. */
         @Volatile var autoCircuit = true
         @Volatile var circuit = false
+        /** As tor after its main guards were marked down at an on (F2 open): no exit circuit until an off. */
+        @Volatile var stuck = false
         val calls: MutableList<String> = Collections.synchronizedList(mutableListOf())
 
         override fun start(socksPort: Int, died: (reason: String) -> Unit) {
@@ -49,7 +51,8 @@ class BuiltInTorMachineTest {
             calls += "network " + (if (enabled) "on" else "off") + (socksPort?.let { " $it" } ?: "")
             if (socksPort != null) port = socksPort
             networkOn = enabled
-            circuit = enabled && autoCircuit
+            if (!enabled) stuck = false
+            circuit = enabled && autoCircuit && !stuck
         }
 
         // As in tor: the bootstrap stays at 100 while the network is off; the circuit does not.
@@ -291,6 +294,40 @@ class BuiltInTorMachineTest {
         tor.awaitState(State.Ready(PORT))
         assertEquals(1, engines.size)
         assertEquals(1, engine.count("start $PORT"))
+    }
+
+    @Test fun thirtyOnsWithStuckOnesAllGetReadyWithOneTor() {
+        val tor = machine(nudgeMs = 50)
+        repeat(30) { round ->
+            // Every 4th on, tor comes back with no exit circuit, as cycle 12 of the F2 open run did.
+            if (round > 0) engine.stuck = round % 4 == 3
+            tor.start()
+            tor.awaitState(State.Ready(PORT))
+            assertFalse("round $round: still stuck at Ready", engine.stuck)
+            tor.stop()
+            awaitTrue("round $round: network off") { !engine.networkOn }
+        }
+        assertEquals(1, engines.size)
+        assertEquals(1, engine.count("start $PORT"))
+        // Each stuck on took one nudge: an off and an on more.
+        assertEquals(30 + 7, engine.count("network off"))
+    }
+
+    @Test fun aStuckOnIsNeverReadyBeforeTheNudge() {
+        val tor = machine(nudgeMs = 300)
+        tor.start()
+        tor.awaitState(State.Ready(PORT))
+        tor.stop()
+        awaitTrue("network off") { !engine.networkOn }
+        engine.stuck = true
+        val offs = engine.count("network off")
+        tor.start()
+        tor.awaitState(State.Starting(99))
+        Thread.sleep(150)
+        assertEquals(State.Starting(99), tor.state.value)
+        assertEquals(offs, engine.count("network off"))
+        tor.awaitState(State.Ready(PORT))
+        assertEquals(offs + 1, engine.count("network off"))
     }
 
     @Test fun aStalledCircuitStillShowsFailedInTime() {
