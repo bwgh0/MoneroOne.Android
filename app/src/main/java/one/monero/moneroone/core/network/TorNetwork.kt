@@ -59,7 +59,7 @@ object TorNetwork {
         cancelClients()
     }
 
-    /** Runs built-in Tor while the saved route needs it, and stops it otherwise. */
+    /** Built-in Tor's network is on while the saved route needs it, and off otherwise (tor stays in memory). */
     private fun applyBuiltInTor() {
         val context = appContext ?: return
         if (configState.value.runsBuiltInTor) BuiltInTor.start(context) else BuiltInTor.stop()
@@ -77,7 +77,7 @@ object TorNetwork {
         return withTimeoutOrNull(timeoutMs) { configState.first { !it.waitsForTor } } != null
     }
 
-    /** The app came to the front: start again a built-in Tor that stopped. */
+    /** The app came to the front: try again a built-in Tor start that failed before tor ran. */
     fun foregrounded() {
         if (configState.value.runsBuiltInTor) BuiltInTor.retryIfStopped()
     }

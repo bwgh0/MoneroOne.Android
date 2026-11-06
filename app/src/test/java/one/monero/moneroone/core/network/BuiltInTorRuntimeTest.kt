@@ -48,6 +48,12 @@ class BuiltInTorRuntimeTest {
             assertNotEquals(taken.localPort, TorRuntime.pickSocksPort(taken.localPort))
         }
     }
+    @Test fun torOffAndOnAreNetworkSettingsNotAStop() {
+        assertEquals(listOf("DisableNetwork 1"), TorRuntime.networkSettings(enabled = false, socksPort = null))
+        assertEquals(listOf("DisableNetwork 0"), TorRuntime.networkSettings(enabled = true, socksPort = null))
+        assertEquals(listOf("SOCKSPort 127.0.0.1:47001", "DisableNetwork 0"),
+            TorRuntime.networkSettings(enabled = true, socksPort = 47001))
+    }
     @Test fun readsBootstrapProgress() {
         assertEquals(0, TorRuntime.bootstrapProgress("NOTICE BOOTSTRAP PROGRESS=0 TAG=starting SUMMARY=\"Starting\""))
         assertEquals(45, TorRuntime.bootstrapProgress("NOTICE BOOTSTRAP PROGRESS=45 TAG=requesting_descriptors SUMMARY=\"Asking for relay descriptors\""))
