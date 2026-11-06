@@ -36,8 +36,10 @@ internal interface TorEngine {
     fun bootstrapProgress(): Int?
 
     /**
-     * Tor has a working circuit now (GETINFO status/circuit-established). Tor sets it to false when its
-     * network goes off, and to true again once it has built a circuit after the network is back on.
+     * Tor has a working circuit now (GETINFO status/circuit-established) and an open circuit that can carry
+     * the wallet's connections out to the internet (GETINFO circuit-status). Tor sets circuit-established to
+     * false when its network goes off, and to true again once it has built any circuit after the network is
+     * back on, an onion-service circuit too. So it alone can say yes while no wallet connection can go out.
      */
     fun circuitEstablished(): Boolean
 
@@ -212,9 +214,12 @@ internal class BuiltInTorMachine(
                             return
                         }
                     } else if (now() - lastTry > nudgeMs) {
-                        // Bootstrapped, but no circuit: a slow guard can hold tor here for minutes.
+                        // Bootstrapped, but no circuit that can go out. A slow guard can hold tor here for
+                        // minutes. So can a stuck guard choice after the network comes back: when its first
+                        // connections fail, tor marks its main guards down for 10 minutes and holds every new
+                        // circuit behind an open onion-service circuit. Off closes them all; tor starts again.
                         lastTry = now()
-                        Timber.w("BuiltInTor: no circuit after %d ms, turning the network off and on", lastTry - started)
+                        Timber.w("BuiltInTor: no exit circuit after %d ms, turning the network off and on", lastTry - started)
                         runCatching { engine.setNetwork(enabled = false); engine.setNetwork(enabled = true) }
                             .onFailure { Timber.e(it, "BuiltInTor: network off and on failed") }
                     }
