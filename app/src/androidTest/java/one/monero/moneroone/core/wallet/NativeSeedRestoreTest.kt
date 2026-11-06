@@ -139,9 +139,11 @@ class NativeSeedRestoreTest {
 
         val id = "restore-test-${UUID.randomUUID()}"
         val file = File(Helper.getWalletRoot(context), id)
+        // The `.keys` password, as WalletFilePasswords gives the app for each wallet.
+        val password = WalletFilePasswords.throwaway()
         try {
             // WalletManager.initialize + start: recover the file, open it, read its primary; the dead node closes it.
-            val kit = MoneroKit.getInstance(context, validated.electrum, RESTORE_HEIGHT.toString(), id, DEAD_NODE, false)
+            val kit = MoneroKit.getInstance(context, validated.electrum, RESTORE_HEIGHT.toString(), id, password, DEAD_NODE, false)
             try {
                 kit.start()
                 assertEquals("${v.name}: kit file primary", v.address, kit.checkedWalletFilePrimaryAddress)
@@ -154,7 +156,7 @@ class NativeSeedRestoreTest {
 
             // Open, store, close: the close deletes WalletImpl, the step that crashed on iOS.
             val manager = NativeWalletManager.getInstance()
-            val wallet = manager.openWallet(file.absolutePath, "")
+            val wallet = manager.openWallet(file.absolutePath, password)
             try {
                 assertTrue("${v.name}: open failed: ${wallet.status}", wallet.status.isOk)
                 assertEquals("${v.name}: opened address", v.address, wallet.address)
@@ -167,7 +169,7 @@ class NativeSeedRestoreTest {
             assertTrue("${v.name}: store wrote no cache", file.isFile)
 
             // The stored cache opens again.
-            val reopened = manager.openWallet(file.absolutePath, "")
+            val reopened = manager.openWallet(file.absolutePath, password)
             try {
                 assertTrue("${v.name}: reopen failed: ${reopened.status}", reopened.status.isOk)
                 assertEquals("${v.name}: reopened address", v.address, reopened.address)
