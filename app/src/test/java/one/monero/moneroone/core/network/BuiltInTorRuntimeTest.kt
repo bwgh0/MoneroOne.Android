@@ -61,6 +61,29 @@ class BuiltInTorRuntimeTest {
         assertFalse(TorRuntime.circuitEstablished(""))
         assertFalse(TorRuntime.circuitEstablished(null))
     }
+    @Test fun anExitCircuitIsABuiltGeneralCircuitOrALinkedConfluxSet() {
+        val g = "\$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA~guard"
+        val m = "\$BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB~middle"
+        val x = "\$CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC~exit"
+        val path = "$g,$m,$x"
+        assertTrue(TorRuntime.exitCircuitOpen(
+            "1375 BUILT $path BUILD_FLAGS=NEED_CAPACITY PURPOSE=GENERAL TIME_CREATED=2026-11-06T22:46:11.777209"))
+        assertTrue(TorRuntime.exitCircuitOpen(
+            "\n12 LAUNCHED BUILD_FLAGS=NEED_CAPACITY PURPOSE=GENERAL\n" +
+                "13 BUILT $path BUILD_FLAGS=NEED_CAPACITY,NEED_UPTIME PURPOSE=CONFLUX_LINKED CONFLUX_ID=2BDC\n"))
+        // Cycle 12 of the F2 open run: circuit-established=1, but only an onion-service circuit was open
+        // and every exit circuit waited for a better guard. No wallet connection could go out.
+        assertFalse(TorRuntime.exitCircuitOpen(
+            "20 BUILT $path BUILD_FLAGS=IS_INTERNAL,NEED_CAPACITY,NEED_UPTIME PURPOSE=HS_CLIENT_REND HS_STATE=HSCR_JOINED\n" +
+                "21 GUARD_WAIT $path BUILD_FLAGS=NEED_CAPACITY PURPOSE=GENERAL\n" +
+                "22 GUARD_WAIT $path BUILD_FLAGS=NEED_CAPACITY PURPOSE=MEASURE_TIMEOUT\n" +
+                "23 EXTENDED $g,$m BUILD_FLAGS=NEED_CAPACITY PURPOSE=GENERAL\n" +
+                "24 BUILT $path BUILD_FLAGS=NEED_CAPACITY,NEED_UPTIME PURPOSE=CONFLUX_UNLINKED CONFLUX_ID=2BDC\n" +
+                "25 BUILT $path BUILD_FLAGS=IS_INTERNAL,NEED_CAPACITY PURPOSE=GENERAL\n" +
+                "26 BUILT $g BUILD_FLAGS=ONEHOP_TUNNEL,IS_INTERNAL,NEED_CAPACITY PURPOSE=GENERAL"))
+        assertFalse(TorRuntime.exitCircuitOpen(""))
+        assertFalse(TorRuntime.exitCircuitOpen(null))
+    }
     @Test fun readsBootstrapProgress() {
         assertEquals(0, TorRuntime.bootstrapProgress("NOTICE BOOTSTRAP PROGRESS=0 TAG=starting SUMMARY=\"Starting\""))
         assertEquals(45, TorRuntime.bootstrapProgress("NOTICE BOOTSTRAP PROGRESS=45 TAG=requesting_descriptors SUMMARY=\"Asking for relay descriptors\""))

@@ -117,7 +117,8 @@ object BuiltInTor {
             TorRuntime.socksPort(runCatching { control?.getInfo("net/listeners/socks") }.getOrNull())
 
         override fun circuitEstablished(): Boolean =
-            TorRuntime.circuitEstablished(runCatching { control?.getInfo("status/circuit-established") }.getOrNull())
+            TorRuntime.circuitEstablished(runCatching { control?.getInfo("status/circuit-established") }.getOrNull()) &&
+                TorRuntime.exitCircuitOpen(runCatching { control?.getInfo("circuit-status") }.getOrNull())
     }
 }
 
@@ -153,6 +154,18 @@ internal object TorRuntime {
 
     /** Tor's reply to GETINFO status/circuit-established: true only for "1". */
     fun circuitEstablished(reply: String?): Boolean = reply?.trim() == "1"
+
+    /**
+     * True when Tor's reply to GETINFO circuit-status has an open (BUILT) circuit to an exit: purpose GENERAL
+     * or a linked conflux set, and not an internal or one-hop circuit. Onion-service circuits, circuits that
+     * wait for a better guard (GUARD_WAIT) and circuits still in their build do not count.
+     */
+    fun exitCircuitOpen(circuitStatus: String?): Boolean = circuitStatus.orEmpty().lineSequence().any { line ->
+        val fields = line.trim().split(' ')
+        fields.size >= 3 && fields[1] == "BUILT" &&
+            fields.any { it == "PURPOSE=GENERAL" || it == "PURPOSE=CONFLUX_LINKED" } &&
+            fields.none { it.startsWith("BUILD_FLAGS=") && ("IS_INTERNAL" in it || "ONEHOP_TUNNEL" in it) }
+    }
 
     /** The loopback port in Tor's reply to GETINFO net/listeners/socks ("127.0.0.1:43121", quoted), or null. */
     fun socksPort(listeners: String?): Int? = listeners?.split(' ', '\n')?.map { it.trim().trim('"') }
