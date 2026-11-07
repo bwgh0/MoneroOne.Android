@@ -202,9 +202,14 @@ class Wallet2ApiCoverageTest {
         call("setListenerJ") { a.setListener(listener) }
         call("setTrustedDaemon") { a.setTrustedDaemon(true) }
         assertTrue(call("trustedDaemon") { a.trustedDaemon() })
+        // wallet2's node byte counter (the app's connect-stall check reads it): it grows with each node answer.
+        val bytesBefore = call("getBytesReceived") { a.bytesReceived }
+        assertTrue("bytes before the node $bytesBefore", bytesBefore >= 0)
         assertTrue(call("initJ") { a.init(0) })
         assertEquals(Wallet.ConnectionStatus.ConnectionStatus_Connected, call("getConnectionStatusJ") { a.connectionStatus })
         assertTrue(call("refresh") { a.refresh() })
+        val bytesAfter = a.bytesReceived
+        assertTrue("bytes after a refresh $bytesAfter vs $bytesBefore", bytesAfter > bytesBefore)
         assertTrue(call("getBlockChainHeight") { a.blockChainHeight } >= start)
         assertTrue(call("getDaemonBlockChainHeight") { a.daemonBlockChainHeight } >= start)
         call("getDaemonBlockChainTargetHeight") { a.daemonBlockChainTargetHeight }
@@ -334,7 +339,7 @@ class Wallet2ApiCoverageTest {
         const val XMR = 1_000_000_000_000L
         const val VELVET_VIEW_KEY = "49774391fa5e8d249fc2c5b45dadef13534bf2483dede880dac88f061e809100"
 
-        /** Every JNI binding with a Kotlin or Java declaration (112 of the 120 in monerujo.cpp). */
+        /** Every JNI binding with a Kotlin or Java declaration (113 of the 121 in monerujo.cpp). */
         val EXPECTED = setOf(
             "refresh(coins)", "lookupTxt", "commit", "getAmount", "getDust", "getErrorString", "getFee", "getFirstTxIdJ",
             "getStatusJ(pending)", "getTxCount", "getTxIdsJ", "getCount(history)", "refreshJ", "addAccount", "addSubaddress",
@@ -353,7 +358,8 @@ class Wallet2ApiCoverageTest {
             "getBlockchainTargetHeight", "getBlockTarget", "getDaemonVersion", "getMiningHashRate", "getNetworkDifficulty",
             "initLogger", "isMining", "logDebug", "logError", "logInfo", "logWarning", "moneroVersion", "openWalletJ",
             "queryWalletDeviceJ", "recoveryWalletJ", "resolveOpenAlias", "setDaemonAddressJ", "setLogLevel", "setProxy(manager)",
-            "startMining", "stopMining", "verifyWalletPassword", "walletExists", "pbkdf2HmacSha256J", "abortJ"
+            "startMining", "stopMining", "verifyWalletPassword", "walletExists", "pbkdf2HmacSha256J", "abortJ",
+            "getBytesReceived"
         )
     }
 }
