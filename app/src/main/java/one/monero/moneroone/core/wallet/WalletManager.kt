@@ -135,6 +135,8 @@ object WalletManager {
             check(proxy.isNotEmpty() || !one.monero.moneroone.core.network.isOnionNode(node)) {
                 "Tor is required for this node"
             }
+            // The Monero One nodes are reached over verified TLS only, as on iOS; every other node autodetects.
+            val requireTls = DefaultNodes.requiresVerifiedTls(context, NodeCredentialStore.splitInline(node).first)
             val newKit = withContext(Dispatchers.IO) {
                 MoneroKit.getInstance(
                     context = context,
@@ -144,7 +146,8 @@ object WalletManager {
                     walletPassword = walletPassword,
                     node = node,
                     trustNode = trustNode,
-                    proxyAddress = proxy
+                    proxyAddress = proxy,
+                    requireVerifiedTls = requireTls
                 )
             }
             // Every start of this kit checks that the route is still the one it was made for: Use Tor turned
@@ -157,8 +160,9 @@ object WalletManager {
             kitProxy = proxy
             resetFlows()
             observeKit(newKit)
-            Timber.d("WalletManager: initialized kit for walletId=$walletId, route=%s",
-                when { proxy.isEmpty() -> "direct"; proxy == one.monero.moneroone.core.network.TOR_PENDING_PROXY -> "waiting for Tor"; else -> "SOCKS $proxy" })
+            Timber.d("WalletManager: initialized kit for walletId=$walletId, route=%s, %s",
+                when { proxy.isEmpty() -> "direct"; proxy == one.monero.moneroone.core.network.TOR_PENDING_PROXY -> "waiting for Tor"; else -> "SOCKS $proxy" },
+                if (requireTls) "verified TLS required" else "TLS autodetect")
             // A tap during the build (another wallet, a node change, Use Tor on) found no kit to abandon.
             if (abandonedWhileBuilding || kitRouteStale()) {
                 Timber.d("WalletManager: the new kit's start is abandoned (%s)",

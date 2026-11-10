@@ -25,6 +25,8 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import one.monero.moneroone.core.network.TorNetwork
 import one.monero.moneroone.core.network.isOnionNode
+import one.monero.moneroone.core.node.NodeCredentialStore
+import one.monero.moneroone.core.wallet.DefaultNodes
 import one.monero.moneroone.core.wallet.WalletFilePasswords
 import one.monero.moneroone.core.wallet.WalletManager
 import timber.log.Timber
@@ -259,7 +261,8 @@ class EnvelopeWallet private constructor(
                             .forKitWallet(app, WalletFilePasswords.envelopeName(link.id), walletId),
                         node = node,
                         trustNode = false,
-                        proxyAddress = proxy
+                        proxyAddress = proxy,
+                        requireVerifiedTls = DefaultNodes.requiresVerifiedTls(app, NodeCredentialStore.splitInline(node).first)
                     )
                 }
                 val paused = pauseMain()
