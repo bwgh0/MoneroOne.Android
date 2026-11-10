@@ -4,6 +4,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -68,10 +69,13 @@ class BuiltInTorMachineTest {
     private val engines = Collections.synchronizedList(mutableListOf<FakeEngine>())
     @Volatile private var nextEngine: () -> FakeEngine = { FakeEngine() }
 
+    private val sends = MutableStateFlow(0)
+
     private fun machine(
         stallMs: Long = 60_000,
         nudgeMs: Long = 60_000,
         pickPort: (Int?) -> Int = { it ?: PORT },
+        sendWaitMs: Long = 60_000,
     ) = BuiltInTorMachine(
         scope = scope,
         makeEngine = { nextEngine().also { engines += it } },
@@ -81,6 +85,8 @@ class BuiltInTorMachineTest {
         pollMs = 5,
         controlWaitMs = 2_000,
         nudgeMs = nudgeMs,
+        sendsInFlight = sends,
+        sendWaitMs = sendWaitMs,
     )
 
     private val engine: FakeEngine get() = engines.single()
@@ -115,6 +121,70 @@ class BuiltInTorMachineTest {
         assertEquals(10, engine.count("network off"))
         assertEquals(9, engine.count("network on"))
         assertEquals("network off", engine.last())
+    }
+
+    // iOS parity: Tor off during a send over Tor waits for the broadcast, so the send is not cut.
+    @Test fun offDuringASendKeepsTheNetworkUntilTheSendEnds() {
+        val tor = machine()
+        tor.start()
+        tor.awaitState(State.Ready(PORT))
+        sends.value = 1
+        tor.stop()
+        // The route goes direct at once; only tor's network waits.
+        assertEquals(State.Off, tor.state.value)
+        Thread.sleep(150)
+        assertTrue("network kept for the send", engine.networkOn)
+        assertEquals(0, engine.count("network off"))
+
+        sends.value = 0
+        awaitTrue("network off once the send ended") { !engine.networkOn }
+        assertEquals(1, engine.count("network off"))
+    }
+
+    @Test fun offDuringASendThatNeverEndsTurnsTheNetworkOffAfterTheLimit() {
+        val tor = machine(sendWaitMs = 200)
+        tor.start()
+        tor.awaitState(State.Ready(PORT))
+        sends.value = 1
+        val off = System.nanoTime()
+        tor.stop()
+        awaitTrue("network off after the limit") { !engine.networkOn }
+        val waited = (System.nanoTime() - off) / 1_000_000
+        assertTrue("waited $waited ms", waited >= 200)
+        assertEquals(State.Off, tor.state.value)
+    }
+
+    @Test fun onDuringTheSendWaitKeepsTheNetworkAndItsPort() {
+        var picks = 0
+        val tor = machine(pickPort = { picks++; it ?: PORT })
+        tor.start()
+        tor.awaitState(State.Ready(PORT))
+        sends.value = 1
+        tor.stop()
+        Thread.sleep(50)
+        tor.start()
+        tor.awaitState(State.Ready(PORT))
+        sends.value = 0
+        Thread.sleep(150)
+        assertTrue(engine.networkOn)
+        assertEquals("the network never went off", 0, engine.count("network off"))
+        assertEquals("nor on again", 0, engine.count("network on"))
+        assertEquals("no new port", 1, picks)
+
+        // The next off with no send turns the network off at once, and the next on turns it on.
+        tor.stop()
+        awaitTrue("network off") { !engine.networkOn }
+        tor.start()
+        tor.awaitState(State.Ready(PORT))
+        assertEquals(1, engine.count("network on"))
+    }
+
+    @Test fun offWithNoSendTurnsTheNetworkOffAtOnce() {
+        val tor = machine(sendWaitMs = 60_000)
+        tor.start()
+        tor.awaitState(State.Ready(PORT))
+        tor.stop()
+        awaitTrue("network off") { !engine.networkOn }
     }
 
     @Test fun offWhileTorStillBootstrapsTurnsItsNetworkOff() {
@@ -254,11 +324,15 @@ class BuiltInTorMachineTest {
         val tor = machine(pickPort = { ports.removeFirst() })
         tor.start()
         tor.awaitState(State.Ready(PORT))
+        // Wait for each network off: an on that comes before the off ran finds the network still on, and keeps
+        // its port (onDuringTheSendWaitKeepsTheNetworkAndItsPort).
         tor.stop()
+        awaitTrue("network off") { !engine.networkOn }
         tor.start()
         tor.awaitState(State.Ready(PORT))
         assertEquals(1, engine.count("network on"))
         tor.stop()
+        awaitTrue("network off") { !engine.networkOn }
         tor.start()
         tor.awaitState(State.Ready(47001))
         assertEquals(1, engine.count("network on 47001"))
@@ -335,6 +409,8 @@ class BuiltInTorMachineTest {
         tor.start()
         tor.awaitState(State.Ready(PORT))
         tor.stop()
+        // An on before the off ran finds the network and its circuit still up.
+        awaitTrue("network off") { !engine.networkOn }
         engine.autoCircuit = false
         tor.start()
         tor.awaitState(State.Failed)

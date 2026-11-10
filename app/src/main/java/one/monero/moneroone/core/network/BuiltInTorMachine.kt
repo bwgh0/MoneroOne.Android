@@ -6,7 +6,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import timber.log.Timber
 
 /**
@@ -51,7 +53,8 @@ internal interface TorEngine {
  * Built-in Tor's states, kept apart from the Android service so unit tests run them.
  *
  * - Tor starts the first time Tor is on in this process, and then stays in memory until the process ends.
- * - Off sets the state Off at once (the route goes direct) and then turns tor's network off.
+ * - Off sets the state Off at once (the route goes direct) and then turns tor's network off, once no send's
+ *   broadcast runs ([sendsInFlight], at most [sendWaitMs]), as on iOS. An on during that wait keeps it on.
  * - On sets the state Starting at once (no connection until Tor is ready), turns tor's network on, and
  *   gives Ready only when tor has bootstrapped, has a circuit and reports its SOCKS listener. Tor's
  *   bootstrap stays at 100 after its network was off: only the circuit shows that tor works again.
@@ -71,6 +74,9 @@ internal class BuiltInTorMachine(
     private val pollMs: Long = POLL_MS,
     private val controlWaitMs: Long = CONTROL_WAIT_MS,
     private val nudgeMs: Long = NUDGE_MS,
+    /** The broadcasts (wallet2 commits) in flight in this process, in every wallet. */
+    private val sendsInFlight: StateFlow<Int> = MutableStateFlow(0),
+    private val sendWaitMs: Long = SEND_WAIT_MS,
 ) {
     private data class Request(val on: Boolean, val epoch: Long)
 
@@ -89,6 +95,11 @@ internal class BuiltInTorMachine(
     private var startFailed = false
     /** The SOCKS port tor was told to use. */
     private var configuredPort: Int? = null
+    /**
+     * Tor's network is on as far as this machine turned it: true after a start or a network on, false from the
+     * moment an off is sent. An off that waited for a send and was overtaken by an on leaves it true.
+     */
+    private var networkOn = false
 
     init {
         scope.launch { requests.collectLatest(::handle) }
@@ -147,6 +158,7 @@ internal class BuiltInTorMachine(
             synchronized(lock) {
                 engine = started.first
                 configuredPort = started.second
+                networkOn = true
             }
             Timber.i("BuiltInTor: starting")
             watchBootstrap(started.first, request)
@@ -157,13 +169,23 @@ internal class BuiltInTorMachine(
             publish(request, BuiltInTor.State.Failed)
             return
         }
+        if (synchronized(lock) { networkOn }) {
+            // The off before this on waited for a send and never turned the network off: tor still listens on
+            // its port, and its circuits are up.
+            Timber.i("BuiltInTor: network still on")
+            watchBootstrap(current, request)
+            return
+        }
         try {
             // Tor closed its listener while its network was off. Keep the port the wallet knows while it is
             // free; when another app took it, tor moves to a new one.
             val previous = synchronized(lock) { configuredPort }
             val port = pickPort(previous)
             current.setNetwork(enabled = true, socksPort = port.takeIf { it != previous })
-            synchronized(lock) { configuredPort = port }
+            synchronized(lock) {
+                configuredPort = port
+                networkOn = true
+            }
             Timber.i("BuiltInTor: network on")
         } catch (e: Exception) {
             Timber.e(e, "BuiltInTor: network on failed")
@@ -177,7 +199,18 @@ internal class BuiltInTorMachine(
         val current = synchronized(lock) { engine } ?: return // Tor never ran in this process.
         // Off right after the first start: tor opens its control connection a moment later.
         if (!awaitControl(current)) return
+        // Tor's network off cuts every stream at once. A send whose broadcast runs over tor would then fail
+        // after the node may have taken it, and a retry pays twice. So tor keeps its network until the send
+        // ends, bounded by wallet2's own commit timeout, as on iOS. Nothing new connects through tor meanwhile:
+        // the route is direct already, and the stopping wallet opens no new connection (the kit's CommitGate).
+        // An on during the wait cancels it (collectLatest), and the network stays on.
+        if (sendsInFlight.value > 0) {
+            Timber.i("BuiltInTor: network off once the send in flight ends")
+            val ended = withTimeoutOrNull(sendWaitMs) { sendsInFlight.first { it == 0 } } != null
+            if (!ended) Timber.w("BuiltInTor: the send did not end in %d ms", sendWaitMs)
+        }
         try {
+            synchronized(lock) { networkOn = false }
             current.setNetwork(enabled = false)
             Timber.i("BuiltInTor: network off")
         } catch (e: Exception) {
@@ -257,5 +290,7 @@ internal class BuiltInTorMachine(
         private const val CONTROL_POLL_MS = 100L
         /** After this long bootstrapped with no circuit, tor's network goes off and on again. */
         const val NUDGE_MS = 30_000L
+        /** The longest wait for a send's broadcast before tor's network goes off: wallet2's 3.5 min commit timeout and a margin (iOS). */
+        const val SEND_WAIT_MS = 240_000L
     }
 }

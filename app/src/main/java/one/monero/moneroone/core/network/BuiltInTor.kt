@@ -53,6 +53,7 @@ object BuiltInTor {
         makeEngine = { ServiceTorEngine(appContext ?: throw IOException("No app context for Tor")) },
         pickPort = { previous -> TorRuntime.pickSocksPort(previous) },
         now = SystemClock::elapsedRealtime,
+        sendsInFlight = io.horizontalsystems.monerokit.BroadcastsInFlight.count,
     )
 
     val state: StateFlow<State> = machine.state
