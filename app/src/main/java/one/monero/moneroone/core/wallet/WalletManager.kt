@@ -284,8 +284,9 @@ object WalletManager {
     }
 
     /**
-     * Drop the running kit's node connection so the next RPC dials a fresh one (MoneroKit.recycleConnection):
-     * a request sent on a connection that died silently otherwise stalls sync for wallet2's 3.5 min timeout.
+     * Start the running kit's wallet session again so the next RPC dials a fresh connection
+     * (MoneroKit.recycleConnection): a request sent on a connection that died silently otherwise stalls sync
+     * for wallet2's 3.5 min timeout. No socket is cut (a cut in the TLS handshake made wallet2 go plain).
      */
     fun recycleConnection(reason: String) {
         val k = kit ?: return
