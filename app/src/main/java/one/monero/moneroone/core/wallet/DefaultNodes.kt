@@ -52,6 +52,26 @@ object DefaultNodes {
         ALL.any { it.uri == uri && it.tls } || uri in customTls ||
             uri.substringAfterLast(":").toIntOrNull() == 443
 
+    /**
+     * Whether wallet2 must reach [uri] (bare host:port) over TLS with a certificate that verifies, and never
+     * in plain text, as iOS's requiresVerifiedTLS: a node the app marks TLS ([isTls]) on node.monero.one or one
+     * of its subdomains. Their Let's Encrypt chain verifies against the roots the kit bundles, so a failure
+     * there means something is wrong. Every other node keeps wallet2's autodetect: HashVault and Seth For
+     * Privacy serve monerod's self-signed certificate, and custom and onion nodes keep today's behavior.
+     */
+    fun requiresVerifiedTls(uri: String, customTls: Set<String> = emptySet()): Boolean {
+        if (!isTls(uri, customTls)) return false
+        val host = uri.substringBeforeLast(':').trimEnd('.').lowercase()
+        return host == OPERATOR_DOMAIN || host.endsWith(".$OPERATOR_DOMAIN")
+    }
+
+    /** [requiresVerifiedTls] with the custom-node TLS marks of [context]'s node settings. */
+    fun requiresVerifiedTls(context: Context, uri: String): Boolean =
+        requiresVerifiedTls(uri, one.monero.moneroone.core.node.CustomNodeTls(
+            context.getSharedPreferences("monero_wallet", Context.MODE_PRIVATE)).all())
+
+    private const val OPERATOR_DOMAIN = "node.monero.one"
+
     // Fallback for callers without a Context. Prefer [initial].
     const val INITIAL = "xmr-node.cakewallet.com:18081"
 

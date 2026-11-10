@@ -776,6 +776,7 @@ fun SendScreen(
                             ?: (sendState as? SendState.Error)?.message?.let { if (linkMode) linkFundingErrorText(it) else it }
                             ?: tr("Transaction Failed"),
                         canRetry = !linkMode && !unconfirmed,
+                        statusUnknown = unconfirmed,
                         onRetry = {
                             linkFundingError = null
                             walletViewModel.resetSendState(flow)
@@ -2090,7 +2091,19 @@ private fun ReviewDetailRow(
 // ============================================================
 
 @Composable
-private fun ErrorPhase(title: String, message: String, onRetry: () -> Unit, onClose: () -> Unit, canRetry: Boolean = true) {
+private fun ErrorPhase(
+    title: String,
+    message: String,
+    onRetry: () -> Unit,
+    onClose: () -> Unit,
+    canRetry: Boolean = true,
+    statusUnknown: Boolean = false,
+) {
+    // As iOS SendStatusStep.errorLook: a send that may have gone out has an unknown outcome, not a failure. It
+    // shows a yellow caution triangle and a title in the label color (brand: text next to a caution glyph stays
+    // in the label color). A failure keeps the red mark and the red title.
+    val tint = if (statusUnknown) WarningYellow else ErrorRed
+    val titleColor = if (statusUnknown) MaterialTheme.colorScheme.onSurface else ErrorRed
     Box(
         modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
         contentAlignment = Alignment.Center
@@ -2100,15 +2113,20 @@ private fun ErrorPhase(title: String, message: String, onRetry: () -> Unit, onCl
             modifier = Modifier.padding(horizontal = 32.dp)
         ) {
             Box(
-                modifier = Modifier.size(120.dp).clip(CircleShape).background(ErrorRed.copy(alpha = 0.15f)),
+                modifier = Modifier.size(120.dp).clip(CircleShape).background(tint.copy(alpha = 0.15f)),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(Icons.Default.Error, contentDescription = tr("Error"), tint = ErrorRed, modifier = Modifier.size(80.dp))
+                Icon(
+                    if (statusUnknown) Icons.Default.Warning else Icons.Default.Error,
+                    contentDescription = if (statusUnknown) tr("Warning") else tr("Error"),
+                    tint = tint,
+                    modifier = Modifier.size(80.dp),
+                )
             }
 
             Spacer(modifier = Modifier.height(40.dp))
 
-            Text(title, style = MaterialTheme.typography.headlineSmall, color = ErrorRed)
+            Text(title, style = MaterialTheme.typography.headlineSmall, color = titleColor)
 
             Spacer(modifier = Modifier.height(12.dp))
 

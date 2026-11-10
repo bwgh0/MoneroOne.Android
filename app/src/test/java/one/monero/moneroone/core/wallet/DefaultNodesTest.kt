@@ -60,4 +60,32 @@ class DefaultNodesTest {
         // Tor encrypts the path; their probe stays plain HTTP as before.
         assertTrue(DefaultNodes.TOR.none { DefaultNodes.isTls(it.uri) })
     }
+    // The verified-TLS rule, as iOS's requiresVerifiedTLS: https *.node.monero.one only.
+    @Test fun theMoneroOneDefaultRequiresVerifiedTls() {
+        assertTrue(DefaultNodes.requiresVerifiedTls("node.monero.one:443"))
+    }
+    @Test fun otherDefaultsKeepAutodetect() {
+        // HashVault and Seth serve monerod's self-signed certificate; Cake keeps today's behavior too.
+        for (node in DefaultNodes.ALL.drop(1)) assertFalse(node.uri, DefaultNodes.requiresVerifiedTls(node.uri))
+    }
+    @Test fun onionNodesKeepAutodetect() {
+        assertTrue(DefaultNodes.TOR.none { DefaultNodes.requiresVerifiedTls(it.uri) })
+    }
+    @Test fun aSubdomainEnteredAsHttpsRequiresVerifiedTls() {
+        val marks = setOf("us.node.monero.one:18089", "EU.Node.Monero.One:18089")
+        assertTrue(DefaultNodes.requiresVerifiedTls("us.node.monero.one:18089", marks))
+        assertTrue(DefaultNodes.requiresVerifiedTls("EU.Node.Monero.One:18089", marks))
+        assertTrue(DefaultNodes.requiresVerifiedTls("eu.node.monero.one:443"))
+    }
+    @Test fun aSubdomainEnteredAsHttpKeepsAutodetect() {
+        // iOS: an http:// URL never requires verification.
+        assertFalse(DefaultNodes.requiresVerifiedTls("us.node.monero.one:18089"))
+        assertFalse(DefaultNodes.requiresVerifiedTls("node.monero.one:18081"))
+    }
+    @Test fun lookalikeHostsKeepAutodetect() {
+        val marks = setOf("evilnode.monero.one:18089", "node.monero.one.example.com:18089", "xnode.monero.one:18089")
+        for (uri in marks) assertFalse(uri, DefaultNodes.requiresVerifiedTls(uri, marks))
+        assertFalse(DefaultNodes.requiresVerifiedTls("monero.one:443"))
+        assertFalse(DefaultNodes.requiresVerifiedTls("[2001:db8::1]:443"))
+    }
 }

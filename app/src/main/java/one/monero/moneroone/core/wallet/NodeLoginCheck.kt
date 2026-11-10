@@ -21,8 +21,13 @@ import one.monero.moneroone.core.node.NodeCredentials
  */
 internal class NodeLoginCheck(
     private val scope: CoroutineScope,
-    /** [NodeBenchmark.measure] of the node, with the login the wallet uses on it. */
-    private val measure: suspend (node: String, login: NodeCredentials?) -> Long,
+    /**
+     * [NodeBenchmark.checkLogin] of the node, with the login the wallet uses on it, over TLS when [tls] (never
+     * in plain text then).
+     */
+    private val measure: suspend (node: String, login: NodeCredentials?, tls: Boolean) -> Long,
+    /** The custom nodes the user entered as https:// (CustomNodeTls), read at each check. */
+    private val customTls: () -> Set<String> = { emptySet() },
     /** Gets true when the node rejected the login, and false when that answer is cleared. */
     private val onChange: (loginFailed: Boolean) -> Unit
 ) {
@@ -39,9 +44,12 @@ internal class NodeLoginCheck(
         val target = node to login
         if (target == checked) return
         reset()
+        // Unknown marks: the node may be an https one, so no check rather than one in plain text.
+        val marks = runCatching(customTls).getOrNull() ?: return
         checked = target
+        val tls = DefaultNodes.isTls(node, marks)
         check = scope.launch {
-            if (measure(node, login) == NodeBenchmark.UNAUTHORIZED) update(true)
+            if (measure(node, login, tls) == NodeBenchmark.UNAUTHORIZED) update(true)
         }
     }
 
