@@ -325,7 +325,12 @@ class Wallet2ApiCoverageTest {
             assertEquals(balance, reopened.balanceAll)
             assertEquals("Renamed", reopened.getSubaddressLabel(0, 1))
             assertEquals(2, reopened.numAccounts)
+            // Patch 0010: a node that requires verified TLS never falls back to plain HTTP. The regtest node
+            // speaks plain HTTP only, so the required-TLS init must not connect.
+            call("initWithProxyJ") { reopened.init(0, "", true) }
+            assertNotEquals(Wallet.ConnectionStatus.ConnectionStatus_Connected, reopened.connectionStatus)
             assertTrue(call("initWithProxyJ") { reopened.init(0, "") })
+            assertEquals(Wallet.ConnectionStatus.ConnectionStatus_Connected, reopened.connectionStatus)
             assertTrue(reopened.refresh())
             assertEquals(balance, reopened.balanceAll)
         } finally {
