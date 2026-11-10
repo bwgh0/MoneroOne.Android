@@ -20,11 +20,14 @@ class NodeLoginCheckTest {
     private val fixedLogin = NodeCredentials("qa", "right-password")
 
     private val measured = mutableListOf<Pair<String, NodeCredentials?>>()
+    private val overTls = mutableListOf<Boolean>()
     private val changes = mutableListOf<Boolean>()
+    private var marks = emptySet<String>()
     private var answer: suspend (login: NodeCredentials?) -> Long = { NodeBenchmark.UNAUTHORIZED }
     private val check = NodeLoginCheck(
         scope = CoroutineScope(Dispatchers.Unconfined),
-        measure = { node, login -> measured += node to login; answer(login) },
+        measure = { node, login, tls -> measured += node to login; overTls += tls; answer(login) },
+        customTls = { marks },
         onChange = { changes += it }
     )
 
@@ -126,5 +129,39 @@ class NodeLoginCheckTest {
         check.onSyncError(SyncState.NotSynced(SyncError.InvalidNode("Invalid wallet")), node, login)
 
         assertEquals(listOf(true, false), changes)
+    }
+    @Test fun `a custom node entered as https is checked over TLS`() {
+        marks = setOf(node)
+        check.onSyncError(startFailed(), node, login)
+
+        assertEquals(listOf(true), overTls)
+        assertEquals(listOf(true), changes)
+    }
+
+    @Test fun `a custom node on port 443 is checked over TLS`() {
+        check.onSyncError(startFailed(), "rpc.example.org:443", login)
+
+        assertEquals(listOf(true), overTls)
+    }
+
+    @Test fun `a custom node entered as http is checked as before`() {
+        marks = setOf(otherNode)
+        check.onSyncError(startFailed(), node, login)
+
+        assertEquals(listOf(false), overTls)
+    }
+
+    @Test fun `unreadable TLS marks make no check`() {
+        val failing = NodeLoginCheck(
+            scope = CoroutineScope(Dispatchers.Unconfined),
+            measure = { _, _, tls -> overTls += tls; NodeBenchmark.UNREACHABLE },
+            customTls = { throw IllegalStateException("prefs") },
+            onChange = { changes += it }
+        )
+        failing.onSyncError(startFailed(), node, login)
+        failing.onSyncError(startFailed(), "rpc.example.org:443", login)
+
+        assertEquals(emptyList<Boolean>(), overTls)
+        assertEquals(emptyList<Boolean>(), changes)
     }
 }

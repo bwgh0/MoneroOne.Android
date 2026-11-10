@@ -50,6 +50,7 @@ import one.monero.moneroone.paymentlinks.PaymentLinkStore
 import one.monero.moneroone.widget.PriceWidget
 import one.monero.moneroone.widget.WalletWidget
 import one.monero.moneroone.widget.WidgetDataStore
+import one.monero.moneroone.core.node.CustomNodeTls
 import one.monero.moneroone.core.node.NodeBenchmark
 import one.monero.moneroone.core.node.NodeCredentialStore
 import one.monero.moneroone.core.util.NetworkMonitor
@@ -274,7 +275,8 @@ class WalletViewModel(application: Application) : AndroidViewModel(application) 
     // A sync error on a node that rejects the login names the login, as on iOS: one check per error.
     private val nodeLoginCheck = NodeLoginCheck(
         scope = viewModelScope,
-        measure = { node, login -> NodeBenchmark.measure(node, login) },
+        measure = { node, login, tls -> NodeBenchmark.checkLogin(node, login, tls) },
+        customTls = { CustomNodeTls(prefs).all() },
         onChange = { failed -> _walletState.update { it.copy(nodeLoginFailed = failed) } }
     )
 

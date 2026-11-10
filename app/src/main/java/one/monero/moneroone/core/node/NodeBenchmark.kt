@@ -34,13 +34,16 @@ object NodeBenchmark {
      * auto-select must never save a node the wallet layer can't talk to.
      * For an authenticated node the timed request is the authenticated one,
      * which is what every wallet RPC after the first costs. A [tls] node is
-     * timed over https, as on iOS.
+     * timed over https, as on iOS. [plainRetry] false: a [tls] node whose
+     * certificate Android does not trust gets no plain-HTTP retry, and counts
+     * as [UNREACHABLE] (no answer about its login).
      */
     suspend fun measure(
         uri: String,
         credentials: NodeCredentials?,
         route: TorConfig = TorNetwork.current,
         tls: Boolean = DefaultNodes.isTls(uri),
+        plainRetry: Boolean = true,
     ): Long = withContext(Dispatchers.IO) {
         val onion = isOnionNode(uri)
         if (onion && !route.enabled) return@withContext UNREACHABLE
@@ -64,7 +67,7 @@ object NodeBenchmark {
                     // Many TLS nodes use the self-signed certificate monerod makes, which Android does
                     // not trust. wallet2 never checks the certificate (SSL autodetect). The check here
                     // keeps it, so such a node is timed over plain HTTP, as before it was marked TLS.
-                    if (tls && e.isCertificateFailure()) return@withClient overPlainHttp(client, uri, credentials)
+                    if (tls && plainRetry && e.isCertificateFailure()) return@withClient overPlainHttp(client, uri, credentials)
                     // The Monero One onion services forward to TLS-only RPC. wallet2 reaches it with TLS
                     // autodetect; a plain HTTP check gets a closed stream. A timeout still counts as down.
                     if (streamOpened >= 0 && e !is InterruptedIOException) return@withClient streamOpened
@@ -78,6 +81,17 @@ object NodeBenchmark {
             UNREACHABLE
         }
     }
+
+    /**
+     * The sync error's login check (NodeLoginCheck): GET /get_info with the login the wallet uses, over https
+     * when the node is marked TLS ([tls]: a default's mark, the custom https:// mark or port 443). It never
+     * goes out in plain text to a TLS node, so neither the request nor the digest answer can be read on the
+     * way. A TLS node with a certificate Android does not trust (monerod's self-signed one) gives no answer:
+     * the sync error stays the generic one. iOS accepts that certificate; a trust-all TrustManager here would
+     * get the app flagged by Google Play.
+     */
+    suspend fun checkLogin(uri: String, credentials: NodeCredentials?, tls: Boolean): Long =
+        measure(uri, credentials, tls = tls, plainRetry = false)
 
     private class Reply(val code: Int, val millis: Long, val challenges: List<String>)
 
