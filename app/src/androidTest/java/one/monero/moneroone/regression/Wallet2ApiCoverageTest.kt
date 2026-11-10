@@ -313,6 +313,10 @@ class Wallet2ApiCoverageTest {
         assertTrue(call("setPassword") { a.setPassword(newPw) })
         assertTrue(call("store") { a.store() })
         assertTrue(manager.verifyWalletPassword("${fileA.path}.keys", newPw, true))
+        // Teardown order of WalletService.stop(): abort the node requests, then store and close. The abort is
+        // sticky on this wallet only; the reopened wallet below must still reach the node.
+        call("abortDaemonRequests") { a.abortDaemonRequests() }
+        assertTrue(a.store())
         assertTrue(a.close())
 
         val reopened = call("openWalletJ") { manager.openWallet(fileA.path, newPw) }
@@ -339,7 +343,7 @@ class Wallet2ApiCoverageTest {
         const val XMR = 1_000_000_000_000L
         const val VELVET_VIEW_KEY = "49774391fa5e8d249fc2c5b45dadef13534bf2483dede880dac88f061e809100"
 
-        /** Every JNI binding with a Kotlin or Java declaration (113 of the 121 in monerujo.cpp). */
+        /** Every JNI binding with a Kotlin or Java declaration (114 of the 122 in monerujo.cpp). */
         val EXPECTED = setOf(
             "refresh(coins)", "lookupTxt", "commit", "getAmount", "getDust", "getErrorString", "getFee", "getFirstTxIdJ",
             "getStatusJ(pending)", "getTxCount", "getTxIdsJ", "getCount(history)", "refreshJ", "addAccount", "addSubaddress",
@@ -359,7 +363,7 @@ class Wallet2ApiCoverageTest {
             "initLogger", "isMining", "logDebug", "logError", "logInfo", "logWarning", "moneroVersion", "openWalletJ",
             "queryWalletDeviceJ", "recoveryWalletJ", "resolveOpenAlias", "setDaemonAddressJ", "setLogLevel", "setProxy(manager)",
             "startMining", "stopMining", "verifyWalletPassword", "walletExists", "pbkdf2HmacSha256J", "abortJ",
-            "getBytesReceived"
+            "getBytesReceived", "abortDaemonRequests"
         )
     }
 }
