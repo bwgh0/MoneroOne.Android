@@ -1135,6 +1135,7 @@
     <string name="l10n_the_amount_in_this_link_is_not_a_valid_xmr_amount_16fc0795" formatted="false">"Bu bağlantıdaki miktar geçerli bir XMR miktarı değil."</string>
     <string name="l10n_the_clipboard_clears_in_s_0329e50d" formatted="false">"Pano %1$s içinde temizlenir."</string>
     <string name="l10n_the_lookup_took_too_long_bae6d149" formatted="false">"Arama çok uzun sürdü"</string>
+    <string name="l10n_the_node_did_not_confirm_this_transaction_it_may_have_g_ccbcf58d" formatted="false">"Düğüm bu işlemi onaylamadı. İşlem gerçekleşmiş olabilir. Yeniden göndermeden önce Etkinlik bölümünü kontrol edin."</string>
     <string name="l10n_the_payment_could_not_be_confirmed_if_it_went_through_t_9543d69a" formatted="false">"Ödeme onaylanamadı. Gerçekleştiyse bağlantı Etkinlik bölümünde görünür."</string>
     <string name="l10n_the_payment_link_failed_its_safety_check_nothing_was_se_9e2a494f" formatted="false">"Ödeme bağlantısı güvenlik denetimini geçemedi. Hiçbir şey gönderilmedi."</string>
     <string name="l10n_the_price_feed_has_no_s_quote_0b226e88" formatted="false">"Fiyat kaynağında %1$s kuru yok."</string>
@@ -1201,6 +1202,7 @@
     <string name="l10n_transaction_id_be8c6227" formatted="false">"İşlem ID\'si"</string>
     <string name="l10n_transaction_id_copied_efe6a726" formatted="false">"İşlem ID\'si kopyalandı"</string>
     <string name="l10n_transaction_key_4504bdfb" formatted="false">"İşlem Anahtarı"</string>
+    <string name="l10n_transaction_status_unknown_085b3c29" formatted="false">"İşlem Durumu Bilinmiyor"</string>
     <string name="l10n_transaction_broadcast_8981f8bd" formatted="false">"İşlem yayınlandı."</string>
     <string name="l10n_transaction_details_e208c466" formatted="false">"İşlem ayrıntıları"</string>
     <string name="l10n_transaction_key_unavailable_on_this_device_8d497a79" formatted="false">"Bu aygıtta işlem anahtarı kullanılamıyor"</string>

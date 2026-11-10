@@ -1135,6 +1135,7 @@
     <string name="l10n_the_amount_in_this_link_is_not_a_valid_xmr_amount_16fc0795" formatted="false">"L’importo in questo link non è un importo XMR valido."</string>
     <string name="l10n_the_clipboard_clears_in_s_0329e50d" formatted="false">"Gli appunti verranno svuotati tra %1$s."</string>
     <string name="l10n_the_lookup_took_too_long_bae6d149" formatted="false">"La ricerca ha richiesto troppo tempo"</string>
+    <string name="l10n_the_node_did_not_confirm_this_transaction_it_may_have_g_ccbcf58d" formatted="false">"Il nodo non ha confermato questa transazione. Potrebbe essere andata a buon fine. Controlla Attività prima di inviarla di nuovo."</string>
     <string name="l10n_the_payment_could_not_be_confirmed_if_it_went_through_t_9543d69a" formatted="false">"Non è stato possibile confermare il pagamento. Se è andato a buon fine, il link compare in Attività."</string>
     <string name="l10n_the_payment_link_failed_its_safety_check_nothing_was_se_9e2a494f" formatted="false">"Il link di pagamento non ha superato il controllo di sicurezza. Non è stato inviato nulla."</string>
     <string name="l10n_the_price_feed_has_no_s_quote_0b226e88" formatted="false">"Il feed dei prezzi non ha una quotazione in %1$s."</string>
@@ -1201,6 +1202,7 @@
     <string name="l10n_transaction_id_be8c6227" formatted="false">"ID transazione"</string>
     <string name="l10n_transaction_id_copied_efe6a726" formatted="false">"ID transazione copiato"</string>
     <string name="l10n_transaction_key_4504bdfb" formatted="false">"Chiave della transazione"</string>
+    <string name="l10n_transaction_status_unknown_085b3c29" formatted="false">"Stato della transazione sconosciuto"</string>
     <string name="l10n_transaction_broadcast_8981f8bd" formatted="false">"Transazione trasmessa."</string>
     <string name="l10n_transaction_details_e208c466" formatted="false">"Dettagli della transazione"</string>
     <string name="l10n_transaction_key_unavailable_on_this_device_8d497a79" formatted="false">"Chiave della transazione non disponibile su questo dispositivo"</string>

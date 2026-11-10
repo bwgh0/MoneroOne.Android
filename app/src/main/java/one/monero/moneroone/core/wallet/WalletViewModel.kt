@@ -13,6 +13,7 @@ import io.horizontalsystems.monerokit.PreparedTransactionLostException
 import io.horizontalsystems.monerokit.Seed
 import io.horizontalsystems.monerokit.SignedTransaction
 import io.horizontalsystems.monerokit.SyncState
+import io.horizontalsystems.monerokit.TransactionNotSentException
 import io.horizontalsystems.monerokit.data.Subaddress
 import io.horizontalsystems.monerokit.model.NetworkType
 import io.horizontalsystems.monerokit.model.TransactionInfo
@@ -2392,6 +2393,7 @@ class WalletViewModel(application: Application) : AndroidViewModel(application) 
             ?: return
         viewModelScope.launch {
             var error: String? = null
+            var unconfirmed = false
             var txHash = ""
             // The txid of the signed transaction, kept for the Sent screen. The caller's check runs first:
             // when it throws, nothing is broadcast.
@@ -2420,12 +2422,20 @@ class WalletViewModel(application: Application) : AndroidViewModel(application) 
                         else -> kit.sendPrepared(prepared, memo, beforeCommit = signedCheck)
                     }
                 }
-                if (playChime) one.monero.moneroone.core.util.SoundFeedback.sendComplete(context)
+                // It went out: a failed chime must not turn the send into a failure.
+                if (playChime) runCatching { one.monero.moneroone.core.util.SoundFeedback.sendComplete(context) }
+            } catch (e: TransactionNotSentException) {
+                // A stop or a node change came before the broadcast: nothing went out.
+                Timber.w(e, "Send not broadcast: the wallet was closing")
+                error = "Wallet is not connected yet. Wait for the wallet to reconnect and try again."
             } catch (e: Exception) {
                 Timber.e(e, "Failed to send transaction")
                 error = e.message ?: "Transaction failed"
+                unconfirmed = SendOutcome.mayHaveGoneOut(e)
+                // The wallet syncs again now, so Activity shows the payment if it went out.
+                if (unconfirmed && flow.walletId == _activeWallet.value?.id) refreshSync()
             } finally {
-                sendCoordinator.finish(operation, error, txHash)
+                sendCoordinator.finish(operation, error, txHash, unconfirmed)
             }
         }
     }

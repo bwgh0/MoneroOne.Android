@@ -765,21 +765,28 @@ fun SendScreen(
                         }
                     )
                 }
-                SendPhase.ERROR -> ErrorPhase(
-                    message = linkFundingError
-                        ?: (sendState as? SendState.Error)?.message?.let { if (linkMode) linkFundingErrorText(it) else it }
-                        ?: tr("Transaction Failed"),
-                    canRetry = !linkMode,
-                    onRetry = {
-                        linkFundingError = null
-                        walletViewModel.resetSendState(flow)
-                        goBack(SendPhase.REVIEW)
-                    },
-                    onClose = {
-                        walletViewModel.resetSendState(flow)
-                        onBack()
-                    }
-                )
+                SendPhase.ERROR -> {
+                    // No answer from the node: the payment may have gone out. Never "failed", never the same send again.
+                    val unconfirmed = !linkMode && linkFundingError == null && (sendState as? SendState.Error)?.unconfirmed == true
+                    ErrorPhase(
+                        title = if (unconfirmed) tr("Transaction Status Unknown") else tr("Transaction Failed"),
+                        message = if (unconfirmed) {
+                            tr("The node did not confirm this transaction. It may have gone through. Check Activity before you send it again.")
+                        } else linkFundingError
+                            ?: (sendState as? SendState.Error)?.message?.let { if (linkMode) linkFundingErrorText(it) else it }
+                            ?: tr("Transaction Failed"),
+                        canRetry = !linkMode && !unconfirmed,
+                        onRetry = {
+                            linkFundingError = null
+                            walletViewModel.resetSendState(flow)
+                            goBack(SendPhase.REVIEW)
+                        },
+                        onClose = {
+                            walletViewModel.resetSendState(flow)
+                            onBack()
+                        }
+                    )
+                }
             }
         }
     }
@@ -2083,7 +2090,7 @@ private fun ReviewDetailRow(
 // ============================================================
 
 @Composable
-private fun ErrorPhase(message: String, onRetry: () -> Unit, onClose: () -> Unit, canRetry: Boolean = true) {
+private fun ErrorPhase(title: String, message: String, onRetry: () -> Unit, onClose: () -> Unit, canRetry: Boolean = true) {
     Box(
         modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
         contentAlignment = Alignment.Center
@@ -2101,7 +2108,7 @@ private fun ErrorPhase(message: String, onRetry: () -> Unit, onClose: () -> Unit
 
             Spacer(modifier = Modifier.height(40.dp))
 
-            Text(tr("Transaction Failed"), style = MaterialTheme.typography.headlineSmall, color = ErrorRed)
+            Text(title, style = MaterialTheme.typography.headlineSmall, color = ErrorRed)
 
             Spacer(modifier = Modifier.height(12.dp))
 

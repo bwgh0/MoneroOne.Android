@@ -1135,6 +1135,7 @@
     <string name="l10n_the_amount_in_this_link_is_not_a_valid_xmr_amount_16fc0795" formatted="false">"此链接中的金额不是有效的 XMR 金额。"</string>
     <string name="l10n_the_clipboard_clears_in_s_0329e50d" formatted="false">"剪贴板将在 %1$s后清除。"</string>
     <string name="l10n_the_lookup_took_too_long_bae6d149" formatted="false">"查询超时"</string>
+    <string name="l10n_the_node_did_not_confirm_this_transaction_it_may_have_g_ccbcf58d" formatted="false">"节点未确认这笔交易。交易可能已完成。再次发送前，请先查看活动。"</string>
     <string name="l10n_the_payment_could_not_be_confirmed_if_it_went_through_t_9543d69a" formatted="false">"无法确认这笔付款。如果付款已完成，链接会显示在活动中。"</string>
     <string name="l10n_the_payment_link_failed_its_safety_check_nothing_was_se_9e2a494f" formatted="false">"付款链接未通过安全检查。未发送任何款项。"</string>
     <string name="l10n_the_price_feed_has_no_s_quote_0b226e88" formatted="false">"价格源没有 %1$s 报价。"</string>
@@ -1201,6 +1202,7 @@
     <string name="l10n_transaction_id_be8c6227" formatted="false">"交易 ID"</string>
     <string name="l10n_transaction_id_copied_efe6a726" formatted="false">"交易 ID 已拷贝"</string>
     <string name="l10n_transaction_key_4504bdfb" formatted="false">"交易密钥"</string>
+    <string name="l10n_transaction_status_unknown_085b3c29" formatted="false">"交易状态未知"</string>
     <string name="l10n_transaction_broadcast_8981f8bd" formatted="false">"交易已广播。"</string>
     <string name="l10n_transaction_details_e208c466" formatted="false">"交易详情"</string>
     <string name="l10n_transaction_key_unavailable_on_this_device_8d497a79" formatted="false">"此设备上没有交易密钥"</string>

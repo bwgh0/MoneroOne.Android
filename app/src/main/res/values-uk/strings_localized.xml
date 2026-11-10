@@ -1135,6 +1135,7 @@
     <string name="l10n_the_amount_in_this_link_is_not_a_valid_xmr_amount_16fc0795" formatted="false">"Сума в цьому посиланні не є дійсною сумою XMR."</string>
     <string name="l10n_the_clipboard_clears_in_s_0329e50d" formatted="false">"Буфер обміну буде очищено через %1$s."</string>
     <string name="l10n_the_lookup_took_too_long_bae6d149" formatted="false">"Пошук тривав надто довго"</string>
+    <string name="l10n_the_node_did_not_confirm_this_transaction_it_may_have_g_ccbcf58d" formatted="false">"Вузол не підтвердив цю транзакцію. Можливо, вона пройшла. Перевірте розділ «Активність», перш ніж надсилати її знову."</string>
     <string name="l10n_the_payment_could_not_be_confirmed_if_it_went_through_t_9543d69a" formatted="false">"Не вдалося підтвердити платіж. Якщо він пройшов, посилання з’явиться в розділі «Активність»."</string>
     <string name="l10n_the_payment_link_failed_its_safety_check_nothing_was_se_9e2a494f" formatted="false">"Платіжне посилання не пройшло перевірку безпеки. Нічого не надіслано."</string>
     <string name="l10n_the_price_feed_has_no_s_quote_0b226e88" formatted="false">"Джерело цін не має котирування %1$s."</string>
@@ -1201,6 +1202,7 @@
     <string name="l10n_transaction_id_be8c6227" formatted="false">"ID транзакції"</string>
     <string name="l10n_transaction_id_copied_efe6a726" formatted="false">"ID транзакції скопійовано"</string>
     <string name="l10n_transaction_key_4504bdfb" formatted="false">"Ключ транзакції"</string>
+    <string name="l10n_transaction_status_unknown_085b3c29" formatted="false">"Статус транзакції невідомий"</string>
     <string name="l10n_transaction_broadcast_8981f8bd" formatted="false">"Транзакцію передано в мережу."</string>
     <string name="l10n_transaction_details_e208c466" formatted="false">"Відомості про транзакцію"</string>
     <string name="l10n_transaction_key_unavailable_on_this_device_8d497a79" formatted="false">"Ключ транзакції недоступний на цьому пристрої"</string>
