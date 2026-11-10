@@ -17,6 +17,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import one.monero.moneroone.core.network.TorNetwork
+import one.monero.moneroone.core.network.kitRouteIsStale
 import one.monero.moneroone.core.node.NodeCredentialStore
 import one.monero.moneroone.core.node.NodeCredentials
 import one.monero.moneroone.core.util.NetworkMonitor
@@ -47,6 +49,23 @@ object WalletManager {
         scope.launch {
             NetworkMonitor.networkChanges.collect { recycleConnection("default network changed") }
         }
+        // Use Tor turned on (or the route moved) while a kit starts on the old route: it gives up now. Its
+        // start also checks the route itself (MoneroKit.startAllowed); this aborts its node contact at once.
+        scope.launch {
+            TorNetwork.config.collect { if (kitRouteStale()) abandonStart() }
+        }
+    }
+
+    // Set while initialize() builds a kit (kit is null then): an abandonStart() meanwhile applies to the new kit.
+    @Volatile
+    private var building = false
+    @Volatile
+    private var abandonedWhileBuilding = false
+
+    /** The running kit was made for another route than the saved one (see [kitRouteIsStale]). */
+    private fun kitRouteStale(): Boolean {
+        val proxy = kitProxy ?: return false
+        return kitRouteIsStale(proxy, runCatching { TorNetwork.route }.getOrNull())
     }
 
     /** In-flight fire-and-forget stop (see [stop]); joined before any start/reopen. */
@@ -109,32 +128,48 @@ object WalletManager {
         // and builds the native service; keep that off the main thread.
         // Fails closed: an unloaded or invalid Tor setting throws instead of connecting directly. While
         // built-in Tor bootstraps the kit gets a closed port (TOR_PENDING_PROXY) and start() skips it.
-        val proxy = one.monero.moneroone.core.network.TorNetwork.route.kitProxy
-        check(proxy.isNotEmpty() || !one.monero.moneroone.core.network.isOnionNode(node)) {
-            "Tor is required for this node"
-        }
-        val newKit = withContext(Dispatchers.IO) {
-            MoneroKit.getInstance(
-                context = context,
-                seed = seed,
-                restoreDateOrHeight = restoreDateOrHeight,
-                walletId = walletId,
-                walletPassword = walletPassword,
-                node = node,
-                trustNode = trustNode,
-                proxyAddress = proxy
-            )
-        }
+        abandonedWhileBuilding = false
+        building = true
+        try {
+            val proxy = TorNetwork.route.kitProxy
+            check(proxy.isNotEmpty() || !one.monero.moneroone.core.network.isOnionNode(node)) {
+                "Tor is required for this node"
+            }
+            val newKit = withContext(Dispatchers.IO) {
+                MoneroKit.getInstance(
+                    context = context,
+                    seed = seed,
+                    restoreDateOrHeight = restoreDateOrHeight,
+                    walletId = walletId,
+                    walletPassword = walletPassword,
+                    node = node,
+                    trustNode = trustNode,
+                    proxyAddress = proxy
+                )
+            }
+            // Every start of this kit checks that the route is still the one it was made for: Use Tor turned
+            // on during the build, or later, makes the start give up before it contacts the node.
+            newKit.startAllowed = { !kitRouteIsStale(proxy, runCatching { TorNetwork.route }.getOrNull()) }
 
-        kit = newKit
-        currentWalletId = walletId
-        currentNode = NodeCredentialStore.splitInline(node)
-        kitProxy = proxy
-        resetFlows()
-        observeKit(newKit)
-        Timber.d("WalletManager: initialized kit for walletId=$walletId, route=%s",
-            when { proxy.isEmpty() -> "direct"; proxy == one.monero.moneroone.core.network.TOR_PENDING_PROXY -> "waiting for Tor"; else -> "SOCKS $proxy" })
-        return newKit
+            kit = newKit
+            currentWalletId = walletId
+            currentNode = NodeCredentialStore.splitInline(node)
+            kitProxy = proxy
+            resetFlows()
+            observeKit(newKit)
+            Timber.d("WalletManager: initialized kit for walletId=$walletId, route=%s",
+                when { proxy.isEmpty() -> "direct"; proxy == one.monero.moneroone.core.network.TOR_PENDING_PROXY -> "waiting for Tor"; else -> "SOCKS $proxy" })
+            // A tap during the build (another wallet, a node change, Use Tor on) found no kit to abandon.
+            if (abandonedWhileBuilding || kitRouteStale()) {
+                Timber.d("WalletManager: the new kit's start is abandoned (%s)",
+                    if (abandonedWhileBuilding) "a tap during its build" else "the route changed")
+                newKit.abandonStart()
+            }
+            return newKit
+        } finally {
+            building = false
+            abandonedWhileBuilding = false
+        }
     }
 
     private fun resetFlows() {
@@ -174,6 +209,8 @@ object WalletManager {
             Timber.d("WalletManager.start(): waiting for built-in Tor")
             return
         }
+        // The kit's own check (startAllowed) refuses it too; this logs why.
+        if (k === kit && kitRouteStale()) Timber.d("WalletManager.start(): the route changed since the kit was made")
         withContext(Dispatchers.IO) { k.start() }
     }
 
@@ -238,7 +275,11 @@ object WalletManager {
      * instead of holding every later transition until wallet2's connection check times out (MoneroKit.abandonStart).
      */
     fun abandonStart() {
-        val k = kit ?: return
+        val k = kit ?: run {
+            // The next kit is being built: its start gives up as soon as it begins.
+            if (building) abandonedWhileBuilding = true
+            return
+        }
         scope.launch(Dispatchers.IO) { k.abandonStart() }
     }
 
@@ -248,6 +289,11 @@ object WalletManager {
      */
     fun recycleConnection(reason: String) {
         val k = kit ?: return
+        // A kit on an old route is replaced next (the route change reopens the wallet): no new connection.
+        if (kitRouteStale()) {
+            Timber.d("WalletManager: no recycle ($reason), the route changed")
+            return
+        }
         scope.launch(Dispatchers.IO) {
             Timber.d("WalletManager: recycling the node connection ($reason)")
             k.recycleConnection()

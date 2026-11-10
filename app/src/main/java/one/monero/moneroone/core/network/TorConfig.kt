@@ -94,5 +94,18 @@ data class TorConfig(
     val runsBuiltInTor: Boolean get() = enabled && mode == TorMode.BuiltIn
 }
 
+/**
+ * True when a wallet kit made with [kitProxy] must not start on [route] (the saved route now; null when it
+ * cannot be read): its connections would leave on another route than the user's. Use Tor turned on after
+ * a kit was made on the direct route is the case that leaks. A SOCKS kit while built-in Tor restarts is not
+ * stale: it has no direct path, and Tor may come back on its port. Fails closed.
+ */
+fun kitRouteIsStale(kitProxy: String, route: TorConfig?): Boolean {
+    if (route == null) return true
+    val now = runCatching { route.kitProxy }.getOrNull() ?: return true
+    if (now == kitProxy) return false
+    return !(route.waitsForTor && kitProxy.isNotEmpty())
+}
+
 fun isOnionNode(uri: String): Boolean = uri.substringAfterLast('@').substringBefore('/').substringBeforeLast(':')
     .endsWith(".onion", ignoreCase = true)
