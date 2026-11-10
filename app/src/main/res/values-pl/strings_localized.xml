@@ -1135,6 +1135,7 @@
     <string name="l10n_the_amount_in_this_link_is_not_a_valid_xmr_amount_16fc0795" formatted="false">"Kwota w tym linku nie jest prawidłową kwotą XMR."</string>
     <string name="l10n_the_clipboard_clears_in_s_0329e50d" formatted="false">"Schowek zostanie wyczyszczony za %1$s."</string>
     <string name="l10n_the_lookup_took_too_long_bae6d149" formatted="false">"Wyszukiwanie trwało zbyt długo"</string>
+    <string name="l10n_the_node_did_not_confirm_this_transaction_it_may_have_g_ccbcf58d" formatted="false">"Węzeł nie potwierdził tej transakcji. Mogła zostać zrealizowana. Sprawdź Aktywność, zanim wyślesz ją ponownie."</string>
     <string name="l10n_the_payment_could_not_be_confirmed_if_it_went_through_t_9543d69a" formatted="false">"Nie udało się potwierdzić płatności. Jeśli przeszła, link pojawi się w Aktywności."</string>
     <string name="l10n_the_payment_link_failed_its_safety_check_nothing_was_se_9e2a494f" formatted="false">"Link płatności nie przeszedł kontroli bezpieczeństwa. Nic nie zostało wysłane."</string>
     <string name="l10n_the_price_feed_has_no_s_quote_0b226e88" formatted="false">"Źródło cen nie ma notowania dla %1$s."</string>
@@ -1201,6 +1202,7 @@
     <string name="l10n_transaction_id_be8c6227" formatted="false">"ID transakcji"</string>
     <string name="l10n_transaction_id_copied_efe6a726" formatted="false">"Skopiowano ID transakcji"</string>
     <string name="l10n_transaction_key_4504bdfb" formatted="false">"Klucz transakcji"</string>
+    <string name="l10n_transaction_status_unknown_085b3c29" formatted="false">"Nieznany status transakcji"</string>
     <string name="l10n_transaction_broadcast_8981f8bd" formatted="false">"Transakcja wysłana do sieci."</string>
     <string name="l10n_transaction_details_e208c466" formatted="false">"Szczegóły transakcji"</string>
     <string name="l10n_transaction_key_unavailable_on_this_device_8d497a79" formatted="false">"Klucz transakcji jest niedostępny na tym urządzeniu"</string>

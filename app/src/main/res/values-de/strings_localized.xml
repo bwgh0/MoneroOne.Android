@@ -1135,6 +1135,7 @@
     <string name="l10n_the_amount_in_this_link_is_not_a_valid_xmr_amount_16fc0795" formatted="false">"Der Betrag in diesem Link ist kein gültiger XMR-Betrag."</string>
     <string name="l10n_the_clipboard_clears_in_s_0329e50d" formatted="false">"Die Zwischenablage wird in %1$s geleert."</string>
     <string name="l10n_the_lookup_took_too_long_bae6d149" formatted="false">"Die Suche hat zu lange gedauert"</string>
+    <string name="l10n_the_node_did_not_confirm_this_transaction_it_may_have_g_ccbcf58d" formatted="false">"Der Knoten hat diese Transaktion nicht bestätigt. Sie ist möglicherweise durchgegangen. Prüfe die Aktivität, bevor du sie erneut sendest."</string>
     <string name="l10n_the_payment_could_not_be_confirmed_if_it_went_through_t_9543d69a" formatted="false">"Die Zahlung konnte nicht bestätigt werden. Falls sie durchgegangen ist, erscheint der Link unter Aktivität."</string>
     <string name="l10n_the_payment_link_failed_its_safety_check_nothing_was_se_9e2a494f" formatted="false">"Der Zahlungslink hat die Sicherheitsprüfung nicht bestanden. Es wurde nichts gesendet."</string>
     <string name="l10n_the_price_feed_has_no_s_quote_0b226e88" formatted="false">"Der Preis-Feed hat keinen Kurs für %1$s."</string>
@@ -1201,6 +1202,7 @@
     <string name="l10n_transaction_id_be8c6227" formatted="false">"Transaktions-ID"</string>
     <string name="l10n_transaction_id_copied_efe6a726" formatted="false">"Transaktions-ID kopiert"</string>
     <string name="l10n_transaction_key_4504bdfb" formatted="false">"Transaktionsschlüssel"</string>
+    <string name="l10n_transaction_status_unknown_085b3c29" formatted="false">"Transaktionsstatus unbekannt"</string>
     <string name="l10n_transaction_broadcast_8981f8bd" formatted="false">"Transaktion gesendet."</string>
     <string name="l10n_transaction_details_e208c466" formatted="false">"Transaktionsdetails"</string>
     <string name="l10n_transaction_key_unavailable_on_this_device_8d497a79" formatted="false">"Transaktionsschlüssel auf diesem Gerät nicht verfügbar"</string>

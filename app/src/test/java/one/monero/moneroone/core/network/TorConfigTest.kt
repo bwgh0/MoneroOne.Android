@@ -106,4 +106,31 @@ class TorConfigTest {
         assertTrue(isOnionNode("TEST.ONION:18081"))
         assertFalse(isOnionNode("not.onion.example:18081"))
     }
+
+    // R5 cycle 27: a kit made on the direct route started 0-20 ms before Use Tor on and connected directly.
+    @Test fun aDirectKitIsStaleOnceTorIsOn() {
+        val direct = TorConfig()
+        assertFalse(kitRouteIsStale("", direct))
+        assertTrue("built-in Tor bootstrapping", kitRouteIsStale("", TorConfig(true)))
+        assertTrue("built-in Tor ready", kitRouteIsStale("", TorConfig(true, builtInPort = 9150)))
+        assertTrue("custom proxy", kitRouteIsStale("", TorConfig(true, mode = TorMode.Custom)))
+    }
+    @Test fun aKitOnTheCurrentRouteIsNotStale() {
+        assertFalse(kitRouteIsStale("127.0.0.1:9150", TorConfig(true, builtInPort = 9150)))
+        assertFalse(kitRouteIsStale(TOR_PENDING_PROXY, TorConfig(true)))
+        assertFalse(kitRouteIsStale(DEFAULT_TOR_PROXY, TorConfig(true, mode = TorMode.Custom)))
+    }
+    @Test fun aSocksKitWhileBuiltInTorRestartsIsNotStale() {
+        // No direct path, and Tor may come back on the same port.
+        assertFalse(kitRouteIsStale("127.0.0.1:9150", TorConfig(true)))
+        assertTrue("Tor came back on another port", kitRouteIsStale("127.0.0.1:9150", TorConfig(true, builtInPort = 9151)))
+    }
+    @Test fun aTorKitIsStaleOnceTorIsOff() {
+        assertTrue(kitRouteIsStale("127.0.0.1:9150", TorConfig()))
+        assertTrue(kitRouteIsStale(TOR_PENDING_PROXY, TorConfig()))
+    }
+    @Test fun anUnreadableRouteFailsClosed() {
+        assertTrue(kitRouteIsStale("", null))
+        assertTrue(kitRouteIsStale("", TorConfig(true, "bad", TorMode.Custom)))
+    }
 }

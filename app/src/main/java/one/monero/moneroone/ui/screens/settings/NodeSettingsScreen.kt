@@ -233,8 +233,10 @@ fun NodeSettingsScreen(
         }
         isBenchmarking = false
 
-        // Auto-select fastest if enabled
-        if (autoSelectEnabled) {
+        // Auto-select fastest if enabled. Not when the route changed since the measurement (a Use Tor tap
+        // whose recomposition has not cancelled this effect yet): its node change would reopen the wallet
+        // in the middle of the route change.
+        if (autoSelectEnabled && TorNetwork.current == torConfig) {
             val fastest = DefaultNodes.fastest(results.toMap())
             if (fastest != null && fastest != selectedNode) {
                 selectedNode = fastest

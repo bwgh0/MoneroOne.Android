@@ -1135,6 +1135,7 @@
     <string name="l10n_the_amount_in_this_link_is_not_a_valid_xmr_amount_16fc0795" formatted="false">"Het bedrag in deze link is geen geldig XMR-bedrag."</string>
     <string name="l10n_the_clipboard_clears_in_s_0329e50d" formatted="false">"Het klembord wordt over %1$s gewist."</string>
     <string name="l10n_the_lookup_took_too_long_bae6d149" formatted="false">"Het opzoeken duurde te lang"</string>
+    <string name="l10n_the_node_did_not_confirm_this_transaction_it_may_have_g_ccbcf58d" formatted="false">"De node heeft deze transactie niet bevestigd. Mogelijk is ze toch gelukt. Controleer Activiteit voordat je ze opnieuw verstuurt."</string>
     <string name="l10n_the_payment_could_not_be_confirmed_if_it_went_through_t_9543d69a" formatted="false">"De betaling kon niet worden bevestigd. Als ze is gelukt, verschijnt de link bij Activiteit."</string>
     <string name="l10n_the_payment_link_failed_its_safety_check_nothing_was_se_9e2a494f" formatted="false">"De betaallink is niet door de veiligheidscontrole gekomen. Er is niets verzonden."</string>
     <string name="l10n_the_price_feed_has_no_s_quote_0b226e88" formatted="false">"De prijsfeed heeft geen koers voor %1$s."</string>
@@ -1201,6 +1202,7 @@
     <string name="l10n_transaction_id_be8c6227" formatted="false">"Transactie-ID"</string>
     <string name="l10n_transaction_id_copied_efe6a726" formatted="false">"Transactie-ID gekopieerd"</string>
     <string name="l10n_transaction_key_4504bdfb" formatted="false">"Transactiesleutel"</string>
+    <string name="l10n_transaction_status_unknown_085b3c29" formatted="false">"Transactiestatus onbekend"</string>
     <string name="l10n_transaction_broadcast_8981f8bd" formatted="false">"Transactie uitgezonden."</string>
     <string name="l10n_transaction_details_e208c466" formatted="false">"Transactiegegevens"</string>
     <string name="l10n_transaction_key_unavailable_on_this_device_8d497a79" formatted="false">"Transactiesleutel niet beschikbaar op dit apparaat"</string>

@@ -1,6 +1,11 @@
 package one.monero.moneroone.core.wallet
 
+import io.horizontalsystems.monerokit.BroadcastOutcomeUnknownException
+import io.horizontalsystems.monerokit.TransactionNotSentException
+import io.horizontalsystems.monerokit.TransactionRejectedException
+import one.monero.moneroone.core.locale.localizedStrings
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -85,5 +90,32 @@ class SendCoordinatorTest {
         val operation = coordinator.begin(flow, "wallet-a", true)!!
         coordinator.finish(operation, txHash = "abc123")
         assertEquals(SendState.Success(flow, "abc123"), coordinator.state.value)
+    }
+
+    @Test
+    fun `a broadcast with no answer ends as unconfirmed, not failed`() {
+        val coordinator = SendCoordinator()
+        val flow = SendFlow("wallet-a")
+        val operation = coordinator.begin(flow, "wallet-a", true)!!
+        coordinator.finish(operation, "Send Transaction failed: no connection to daemon.", unconfirmed = true)
+        assertEquals(SendState.Error(flow, "Send Transaction failed: no connection to daemon.", true), coordinator.state.value)
+    }
+
+    @Test
+    fun `only a lost answer or a double spend may have gone out`() {
+        assertTrue(SendOutcome.mayHaveGoneOut(BroadcastOutcomeUnknownException("Send Transaction failed: no connection to daemon.")))
+        // The outputs are already spent: maybe by an earlier try of this payment whose answer was lost.
+        assertTrue(SendOutcome.mayHaveGoneOut(TransactionRejectedException("Send Transaction failed: transaction <ab> was rejected by daemon with status: Failed. Reason: double spend")))
+        assertFalse(SendOutcome.mayHaveGoneOut(TransactionRejectedException("Send Transaction failed: transaction <ab> was rejected by daemon with status: Failed. Reason: fee too low")))
+        assertFalse(SendOutcome.mayHaveGoneOut(TransactionNotSentException()))
+        assertFalse(SendOutcome.mayHaveGoneOut(IllegalStateException("Send Transaction failed: daemon is busy. Please try again later.")))
+        assertFalse(SendOutcome.mayHaveGoneOut(IllegalStateException("Create Transaction failed: not enough money")))
+    }
+
+    @Test
+    fun `the unknown-outcome screen text has translations`() {
+        // SendScreen's SendPhase.ERROR copy for an unconfirmed send.
+        assertTrue("Transaction Status Unknown" in localizedStrings)
+        assertTrue("The node did not confirm this transaction. It may have gone through. Check Activity before you send it again." in localizedStrings)
     }
 }
