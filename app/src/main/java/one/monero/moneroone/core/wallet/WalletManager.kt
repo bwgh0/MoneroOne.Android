@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import one.monero.moneroone.core.network.BuiltInTor
+import one.monero.moneroone.core.network.OnionRetryCircuits
 import one.monero.moneroone.core.network.TorNetwork
 import one.monero.moneroone.core.network.builtInTorOnionHost
 import one.monero.moneroone.core.network.kitRouteIsStale
@@ -157,9 +158,10 @@ object WalletManager {
             newKit.startAllowed = { !kitRouteIsStale(proxy, runCatching { TorNetwork.route }.getOrNull()) }
             // An onion node on built-in Tor: tor puts every wallet stream to it on one circuit and keeps a circuit
             // that stopped carrying data, so each retry landed on it until a relaunch (N8). Close it first.
+            val retryCircuits = OnionRetryCircuits()
             newKit.beforeRetry = {
                 builtInTorOnionHost(runCatching { TorNetwork.route }.getOrNull(), node)?.let { onion ->
-                    val closed = BuiltInTor.closeJoinedOnionCircuits(onion)
+                    val closed = BuiltInTor.closeStuckOnionCircuits(onion, retryCircuits)
                     Timber.d("WalletManager: closed %d onion circuit(s) to the node before the retry", closed)
                 }
             }
@@ -169,7 +171,7 @@ object WalletManager {
             currentNode = NodeCredentialStore.splitInline(node)
             kitProxy = proxy
             resetFlows()
-            observeKit(newKit)
+            observeKit(newKit, retryCircuits)
             Timber.d("WalletManager: initialized kit for walletId=$walletId, route=%s, %s",
                 when { proxy.isEmpty() -> "direct"; proxy == one.monero.moneroone.core.network.TOR_PENDING_PROXY -> "waiting for Tor"; else -> "SOCKS $proxy" },
                 if (requireTls) "verified TLS required" else "TLS autodetect")
@@ -192,9 +194,11 @@ object WalletManager {
         _transactionsFlow.value = emptyList()
     }
 
-    private fun observeKit(kit: MoneroKit) {
+    private fun observeKit(kit: MoneroKit, retryCircuits: OnionRetryCircuits) {
         observeJobs.forEach { it.cancel() }
         observeJobs = listOf(
+            // Each refresh pass that reports Syncing or Synced: the node answers, retries start over.
+            scope.launch { kit.lastBlockUpdatedFlow.collect { retryCircuits.succeeded() } },
             scope.launch {
                 kit.syncStateFlow.collect { state ->
                     _syncStateFlow.value = state

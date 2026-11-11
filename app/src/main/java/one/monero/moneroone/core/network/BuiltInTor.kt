@@ -72,13 +72,13 @@ object BuiltInTor {
     fun retryIfStopped() = machine.retryIfStopped()
 
     /**
-     * Closes tor's circuits to [onion] that carry its streams (TorRuntime.joinedRendCircuits), so the next
-     * connection to it builds a new one. Tor puts every wallet stream to an onion on one such circuit and never
-     * retires it when it stops carrying data. Only while tor is ready. Returns how many it closed. Throws when
-     * tor does not answer.
+     * Before a retry: closes tor's circuits to [onion] that carry its streams (TorRuntime.joinedRendCircuits) and
+     * that [circuits] names as stuck, so the next connection builds a new one. Tor puts every wallet stream to an
+     * onion on one such circuit and never retires it when it stops carrying data. Only while tor is ready.
+     * Returns how many it closed. Throws when tor does not answer.
      */
-    fun closeJoinedOnionCircuits(onion: String): Int =
-        if (state.value is State.Ready) engine?.closeJoinedOnionCircuits(onion) ?: 0 else 0
+    internal fun closeStuckOnionCircuits(onion: String, circuits: OnionRetryCircuits): Int =
+        if (state.value is State.Ready) engine?.closeStuckOnionCircuits(onion, circuits) ?: 0 else 0
 
     /** tor-android's [TorService], bound once and never unbound. */
     private class ServiceTorEngine(private val context: Context) : TorEngine {
@@ -131,9 +131,9 @@ object BuiltInTor {
             TorRuntime.circuitEstablished(runCatching { control?.getInfo("status/circuit-established") }.getOrNull()) &&
                 TorRuntime.exitCircuitOpen(runCatching { control?.getInfo("circuit-status") }.getOrNull())
 
-        fun closeJoinedOnionCircuits(onion: String): Int {
+        fun closeStuckOnionCircuits(onion: String, circuits: OnionRetryCircuits): Int {
             val control = control ?: return 0
-            val ids = TorRuntime.joinedRendCircuits(control.getInfo("circuit-status"), onion)
+            val ids = circuits.toClose(TorRuntime.joinedRendCircuits(control.getInfo("circuit-status"), onion))
             // A circuit that closed meanwhile is gone already: tor answers "552 Unknown circuit".
             return ids.count { id -> runCatching { control.closeCircuit(id, false) }.isSuccess }
         }
@@ -229,4 +229,29 @@ internal object TorRuntime {
 
     private fun ephemeralLoopbackPort(): Int =
         ServerSocket(0, 1, InetAddress.getByName(TOR_LOOPBACK)).use { it.localPort }
+}
+
+/**
+ * Which of a node's joined onion circuits to close before a retry or a session restart (N8). The first step
+ * after a success closes them all: the try that failed used them. A later step in a row closes only the ones
+ * that were already joined at the step before (two failed tries on one circuit). One that joined since stays:
+ * after a slow rendezvous it can be a new, working circuit (FX1). [succeeded] (Synced or a height move) starts
+ * over. One per kit.
+ */
+internal class OnionRetryCircuits {
+    private var inARow = false
+    private var joinedAtLastStep = emptySet<String>()
+
+    /** The circuits of [joinedNow] (ids, TorRuntime.joinedRendCircuits) to close now. */
+    @Synchronized fun toClose(joinedNow: List<String>): List<String> {
+        val close = if (inARow) joinedNow.filter { it in joinedAtLastStep } else joinedNow
+        joinedAtLastStep = joinedNow.toSet() - close.toSet()
+        inARow = true
+        return close
+    }
+
+    @Synchronized fun succeeded() {
+        inARow = false
+        joinedAtLastStep = emptySet()
+    }
 }

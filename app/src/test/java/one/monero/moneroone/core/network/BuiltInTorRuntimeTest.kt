@@ -124,4 +124,37 @@ class BuiltInTorRuntimeTest {
         assertEquals(emptyList<String>(), TorRuntime.joinedRendCircuits("", onion))
         assertEquals(emptyList<String>(), TorRuntime.joinedRendCircuits(null, onion))
     }
+
+    // N8 rule. Ids are tor circuit ids from joinedRendCircuits, one list per retry step.
+    @Test fun theFirstStepAfterAFailureClosesEveryJoinedCircuit() {
+        val circuits = OnionRetryCircuits()
+        assertEquals(listOf("17"), circuits.toClose(listOf("17")))
+        assertEquals(listOf("4", "9"), OnionRetryCircuits().toClose(listOf("4", "9")))
+        assertEquals(emptyList<String>(), OnionRetryCircuits().toClose(emptyList()))
+    }
+    // FX1: try 2 closed the stuck circuit 17; the new circuit 18 joined late in try 3, which failed on time.
+    // Try 4 kept 18 (the approved rule had closed it, and every try began a new rendezvous).
+    @Test fun aLaterStepKeepsACircuitThatJoinedDuringTheFailedTry() {
+        val circuits = OnionRetryCircuits()
+        assertEquals(listOf("17"), circuits.toClose(listOf("17")))  // try 2
+        assertEquals(emptyList<String>(), circuits.toClose(emptyList()))  // try 3: 18 still connecting
+        assertEquals(emptyList<String>(), circuits.toClose(listOf("18")))  // try 4
+    }
+    @Test fun aLaterStepClosesACircuitThatWasJoinedAtTheStepBefore() {
+        val circuits = OnionRetryCircuits()
+        assertEquals(listOf("17"), circuits.toClose(listOf("17")))
+        assertEquals(emptyList<String>(), circuits.toClose(listOf("18")))
+        // 18 carried the failed try too: two failed tries on one circuit. 21 joined since: it stays.
+        assertEquals(listOf("18"), circuits.toClose(listOf("18", "21")))
+        assertEquals(listOf("21"), circuits.toClose(listOf("21")))
+    }
+    @Test fun aSuccessStartsOver() {
+        val circuits = OnionRetryCircuits()
+        assertEquals(listOf("17"), circuits.toClose(listOf("17")))
+        assertEquals(emptyList<String>(), circuits.toClose(listOf("18")))
+        circuits.succeeded()
+        // The next failure: its first step closes all again.
+        assertEquals(listOf("18", "30"), circuits.toClose(listOf("18", "30")))
+        assertEquals(emptyList<String>(), circuits.toClose(listOf("31")))
+    }
 }
