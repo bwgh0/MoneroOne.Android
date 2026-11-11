@@ -75,18 +75,20 @@
         </LinearLayout>
     </LinearLayout>
 
+    <!-- 48dp tall for touch (WidgetRangeButton): 12dp up and 12dp into the chart's gap, so the labels and
+         the chart stay where they were with a 24dp row and 10dp gaps. -->
     <include
         layout="@layout/widget_price_range_row"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="10dp" />
+        android:layout_marginTop="-2dp" />
 
     <!-- Chart -->
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:layout_marginTop="10dp"
+        android:layout_marginTop="-2dp"
         android:layout_marginBottom="10dp">
 
         <ImageView

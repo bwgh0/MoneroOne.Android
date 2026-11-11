@@ -20,7 +20,9 @@
         <item name="android:layout_width">0dp</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_weight">1</item>
-        <item name="android:minHeight">24dp</item>
+        <!-- 48dp touch target; each layout pulls the row 12dp up and the next view 12dp in, so the
+             labels stay where they were at 24dp (widget_price_medium, widget_price_large). -->
+        <item name="android:minHeight">48dp</item>
         <item name="android:gravity">center</item>
         <item name="android:textSize">12sp</item>
         <item name="android:fontFamily">sans-serif-medium</item>

@@ -81,12 +81,15 @@
 
     </FrameLayout>
 
-    <!-- Right: range row over the chart -->
+    <!-- Right: range row over the chart. The range row is 48dp tall for touch (WidgetRangeButton): the
+         column starts 12dp up into the padding and the chart 12dp closer, so the labels and the chart
+         stay where they were with a 24dp row. -->
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="match_parent"
         android:layout_weight="1"
         android:layout_marginStart="12dp"
+        android:layout_marginTop="-12dp"
         android:orientation="vertical">
 
         <include layout="@layout/widget_price_range_row" />
@@ -95,7 +98,7 @@
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
-            android:layout_marginTop="8dp">
+            android:layout_marginTop="-4dp">
 
             <ImageView
                 android:id="@+id/price_chart"
