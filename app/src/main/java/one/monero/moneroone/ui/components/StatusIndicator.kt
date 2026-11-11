@@ -61,22 +61,23 @@ enum class TransactionStatus {
  * Stage 4: Scanning blocks
  * Stage 5: Synced
  */
-private fun syncStateToStage(syncState: SyncState): Pair<Int, String> = when (syncState) {
-    is SyncState.NotSynced -> 0 to "Not connected"
+internal fun syncStateToStage(syncState: SyncState): Pair<Int, String> = when (syncState) {
+    is SyncState.NotSynced -> 0 to tr("Not connected")
     is SyncState.Connecting -> if (syncState.waiting) {
-        2 to "Connecting..."
+        2 to tr("Connecting...")
     } else {
-        1 to "Reaching node..."
+        1 to tr("Reaching node...")
     }
     is SyncState.Syncing -> {
         val progress = syncState.progress ?: 0.0
         if (progress < 0.05) {
-            3 to "Loading blocks..."
+            3 to tr("Loading blocks...")
         } else {
-            4 to "Scanning ${(progress * 100).toInt()}%..."
+            // The percent goes into the translated text: a key with the number in it has no translation.
+            4 to tr("Scanning %s%%...", (progress * 100).toInt())
         }
     }
-    is SyncState.Synced -> 5 to "Synced"
+    is SyncState.Synced -> 5 to tr("Synced")
 }
 
 /** The red sync error: a node that rejected the RPC login says so (iOS friendlyErrorMessage). */
@@ -217,7 +218,7 @@ private fun ConnectionStepIndicator(
 
         // Status text below dots
         Text(
-            text = tr(statusText),
+            text = statusText,
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
