@@ -106,9 +106,18 @@ object TorNetwork {
         applyBuiltInTor()
     }
 
-    /** Switching routes cannot reuse a connection of the old one or accept its late response. */
+    /**
+     * Switching routes cannot reuse a connection of the old one or accept its late response. The calls are
+     * cancelled at once (no I/O: it closes the raw sockets). The idle connections close on an I/O thread:
+     * closing a TLS connection writes close_notify, and [save] runs on the main thread. The short delay is
+     * safe: no call on the new route uses an old client, and an old client's result is refused ([withClient]
+     * makes a new client per call and checks the route before and after it; a tracked DoH client checks it
+     * before each request).
+     */
     private fun cancelClients() {
-        clients.forEach { it.dispatcher.cancelAll(); it.connectionPool.evictAll() }
+        val old = clients.toList()
+        old.forEach { it.dispatcher.cancelAll() }
+        if (old.isNotEmpty()) scope.launch(Dispatchers.IO) { old.forEach { it.connectionPool.evictAll() } }
     }
 
     /**
