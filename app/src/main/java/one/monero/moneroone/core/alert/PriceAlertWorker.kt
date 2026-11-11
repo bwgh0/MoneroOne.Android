@@ -18,6 +18,7 @@ import one.monero.moneroone.data.model.AlertCondition
 import one.monero.moneroone.data.model.Currency
 import one.monero.moneroone.core.network.TorNetwork
 import one.monero.moneroone.data.repository.PriceRepository
+import one.monero.moneroone.core.wallet.WalletStore
 import timber.log.Timber
 import java.text.NumberFormat
 import java.util.Locale
@@ -62,8 +63,7 @@ class PriceAlertWorker(
     override suspend fun doWork(): Result {
         // No fetch until a wallet exists. Avoids leaking IP to monero.one
         // before the user has generated/restored a key.
-        val prefs = context.getSharedPreferences("monero_wallet", Context.MODE_PRIVATE)
-        if (prefs.getString("wallet_id", null) == null) {
+        if (!WalletStore.hasAnyWallet(context)) {
             return Result.success()
         }
 

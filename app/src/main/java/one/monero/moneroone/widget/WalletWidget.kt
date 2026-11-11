@@ -10,6 +10,7 @@ import android.view.View
 import android.widget.RemoteViews
 import one.monero.moneroone.MainActivity
 import one.monero.moneroone.R
+import one.monero.moneroone.core.locale.tr
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.text.NumberFormat
@@ -24,6 +25,16 @@ class WalletWidget : AppWidgetProvider() {
     }
 
     companion object {
+        const val ACTION_TOGGLE_AMOUNTS = "one.monero.moneroone.widget.TOGGLE_AMOUNTS"
+        private const val HIDDEN_BALANCE = "••••••"
+        private const val HIDDEN_AMOUNT = "••••"
+
+        /** The eye: hides the amounts on every Wallet widget, or shows them again. */
+        fun toggleAmounts(context: Context) {
+            WidgetDataStore.setHidesAmounts(context, !WidgetDataStore.hidesAmounts(context))
+            updateAll(context)
+        }
+
         fun updateAll(context: Context) {
             val manager = AppWidgetManager.getInstance(context)
             val ids = manager.getAppWidgetIds(ComponentName(context, WalletWidgetReceiver::class.java))
@@ -50,11 +61,21 @@ class WalletWidget : AppWidgetProvider() {
             views.setImageViewBitmap(R.id.wallet_logo, WidgetUtils.getCircularLogo(context, 28))
 
             val balance = WidgetDataStore.getBalance(context)
+            val hidesAmounts = WidgetDataStore.hidesAmounts(context)
 
             // Balance (XMR only — match iOS, no fiat alongside)
             val xmr = BigDecimal(balance).divide(BigDecimal(1_000_000_000_000L))
             val xmrText = xmr.setScale(4, RoundingMode.HALF_UP).toPlainString()
-            views.setTextViewText(R.id.wallet_xmr, xmrText)
+            views.setTextViewText(R.id.wallet_xmr, if (hidesAmounts) HIDDEN_BALANCE else xmrText)
+
+            // The eye (iOS BalanceWidget): the amounts show as dots until it is tapped again.
+            views.setImageViewResource(R.id.wallet_eye, if (hidesAmounts) R.drawable.ic_widget_eye_off else R.drawable.ic_widget_eye)
+            views.setContentDescription(R.id.wallet_eye, if (hidesAmounts) tr("Show amounts") else tr("Hide amounts"))
+            val toggle = Intent(context, WalletWidgetReceiver::class.java).setAction(ACTION_TOGGLE_AMOUNTS)
+            views.setOnClickPendingIntent(
+                R.id.wallet_eye,
+                PendingIntent.getBroadcast(context, 2, toggle, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+            )
             views.setViewVisibility(R.id.wallet_fiat, View.GONE)
             views.setViewVisibility(R.id.wallet_fiat_dot, View.GONE)
 
@@ -117,7 +138,7 @@ class WalletWidget : AppWidgetProvider() {
                     views.setViewVisibility(row.rowId, View.VISIBLE)
                     views.setTextViewText(row.labelId, label)
                     views.setTextViewText(row.dateId, timeAgo)
-                    views.setTextViewText(row.amountId, amountText)
+                    views.setTextViewText(row.amountId, if (hidesAmounts) HIDDEN_AMOUNT else amountText)
                     views.setTextColor(row.amountId, amountColor)
                 }
 

@@ -211,6 +211,7 @@
     <string name="l10n_change_s_192c97ad" formatted="false">"Variation, %1$s"</string>
     <string name="l10n_channel_allocated_296fd962" formatted="false">"Canal attribué"</string>
     <string name="l10n_chart_3e5b90ae" formatted="false">"Graphique"</string>
+    <string name="l10n_chart_data_unavailable_c7cca2f8" formatted="false">"Données du graphique indisponibles"</string>
     <string name="l10n_chart_mode_9b19d23e" formatted="false">"Mode du graphique"</string>
     <string name="l10n_check_again_32e60e73" formatted="false">"Vérifier à nouveau"</string>
     <string name="l10n_check_screen_time_or_device_management_c63dba08" formatted="false">"Vérifiez Temps d’écran ou la gestion de l’appareil."</string>
@@ -535,6 +536,7 @@
     <string name="l10n_hardware_wallet_a8af6acb" formatted="false">"Portefeuille matériel"</string>
     <string name="l10n_hardware_wallets_confirm_on_the_device_instead_0224c6a4" formatted="false">"Un portefeuille matériel confirme plutôt sur l’appareil."</string>
     <string name="l10n_help_feedback_561e9634" formatted="false">"Aide et commentaires"</string>
+    <string name="l10n_hide_amounts_2ae92318" formatted="false">"Masquer les montants"</string>
     <string name="l10n_hide_authentication_d4eaff33" formatted="false">"Masquer l’authentification"</string>
     <string name="l10n_hide_history_db1ddf34" formatted="false">"Masquer l’historique"</string>
     <string name="l10n_hide_keyboard_f6b0718e" formatted="false">"Masquer le clavier"</string>
@@ -642,6 +644,7 @@
     <string name="l10n_monero_price_0c0611be" formatted="false">"Prix du Monero"</string>
     <string name="l10n_monero_receive_qr_code_40323332" formatted="false">"Code QR de réception Monero"</string>
     <string name="l10n_more_on_the_emoji_keyboard_aa3c3d9d" formatted="false">"Plus d’emojis sur le clavier Emoji"</string>
+    <string name="l10n_more_than_your_available_balance_84612f2b" formatted="false">"Plus que votre solde disponible"</string>
     <string name="l10n_moroccan_dirham_2f23f1e7" formatted="false">"Dirham marocain"</string>
     <string name="l10n_move_xmr_from_one_of_your_wallets_to_another_tap_the_wa_8cc6455b" formatted="false">"Déplacez des XMR d’un de vos portefeuilles vers un autre. Touchez le nom du portefeuille en haut, puis Transférer."</string>
     <string name="l10n_move_down_40bb50da" formatted="false">"Déplacer vers le bas"</string>
@@ -1050,6 +1053,7 @@
     <string name="l10n_show_balance_transactions_bf96c0cc" formatted="false">"Afficher le solde et les transactions"</string>
     <string name="l10n_show_recovery_phrase_3744ad12" formatted="false">"Phrase de récupération"</string>
     <string name="l10n_show_seed_phrase_1d0bdfac" formatted="false">"Phrase de récupération"</string>
+    <string name="l10n_show_amounts_f9a4240e" formatted="false">"Afficher les montants"</string>
     <string name="l10n_show_authentication_f918e5e1" formatted="false">"Afficher l’authentification"</string>
     <string name="l10n_show_history_7dbece31" formatted="false">"Afficher l’historique"</string>
     <string name="l10n_show_password_6aeaa6a5" formatted="false">"Afficher le mot de passe"</string>
@@ -1066,6 +1070,7 @@
     <string name="l10n_sign_with_trezor_63d35e0b" formatted="false">"Signer avec le Trezor"</string>
     <string name="l10n_simple_private_secure_9cc5a4a5" formatted="false">"Simple. Privé. Sécurisé."</string>
     <string name="l10n_skip_for_now_1e157fdf" formatted="false">"Plus tard"</string>
+    <string name="l10n_some_of_this_amount_is_still_locked_fa7d4edb" formatted="false">"Une partie de ce montant est encore verrouillée"</string>
     <string name="l10n_something_went_wrong_ab827e3f" formatted="false">"Une erreur s’est produite"</string>
     <string name="l10n_south_korean_won_9c88b386" formatted="false">"Won sud-coréen"</string>
     <string name="l10n_standard_ef669154" formatted="false">"Standard"</string>
@@ -1491,6 +1496,11 @@
         <item quantity="many">"Supprimer %1$s portefeuilles ? Cette action est définitive."</item>
         <item quantity="one">"Supprimer %1$s portefeuille ? Cette action est définitive."</item>
         <item quantity="other">"Supprimer %1$s portefeuilles ? Cette action est définitive."</item>
+    </plurals>
+    <plurals name="l10n_some_of_this_amount_unlocks_in_about_s_minutes_625b808e">
+        <item quantity="one">"Une partie de ce montant sera déverrouillée dans environ %1$s minute"</item>
+        <item quantity="many">"Une partie de ce montant sera déverrouillée dans environ %1$s minutes"</item>
+        <item quantity="other">"Une partie de ce montant sera déverrouillée dans environ %1$s minutes"</item>
     </plurals>
     <plurals name="l10n_in_s_open_links_c8d0bc2b">
         <item quantity="one">"dans %s lien ouvert"</item>

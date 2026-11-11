@@ -7,8 +7,10 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import one.monero.moneroone.data.model.Currency
+import one.monero.moneroone.data.model.PriceDataPoint
 import one.monero.moneroone.core.network.TorNetwork
 import one.monero.moneroone.data.repository.PriceRepository
+import one.monero.moneroone.core.wallet.WalletStore
 import timber.log.Timber
 import java.util.concurrent.TimeUnit
 import kotlin.random.Random
@@ -49,7 +51,7 @@ class PriceUpdateWorker(
         val prefs = context.getSharedPreferences("monero_wallet", Context.MODE_PRIVATE)
         // No fetch until a wallet exists. Avoids leaking IP to monero.one
         // before the user has generated/restored a key.
-        if (prefs.getString("wallet_id", null) == null) {
+        if (!WalletStore.hasAnyWallet(context)) {
             return Result.success()
         }
 
@@ -64,18 +66,26 @@ class PriceUpdateWorker(
             return Result.success()
         }
         val priceRepository = PriceRepository()
-        priceRepository.fetchCurrentPrice(currency).onSuccess { result ->
-            WidgetDataStore.savePrice(
-                context,
-                result.price,
-                result.change24h,
-                currency.code,
-                currency.symbol
-            )
-            PriceWidget.updateAll(context)
-        }.onFailure { e ->
+        val result = priceRepository.fetchCurrentPrice(currency).getOrElse { e ->
             Timber.e(e, "Failed to fetch price for widget update")
+            return Result.success()
         }
+        WidgetDataStore.savePrice(context, result.price, result.change24h, currency.code, currency.symbol)
+        // The samples of the range the Price widget shows, saved with the price (iOS background
+        // price check). The other saved ranges stay.
+        val range = WidgetPriceCharts.timeRange(WidgetDataStore.getPriceRange(context))
+        if (range != null && result.usdToSelectedRate > 0) {
+            priceRepository.fetchChartData(range).onSuccess { samples ->
+                val tip = PriceDataPoint(result.lastUpdated, result.price / result.usdToSelectedRate)
+                WidgetDataStore.savePriceCharts(
+                    context,
+                    WidgetPriceCharts.of(mapOf(range to samples), tip, result.usdToSelectedRate, currency.code)
+                )
+            }.onFailure { e ->
+                Timber.w(e, "Failed to fetch the ${range.apiRange} chart for the widget")
+            }
+        }
+        PriceWidget.updateAll(context)
 
         return Result.success()
     }

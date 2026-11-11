@@ -31,6 +31,8 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
@@ -78,6 +80,7 @@ import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.filled.WifiOff
+import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -168,6 +171,7 @@ import one.monero.moneroone.core.wallet.WalletInfo
 import one.monero.moneroone.core.wallet.WalletViewModel
 import one.monero.moneroone.paymentlinks.EnvelopeDraft
 import one.monero.moneroone.paymentlinks.LinkNames
+import one.monero.moneroone.paymentlinks.rememberDaemonHeight
 import one.monero.moneroone.paymentlinks.PaymentLinkCodec
 import one.monero.moneroone.paymentlinks.PaymentLinkParse
 import one.monero.moneroone.paymentlinks.EnvelopeCardFace
@@ -630,6 +634,8 @@ fun SendScreen(
                         },
                         availableBalance = walletViewModel.formatXmr(walletState.balance.unlocked),
                         unlockedBalance = walletState.balance.unlocked,
+                        balance = walletState.balance.all,
+                        unlockMinutes = SendBlockedReason.unlockMinutes(walletState.transactions, rememberDaemonHeight()),
                         parseXmr = walletViewModel::parseXmr,
                         amountPrefilledFromQR = amountPrefilledFromQR,
                         prefillSource = amountSource,
@@ -1223,6 +1229,31 @@ private fun RecipientButtons(stack: Boolean, content: @Composable () -> Unit) {
 // PHASE 2: AMOUNT
 // ============================================================
 
+/** Why Continue is off (iOS SendAmountStep): a glyph and a caption under the amount. TalkBack reads it with the amount. */
+@Composable
+private fun BlockedReasonLine(reason: SendBlockedReason) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .padding(top = 4.dp)
+            .clearAndSetSemantics {}
+    ) {
+        when (reason) {
+            SendBlockedReason.AboveAvailable ->
+                Icon(Icons.Default.Warning, contentDescription = null, tint = WarningYellow, modifier = Modifier.size(12.dp))
+            is SendBlockedReason.Locked ->
+                Icon(Icons.Outlined.Schedule, contentDescription = null, tint = MoneroOrange, modifier = Modifier.size(12.dp))
+        }
+        Text(
+            reason.text,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center
+        )
+    }
+}
+
 @Composable
 private fun AmountPhase(
     amount: String,
@@ -1231,6 +1262,10 @@ private fun AmountPhase(
     onMaxTap: () -> Unit,
     availableBalance: String,
     unlockedBalance: Long,
+    /** The whole balance, locked funds too: the line under the amount tells "locked" from "too much". */
+    balance: Long,
+    /** About when the locked funds unlock, when a transaction is locked. */
+    unlockMinutes: Int?,
     parseXmr: (String) -> Long,
     amountPrefilledFromQR: Boolean,
     prefillSource: SendPrefillSource?,
@@ -1260,6 +1295,11 @@ private fun AmountPhase(
 ) {
     val parsedAmount = parseXmr(amount)
     val canContinue = recipientReady && parsedAmount > 0 && parsedAmount <= unlockedBalance
+    // Why Continue is off, under the amount (iOS SendAmountStep.blockedReason).
+    val blockedReason = if (recipientReady) SendBlockedReason.of(parsedAmount, unlockedBalance, balance, unlockMinutes) else null
+    val blockedText = blockedReason?.text
+    // TalkBack reads the reason with the amount (iOS accessibilityValue).
+    val amountSemantics = Modifier.semantics(mergeDescendants = true) { stateDescription = blockedText.orEmpty() }
     val clipboardManager = LocalClipboardManager.current
 
     // Fiat mode toggle. Saved, as the amount is, through a recreation. Set once when the step
@@ -1355,7 +1395,7 @@ private fun AmountPhase(
 
         // Large amount display
         if (isFiatMode) {
-            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.Center) {
+            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.Center, modifier = amountSemantics) {
                 Text(
                     text = currency.symbol,
                     style = MaterialTheme.typography.headlineSmall,
@@ -1376,7 +1416,7 @@ private fun AmountPhase(
             }
             // The XMR shows once, in the swap chip under the amount, as on iOS.
         } else {
-            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.Center) {
+            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.Center, modifier = amountSemantics) {
                 // Shrinks like iOS (minimumScaleFactor 0.4) instead of clipping.
                 ShrinkToFitText(
                     text = amount.ifEmpty { "0" },
@@ -1433,6 +1473,20 @@ private fun AmountPhase(
                     color = MoneroOrange.copy(alpha = 0.5f)
                 )
                 Text("⇅", style = MaterialTheme.typography.bodyMedium, color = MoneroOrange)
+            }
+        }
+
+        // The line under the swap chip: it fades in and out over 0.2 s while the rows under it
+        // move, as on iOS (.transition(.opacity) in the animated stack).
+        var shownReason by remember { mutableStateOf(blockedReason) }
+        if (blockedReason != null) shownReason = blockedReason
+        AnimatedVisibility(
+            visible = blockedReason != null,
+            enter = fadeIn(tween(200)) + expandVertically(tween(200), expandFrom = Alignment.Top),
+            exit = fadeOut(tween(200)) + shrinkVertically(tween(200), shrinkTowards = Alignment.Top)
+        ) {
+            Crossfade(targetState = shownReason, animationSpec = tween(200), label = "blockedReason") { reason ->
+                if (reason != null) BlockedReasonLine(reason)
             }
         }
 

@@ -211,6 +211,7 @@
     <string name="l10n_change_s_192c97ad" formatted="false">"変動、%1$s"</string>
     <string name="l10n_channel_allocated_296fd962" formatted="false">"チャネルを割り当て済み"</string>
     <string name="l10n_chart_3e5b90ae" formatted="false">"チャート"</string>
+    <string name="l10n_chart_data_unavailable_c7cca2f8" formatted="false">"チャートデータを利用できません"</string>
     <string name="l10n_chart_mode_9b19d23e" formatted="false">"チャートモード"</string>
     <string name="l10n_check_again_32e60e73" formatted="false">"もう一度確認"</string>
     <string name="l10n_check_screen_time_or_device_management_c63dba08" formatted="false">"スクリーンタイムまたはデバイス管理を確認してください。"</string>
@@ -535,6 +536,7 @@
     <string name="l10n_hardware_wallet_a8af6acb" formatted="false">"ハードウェアウォレット"</string>
     <string name="l10n_hardware_wallets_confirm_on_the_device_instead_0224c6a4" formatted="false">"ハードウェアウォレットでは、代わりにデバイス本体で確認します。"</string>
     <string name="l10n_help_feedback_561e9634" formatted="false">"ヘルプとフィードバック"</string>
+    <string name="l10n_hide_amounts_2ae92318" formatted="false">"金額を隠す"</string>
     <string name="l10n_hide_authentication_d4eaff33" formatted="false">"認証情報を隠す"</string>
     <string name="l10n_hide_history_db1ddf34" formatted="false">"履歴を非表示"</string>
     <string name="l10n_hide_keyboard_f6b0718e" formatted="false">"キーボードを非表示"</string>
@@ -642,6 +644,7 @@
     <string name="l10n_monero_price_0c0611be" formatted="false">"Monero価格"</string>
     <string name="l10n_monero_receive_qr_code_40323332" formatted="false">"Monero受け取り用QRコード"</string>
     <string name="l10n_more_on_the_emoji_keyboard_aa3c3d9d" formatted="false">"その他の絵文字はキーボードから"</string>
+    <string name="l10n_more_than_your_available_balance_84612f2b" formatted="false">"利用可能な残高を超えています"</string>
     <string name="l10n_moroccan_dirham_2f23f1e7" formatted="false">"モロッコディルハム"</string>
     <string name="l10n_move_xmr_from_one_of_your_wallets_to_another_tap_the_wa_8cc6455b" formatted="false">"自分のウォレット間で XMR を移動できます。上部のウォレット名をタップし、「移動」をタップしてください。"</string>
     <string name="l10n_move_down_40bb50da" formatted="false">"下に移動"</string>
@@ -1050,6 +1053,7 @@
     <string name="l10n_show_balance_transactions_bf96c0cc" formatted="false">"残高とトランザクションを表示"</string>
     <string name="l10n_show_recovery_phrase_3744ad12" formatted="false">"シードフレーズ"</string>
     <string name="l10n_show_seed_phrase_1d0bdfac" formatted="false">"シードフレーズ"</string>
+    <string name="l10n_show_amounts_f9a4240e" formatted="false">"金額を表示"</string>
     <string name="l10n_show_authentication_f918e5e1" formatted="false">"認証情報を表示"</string>
     <string name="l10n_show_history_7dbece31" formatted="false">"履歴を表示"</string>
     <string name="l10n_show_password_6aeaa6a5" formatted="false">"パスワードを表示"</string>
@@ -1066,6 +1070,7 @@
     <string name="l10n_sign_with_trezor_63d35e0b" formatted="false">"Trezorで署名"</string>
     <string name="l10n_simple_private_secure_9cc5a4a5" formatted="false">"シンプル。プライベート。セキュア。"</string>
     <string name="l10n_skip_for_now_1e157fdf" formatted="false">"今はスキップ"</string>
+    <string name="l10n_some_of_this_amount_is_still_locked_fa7d4edb" formatted="false">"この金額の一部はまだロック中です"</string>
     <string name="l10n_something_went_wrong_ab827e3f" formatted="false">"問題が発生しました"</string>
     <string name="l10n_south_korean_won_9c88b386" formatted="false">"韓国ウォン"</string>
     <string name="l10n_standard_ef669154" formatted="false">"標準"</string>
@@ -1455,6 +1460,9 @@
     </plurals>
     <plurals name="l10n_remove_s_wallets_this_is_permanent_1ded795c">
         <item quantity="other">"%1$s個のウォレットを削除しますか? この操作は取り消せません。"</item>
+    </plurals>
+    <plurals name="l10n_some_of_this_amount_unlocks_in_about_s_minutes_625b808e">
+        <item quantity="other">"この金額の一部は約%1$s分後にロック解除されます"</item>
     </plurals>
     <plurals name="l10n_in_s_open_links_c8d0bc2b">
         <item quantity="other">"未受取のリンク%s件分"</item>

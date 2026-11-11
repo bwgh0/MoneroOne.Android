@@ -1,6 +1,7 @@
 package one.monero.moneroone.widget
 
 import android.content.Context
+import kotlinx.serialization.json.Json
 
 object WidgetDataStore {
 
@@ -93,52 +94,59 @@ object WidgetDataStore {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .getString(KEY_TRANSACTIONS, "") ?: ""
 
-    // Price widget sparkline: the last 24 hours in half-hour slots, oldest
-    // first, in the currency it was drawn in (comma-separated doubles).
-    private const val KEY_SPARKLINE = "sparkline"
-    private const val KEY_SPARKLINE_END = "sparkline_end"
-    private const val KEY_SPARKLINE_CURRENCY = "sparkline_currency"
-    private const val KEY_HIGH_24H = "high_24h"
-    private const val KEY_LOW_24H = "low_24h"
-    // Smoothed USD points from before the sparkline; never read again.
-    private const val KEY_LEGACY_CHART_POINTS = "chart_points"
+    // Price widget charts: every range's samples, in their own prefs file so the frequent
+    // balance writes do not carry them (iOS widgetPriceCharts.json).
+    private const val CHARTS_PREFS_NAME = "monero_widget_charts"
+    private const val KEY_CHARTS = "charts"
+    private const val KEY_PRICE_RANGE = "price_range"
+    private const val KEY_HIDES_AMOUNTS = "hides_amounts"
+    // The 24h half-hour sparkline and its high/low, from before the range charts; removed on the next save.
+    private val LEGACY_CHART_KEYS = listOf("sparkline", "sparkline_end", "sparkline_currency", "high_24h", "low_24h", "chart_points")
+    private val chartsJson = Json { ignoreUnknownKeys = true }
+    private val chartsLock = Any()
 
-    /**
-     * [points] end at [endMs], one per half-hour slot.
-     * [high] and [low] come from every 24h sample, not the slots.
-     */
-    fun saveSparkline(context: Context, points: List<Double>, endMs: Long, currencyCode: String, high: Double, low: Double) {
+    /** Saves [charts]; a saved range that [charts] lacks stays (see [WidgetPriceCharts.keepingRanges]). */
+    fun savePriceCharts(context: Context, charts: WidgetPriceCharts) {
+        synchronized(chartsLock) {
+            val merged = charts.keepingRanges(loadPriceCharts(context))
+            context.getSharedPreferences(CHARTS_PREFS_NAME, Context.MODE_PRIVATE).edit()
+                .putString(KEY_CHARTS, chartsJson.encodeToString(WidgetPriceCharts.serializer(), merged))
+                .commit()
+            val legacy = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            if (LEGACY_CHART_KEYS.any(legacy::contains)) {
+                legacy.edit().apply { LEGACY_CHART_KEYS.forEach(::remove) }.apply()
+            }
+        }
+    }
+
+    fun loadPriceCharts(context: Context): WidgetPriceCharts? {
+        val text = context.getSharedPreferences(CHARTS_PREFS_NAME, Context.MODE_PRIVATE)
+            .getString(KEY_CHARTS, null) ?: return null
+        return runCatching { chartsJson.decodeFromString(WidgetPriceCharts.serializer(), text) }.getOrNull()
+    }
+
+    /** The range every Price widget charts ("1D", "7D", "1M", "1Y"). "1D" until a range is tapped. */
+    fun getPriceRange(context: Context): String {
+        val saved = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getString(KEY_PRICE_RANGE, null)
+        return saved?.takeIf { it in WidgetPriceCharts.RANGES } ?: "1D"
+    }
+
+    fun setPriceRange(context: Context, range: String) {
+        if (range !in WidgetPriceCharts.RANGES) return
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit()
-            .putString(KEY_SPARKLINE, points.joinToString(","))
-            .putLong(KEY_SPARKLINE_END, endMs)
-            .putString(KEY_SPARKLINE_CURRENCY, currencyCode)
-            .putString(KEY_HIGH_24H, high.toString())
-            .putString(KEY_LOW_24H, low.toString())
-            .remove(KEY_LEGACY_CHART_POINTS)
-            .apply()
+            .putString(KEY_PRICE_RANGE, range)
+            .commit()
     }
 
-    fun getSparkline(context: Context): List<Double> {
-        val str = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .getString(KEY_SPARKLINE, null) ?: return emptyList()
-        return str.split(",").mapNotNull { it.toDoubleOrNull() }
+    /** The eye on the Wallet widget: the amounts show as dots. */
+    fun hidesAmounts(context: Context): Boolean =
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getBoolean(KEY_HIDES_AMOUNTS, false)
+
+    fun setHidesAmounts(context: Context, hides: Boolean) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit()
+            .putBoolean(KEY_HIDES_AMOUNTS, hides)
+            .commit()
     }
-
-    fun getSparklineEnd(context: Context): Long =
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .getLong(KEY_SPARKLINE_END, 0L)
-
-    fun getSparklineCurrencyCode(context: Context): String? =
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .getString(KEY_SPARKLINE_CURRENCY, null)
-
-    fun getHigh24h(context: Context): Double? =
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .getString(KEY_HIGH_24H, null)?.toDoubleOrNull()
-
-    fun getLow24h(context: Context): Double? =
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .getString(KEY_LOW_24H, null)?.toDoubleOrNull()
 
     // Wallet widget enable/disable
     fun setWalletWidgetEnabled(context: Context, enabled: Boolean) {

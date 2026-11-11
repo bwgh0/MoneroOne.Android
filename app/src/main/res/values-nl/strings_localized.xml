@@ -211,6 +211,7 @@
     <string name="l10n_change_s_192c97ad" formatted="false">"Wijziging, %1$s"</string>
     <string name="l10n_channel_allocated_296fd962" formatted="false">"Kanaal toegewezen"</string>
     <string name="l10n_chart_3e5b90ae" formatted="false">"Grafiek"</string>
+    <string name="l10n_chart_data_unavailable_c7cca2f8" formatted="false">"Grafiekgegevens niet beschikbaar"</string>
     <string name="l10n_chart_mode_9b19d23e" formatted="false">"Grafiekmodus"</string>
     <string name="l10n_check_again_32e60e73" formatted="false">"Opnieuw controleren"</string>
     <string name="l10n_check_screen_time_or_device_management_c63dba08" formatted="false">"Controleer Schermtijd of het apparaatbeheer."</string>
@@ -535,6 +536,7 @@
     <string name="l10n_hardware_wallet_a8af6acb" formatted="false">"Hardwareportemonnee"</string>
     <string name="l10n_hardware_wallets_confirm_on_the_device_instead_0224c6a4" formatted="false">"Hardwareportemonnees bevestigen in plaats daarvan op het apparaat."</string>
     <string name="l10n_help_feedback_561e9634" formatted="false">"Hulp en feedback"</string>
+    <string name="l10n_hide_amounts_2ae92318" formatted="false">"Bedragen verbergen"</string>
     <string name="l10n_hide_authentication_d4eaff33" formatted="false">"Authenticatie verbergen"</string>
     <string name="l10n_hide_history_db1ddf34" formatted="false">"Verberg geschiedenis"</string>
     <string name="l10n_hide_keyboard_f6b0718e" formatted="false">"Verberg toetsenbord"</string>
@@ -642,6 +644,7 @@
     <string name="l10n_monero_price_0c0611be" formatted="false">"Monero-prijs"</string>
     <string name="l10n_monero_receive_qr_code_40323332" formatted="false">"QR-code om Monero te ontvangen"</string>
     <string name="l10n_more_on_the_emoji_keyboard_aa3c3d9d" formatted="false">"Meer op het emojitoetsenbord"</string>
+    <string name="l10n_more_than_your_available_balance_84612f2b" formatted="false">"Meer dan je beschikbare saldo"</string>
     <string name="l10n_moroccan_dirham_2f23f1e7" formatted="false">"Marokkaanse dirham"</string>
     <string name="l10n_move_xmr_from_one_of_your_wallets_to_another_tap_the_wa_8cc6455b" formatted="false">"Verplaats XMR van een van je portemonnees naar een andere. Tik bovenaan op de naam van de portemonnee en dan op Overboeken."</string>
     <string name="l10n_move_down_40bb50da" formatted="false">"Verplaats omlaag"</string>
@@ -1050,6 +1053,7 @@
     <string name="l10n_show_balance_transactions_bf96c0cc" formatted="false">"Saldo en transacties tonen"</string>
     <string name="l10n_show_recovery_phrase_3744ad12" formatted="false">"Seedzin"</string>
     <string name="l10n_show_seed_phrase_1d0bdfac" formatted="false">"Seedzin"</string>
+    <string name="l10n_show_amounts_f9a4240e" formatted="false">"Bedragen tonen"</string>
     <string name="l10n_show_authentication_f918e5e1" formatted="false">"Authenticatie tonen"</string>
     <string name="l10n_show_history_7dbece31" formatted="false">"Toon geschiedenis"</string>
     <string name="l10n_show_password_6aeaa6a5" formatted="false">"Wachtwoord tonen"</string>
@@ -1066,6 +1070,7 @@
     <string name="l10n_sign_with_trezor_63d35e0b" formatted="false">"Onderteken met Trezor"</string>
     <string name="l10n_simple_private_secure_9cc5a4a5" formatted="false">"Eenvoudig. Privé. Veilig."</string>
     <string name="l10n_skip_for_now_1e157fdf" formatted="false">"Sla nu over"</string>
+    <string name="l10n_some_of_this_amount_is_still_locked_fa7d4edb" formatted="false">"Een deel van dit bedrag is nog vergrendeld"</string>
     <string name="l10n_something_went_wrong_ab827e3f" formatted="false">"Er ging iets mis"</string>
     <string name="l10n_south_korean_won_9c88b386" formatted="false">"Zuid-Koreaanse won"</string>
     <string name="l10n_standard_ef669154" formatted="false">"Standaard"</string>
@@ -1473,6 +1478,10 @@
     <plurals name="l10n_remove_s_wallets_this_is_permanent_1ded795c">
         <item quantity="one">"%1$s portemonnee verwijderen? Dit is permanent."</item>
         <item quantity="other">"%1$s portemonnees verwijderen? Dit is permanent."</item>
+    </plurals>
+    <plurals name="l10n_some_of_this_amount_unlocks_in_about_s_minutes_625b808e">
+        <item quantity="one">"Een deel van dit bedrag wordt over ongeveer %1$s minuut ontgrendeld"</item>
+        <item quantity="other">"Een deel van dit bedrag wordt over ongeveer %1$s minuten ontgrendeld"</item>
     </plurals>
     <plurals name="l10n_in_s_open_links_c8d0bc2b">
         <item quantity="one">"in %s open link"</item>

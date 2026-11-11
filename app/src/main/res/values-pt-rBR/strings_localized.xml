@@ -211,6 +211,7 @@
     <string name="l10n_change_s_192c97ad" formatted="false">"Variação, %1$s"</string>
     <string name="l10n_channel_allocated_296fd962" formatted="false">"Canal Alocado"</string>
     <string name="l10n_chart_3e5b90ae" formatted="false">"Gráfico"</string>
+    <string name="l10n_chart_data_unavailable_c7cca2f8" formatted="false">"Dados do gráfico indisponíveis"</string>
     <string name="l10n_chart_mode_9b19d23e" formatted="false">"Modo do gráfico"</string>
     <string name="l10n_check_again_32e60e73" formatted="false">"Verificar novamente"</string>
     <string name="l10n_check_screen_time_or_device_management_c63dba08" formatted="false">"Verifique o Tempo de Uso ou o gerenciamento do dispositivo."</string>
@@ -535,6 +536,7 @@
     <string name="l10n_hardware_wallet_a8af6acb" formatted="false">"Carteira de hardware"</string>
     <string name="l10n_hardware_wallets_confirm_on_the_device_instead_0224c6a4" formatted="false">"Com uma carteira de hardware, a confirmação é feita no próprio dispositivo."</string>
     <string name="l10n_help_feedback_561e9634" formatted="false">"Ajuda e feedback"</string>
+    <string name="l10n_hide_amounts_2ae92318" formatted="false">"Ocultar valores"</string>
     <string name="l10n_hide_authentication_d4eaff33" formatted="false">"Ocultar autenticação"</string>
     <string name="l10n_hide_history_db1ddf34" formatted="false">"Ocultar histórico"</string>
     <string name="l10n_hide_keyboard_f6b0718e" formatted="false">"Ocultar teclado"</string>
@@ -642,6 +644,7 @@
     <string name="l10n_monero_price_0c0611be" formatted="false">"Preço do Monero"</string>
     <string name="l10n_monero_receive_qr_code_40323332" formatted="false">"Código QR para receber Monero"</string>
     <string name="l10n_more_on_the_emoji_keyboard_aa3c3d9d" formatted="false">"Mais no teclado de emojis"</string>
+    <string name="l10n_more_than_your_available_balance_84612f2b" formatted="false">"Mais do que seu saldo disponível"</string>
     <string name="l10n_moroccan_dirham_2f23f1e7" formatted="false">"Dirham marroquino"</string>
     <string name="l10n_move_xmr_from_one_of_your_wallets_to_another_tap_the_wa_8cc6455b" formatted="false">"Mova XMR de uma das suas carteiras para outra. Toque no nome da carteira no topo e depois em Transferir."</string>
     <string name="l10n_move_down_40bb50da" formatted="false">"Mover para baixo"</string>
@@ -1050,6 +1053,7 @@
     <string name="l10n_show_balance_transactions_bf96c0cc" formatted="false">"Mostrar Saldo e Transações"</string>
     <string name="l10n_show_recovery_phrase_3744ad12" formatted="false">"Frase-Semente"</string>
     <string name="l10n_show_seed_phrase_1d0bdfac" formatted="false">"Frase-Semente"</string>
+    <string name="l10n_show_amounts_f9a4240e" formatted="false">"Mostrar valores"</string>
     <string name="l10n_show_authentication_f918e5e1" formatted="false">"Mostrar autenticação"</string>
     <string name="l10n_show_history_7dbece31" formatted="false">"Mostrar histórico"</string>
     <string name="l10n_show_password_6aeaa6a5" formatted="false">"Mostrar senha"</string>
@@ -1066,6 +1070,7 @@
     <string name="l10n_sign_with_trezor_63d35e0b" formatted="false">"Assinar com Trezor"</string>
     <string name="l10n_simple_private_secure_9cc5a4a5" formatted="false">"Simples. Privada. Segura."</string>
     <string name="l10n_skip_for_now_1e157fdf" formatted="false">"Pular por Enquanto"</string>
+    <string name="l10n_some_of_this_amount_is_still_locked_fa7d4edb" formatted="false">"Parte deste valor ainda está bloqueada"</string>
     <string name="l10n_something_went_wrong_ab827e3f" formatted="false">"Algo deu errado"</string>
     <string name="l10n_south_korean_won_9c88b386" formatted="false">"Won sul-coreano"</string>
     <string name="l10n_standard_ef669154" formatted="false">"Padrão"</string>
@@ -1491,6 +1496,11 @@
         <item quantity="many">"Remover %1$s carteiras? Isso é permanente."</item>
         <item quantity="one">"Remover %1$s carteira? Isso é permanente."</item>
         <item quantity="other">"Remover %1$s carteiras? Isso é permanente."</item>
+    </plurals>
+    <plurals name="l10n_some_of_this_amount_unlocks_in_about_s_minutes_625b808e">
+        <item quantity="one">"Parte deste valor será desbloqueada em cerca de %1$s minuto"</item>
+        <item quantity="many">"Parte deste valor será desbloqueada em cerca de %1$s minutos"</item>
+        <item quantity="other">"Parte deste valor será desbloqueada em cerca de %1$s minutos"</item>
     </plurals>
     <plurals name="l10n_in_s_open_links_c8d0bc2b">
         <item quantity="one">"em %s link aberto"</item>

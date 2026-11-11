@@ -88,26 +88,6 @@ class ChartMathTest {
     }
 
     @Test
-    fun `the sparkline has one value per half hour over a full day`() {
-        // A sample every 5 minutes for 24 hours, the price rising 1 per sample.
-        val samples = (0..288).map { sample(nowMs - (288 - it) * 5 * 60_000L, 100.0 + it) }
-        val line = ChartMath.widgetSparkline(samples, rate = 2.0, nowMs = nowMs)
-        assertEquals(48, line.size)
-        // The last slot is now; the one before it is six samples earlier.
-        assertEquals((100.0 + 288) * 2, line.last(), 1e-9)
-        assertEquals((100.0 + 282) * 2, line[46], 1e-9)
-        assertEquals((100.0 + 6) * 2, line.first(), 1e-9)
-    }
-
-    @Test
-    fun `a short history draws a short sparkline, not a flat one`() {
-        // Six hours of samples: slots from six hours ago to now.
-        val samples = (0..72).map { sample(nowMs - (72 - it) * 5 * 60_000L, 500.0) }
-        assertEquals(13, ChartMath.widgetSparkline(samples, rate = 1.0, nowMs = nowMs).size)
-        assertTrue(ChartMath.widgetSparkline(emptyList(), rate = 1.0, nowMs = nowMs).isEmpty())
-    }
-
-    @Test
     fun `percent change runs first to last and needs a start above zero`() {
         assertEquals(10.0, ChartMath.percentChange(listOf(100.0, 90.0, 110.0)) { it }!!, 1e-9)
         assertNull(ChartMath.percentChange(listOf(100.0)) { it })

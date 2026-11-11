@@ -12,21 +12,25 @@ import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.Shader
+import android.graphics.Typeface
 import android.os.Build
 import android.os.Bundle
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.style.StyleSpan
 import android.text.format.DateFormat
 import android.util.SizeF
 import android.view.View
 import android.widget.RemoteViews
 import one.monero.moneroone.MainActivity
 import one.monero.moneroone.R
+import one.monero.moneroone.core.locale.tr
 import one.monero.moneroone.data.util.ChartMath
 import one.monero.moneroone.ui.screens.chart.ChartDateFormats
 import one.monero.moneroone.ui.screens.chart.ChartTimeAxis
 import java.text.NumberFormat
 import java.util.Locale
 import java.util.TimeZone
-import kotlin.math.roundToLong
 
 class PriceWidget : AppWidgetProvider() {
 
@@ -66,35 +70,57 @@ class PriceWidget : AppWidgetProvider() {
             }
         }
 
+        /** A range button's view, in row order (WidgetPriceCharts.RANGES). */
+        private val RANGE_VIEWS = listOf(R.id.range_1d, R.id.range_7d, R.id.range_1m, R.id.range_1y)
+        private val RANGE_TITLES = listOf("24H", "1W", "1M", "1Y")
+        const val ACTION_SELECT_RANGE = "one.monero.moneroone.widget.SELECT_PRICE_RANGE"
+        const val EXTRA_RANGE = "range"
+
+        /** A range tap: every Price widget charts that range from the saved samples, with no network. */
+        fun selectRange(context: Context, range: String) {
+            WidgetDataStore.setPriceRange(context, range)
+            updateAll(context)
+        }
+
         /**
-         * What the widget shows. The line and the high/low were saved with
-         * the currency they are in; under a price in another currency they
-         * are left out until the app saves them again.
+         * What the widget shows. The chart is the saved range's samples in the price's
+         * currency; samples saved in another currency are left out until the app saves again.
          */
         private class Snapshot(
             val price: Float,
+            /** The API's 24h change, for the small widget. */
             val change: Float,
             val symbol: String,
-            /** One value per half-hour slot, oldest first, the last at [sparklineEndMs]. */
-            val sparkline: List<Double>,
-            val sparklineEndMs: Long,
-            val high: Double?,
-            val low: Double?,
+            /** The range the medium and large widgets chart ("1D", "7D", "1M", "1Y"). */
+            val range: String,
+            /** That range's samples with the saved price as the tip; null until the app saved the range. */
+            val series: WidgetPriceSeries?,
             val updatedAt: Long
-        )
+        ) {
+            /** Every sample at its own time; null below two samples. */
+            val chart: WidgetPriceSeries?
+                get() = series?.takeIf { it.prices.size >= 2 && it.times.size == it.prices.size }
+
+            /** The change across the charted range, first sample to the live tip (iOS rangeChange). */
+            val rangeChange: Double?
+                get() = chart?.let { ChartMath.percentChange(it.prices) { p -> p } }
+        }
 
         private fun load(context: Context): Snapshot {
-            val sparklineCurrency = WidgetDataStore.getSparklineCurrencyCode(context)
-            val sameCurrency = sparklineCurrency != null && sparklineCurrency == WidgetDataStore.getCurrencyCode(context)
+            val price = WidgetDataStore.getPrice(context)
+            val updatedAt = WidgetDataStore.getPriceUpdatedAt(context)
+            val range = WidgetDataStore.getPriceRange(context)
+            val charts = WidgetDataStore.loadPriceCharts(context)
+            val series = charts?.takeIf { it.currency == WidgetDataStore.getCurrencyCode(context) }
+                ?.series?.get(range)
+                ?.withTip(updatedAt.takeIf { it > 0 }, price.toDouble().takeIf { it > 0 })
             return Snapshot(
-                price = WidgetDataStore.getPrice(context),
+                price = price,
                 change = WidgetDataStore.getChange24h(context),
                 symbol = WidgetDataStore.getCurrencySymbol(context),
-                sparkline = if (sameCurrency) WidgetDataStore.getSparkline(context) else emptyList(),
-                sparklineEndMs = WidgetDataStore.getSparklineEnd(context),
-                high = if (sameCurrency) WidgetDataStore.getHigh24h(context) else null,
-                low = if (sameCurrency) WidgetDataStore.getLow24h(context) else null,
-                updatedAt = WidgetDataStore.getPriceUpdatedAt(context)
+                range = range,
+                series = series,
+                updatedAt = updatedAt
             )
         }
 
@@ -132,8 +158,8 @@ class PriceWidget : AppWidgetProvider() {
         private fun buildView(context: Context, size: Size, data: Snapshot): RemoteViews {
             val price = data.price
             val symbol = data.symbol
-            // The API's 24h change, as on iOS.
-            val change = data.change
+            // Small: the API's 24h change. Medium and large: the change across the charted range, as on iOS.
+            val change = if (size == Size.SMALL) data.change.toDouble() else data.rangeChange
             val layoutId = when (size) {
                 Size.LARGE -> R.layout.widget_price_large
                 Size.MEDIUM -> R.layout.widget_price_medium
@@ -154,7 +180,11 @@ class PriceWidget : AppWidgetProvider() {
                     maximumFractionDigits = 2
                 }
                 views.setTextViewText(R.id.price_value, "$symbol${format.format(price)}")
+            } else {
+                views.setTextViewText(R.id.price_value, "Open Monero One")
+            }
 
+            if (price > 0 && change != null) {
                 val sign = if (change >= 0) "+" else ""
                 views.setTextViewText(R.id.price_change, " $sign${String.format("%.2f", change)}% ")
                 val changeColor = if (change >= 0) 0xFF34C759.toInt() else 0xFFFF383C.toInt()
@@ -163,32 +193,39 @@ class PriceWidget : AppWidgetProvider() {
                 views.setInt(R.id.price_change, "setBackgroundResource", badgeBg)
                 views.setViewVisibility(R.id.price_change, View.VISIBLE)
             } else {
-                views.setTextViewText(R.id.price_value, "Open Monero One")
                 views.setViewVisibility(R.id.price_change, View.GONE)
             }
 
-            val points = data.sparkline
-            if (size != Size.SMALL && points.size > 1) {
-                val bitmap = if (size == Size.LARGE) {
-                    renderFullChart(context, points, data.sparklineEndMs, symbol, 800, 600)
+            if (size != Size.SMALL) {
+                renderRangeRow(context, views, data.range)
+                val chart = data.chart
+                if (chart != null) {
+                    val bitmap = if (size == Size.LARGE) {
+                        val axis = WidgetPriceCharts.timeRange(data.range)?.axis ?: ChartTimeAxis.DAY
+                        renderFullChart(context, chart, axis, symbol, 800, 600)
+                    } else {
+                        renderSparkline(context, chart, 400, 200)
+                    }
+                    views.setImageViewBitmap(R.id.price_chart, bitmap)
+                    views.setViewVisibility(R.id.price_chart, View.VISIBLE)
+                    views.setViewVisibility(R.id.price_chart_unavailable, View.GONE)
                 } else {
-                    renderSparkline(context, points, 400, 200)
+                    views.setViewVisibility(R.id.price_chart, View.GONE)
+                    views.setTextViewText(R.id.price_chart_unavailable, tr("Chart data unavailable"))
+                    views.setViewVisibility(R.id.price_chart_unavailable, if (price > 0) View.VISIBLE else View.GONE)
                 }
-                views.setImageViewBitmap(R.id.price_chart, bitmap)
-            }
 
-            // The high and low of every 24h sample, not of the half-hour slots.
-            val high = data.high
-            val low = data.low
-            if (size == Size.MEDIUM && price > 0 && high != null && low != null) {
-                val compact = NumberFormat.getNumberInstance(Locale.getDefault()).apply {
-                    maximumFractionDigits = 0
+                // The high and low of the charted range.
+                if (size == Size.MEDIUM && price > 0 && chart != null) {
+                    val compact = NumberFormat.getNumberInstance(Locale.getDefault()).apply {
+                        maximumFractionDigits = 0
+                    }
+                    views.setTextViewText(
+                        R.id.price_hilo,
+                        "↑ $symbol${compact.format(chart.prices.max())}   ↓ $symbol${compact.format(chart.prices.min())}"
+                    )
+                    views.setViewVisibility(R.id.price_hilo, View.VISIBLE)
                 }
-                views.setTextViewText(
-                    R.id.price_hilo,
-                    "↑ $symbol${compact.format(high)}   ↓ $symbol${compact.format(low)}"
-                )
-                views.setViewVisibility(R.id.price_hilo, View.VISIBLE)
             }
 
             if (size == Size.LARGE && data.updatedAt > 0) {
@@ -204,6 +241,37 @@ class PriceWidget : AppWidgetProvider() {
             return views
         }
 
+        /**
+         * 24H 1W 1M 1Y: the selected range semibold in brand, the others medium in secondary
+         * (iOS rangeRow). TalkBack says each range's name, and "Selected" on the shown one.
+         */
+        private fun renderRangeRow(context: Context, views: RemoteViews, selected: String) {
+            WidgetPriceCharts.RANGES.forEachIndexed { index, key ->
+                val id = RANGE_VIEWS[index]
+                val isSelected = key == selected
+                val title = tr(RANGE_TITLES[index])
+                views.setTextViewText(
+                    id,
+                    if (isSelected) SpannableString(title).apply {
+                        setSpan(StyleSpan(Typeface.BOLD), 0, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                    } else title
+                )
+                views.setTextColor(id, if (isSelected) orange(context) else 0xFF8E8E93.toInt())
+                val spoken = tr(WidgetPriceCharts.timeRange(key)?.axis?.spokenName ?: key)
+                views.setContentDescription(id, if (isSelected) "$spoken, ${tr("Selected")}" else spoken)
+                val intent = Intent(context, PriceWidgetReceiver::class.java)
+                    .setAction(ACTION_SELECT_RANGE)
+                    .putExtra(EXTRA_RANGE, key)
+                val pending = PendingIntent.getBroadcast(
+                    context, RANGE_REQUEST_CODE + index, intent,
+                    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+                )
+                views.setOnClickPendingIntent(id, pending)
+            }
+        }
+
+        private const val RANGE_REQUEST_CODE = 100
+
         private fun formatRelative(deltaMs: Long): String {
             val seconds = deltaMs / 1000
             return when {
@@ -214,42 +282,85 @@ class PriceWidget : AppWidgetProvider() {
             }
         }
 
+        /** x of [time] on a plot from [left] to [right] spanning the series' first to last time. */
+        private fun xOf(time: Long, series: WidgetPriceSeries, left: Float, right: Float): Float {
+            val start = series.times.first()
+            val span = (series.times.last() - start).coerceAtLeast(1L)
+            return left + (time - start).toFloat() / span * (right - left)
+        }
+
         /**
-         * [points] are half-hour slots, the last at [endMs]. X labels sit at
-         * the in-app 24H chart's hours (12 AM, 5 AM, 10 AM, 3 PM, 8 PM) at
-         * the time each one really is on the line.
+         * The app chart's marks: straight segments through every raw sample at its own time,
+         * a brand line over a brand fill that fades from 40% to 0.
          */
-        private fun renderFullChart(context: Context, points: List<Double>, endMs: Long, symbol: String, width: Int, height: Int): Bitmap {
+        private fun drawSeries(
+            context: Context, canvas: Canvas, series: WidgetPriceSeries,
+            left: Float, top: Float, right: Float, bottom: Float
+        ) {
+            val domain = ChartMath.chartYDomain(series.prices)
+            val yRange = (domain.endInclusive - domain.start).takeIf { it > 0 } ?: 1.0
+            val linePaint = Paint().apply {
+                color = orange(context)
+                strokeWidth = 4f
+                style = Paint.Style.STROKE
+                isAntiAlias = true
+                strokeCap = Paint.Cap.ROUND
+                strokeJoin = Paint.Join.ROUND
+            }
+            val fillPaint = Paint().apply {
+                shader = LinearGradient(
+                    0f, top, 0f, bottom,
+                    (orange(context) and 0x00FFFFFF) or 0x66000000, // 40% brand
+                    0x00000000,
+                    Shader.TileMode.CLAMP
+                )
+                style = Paint.Style.FILL
+                isAntiAlias = true
+            }
+            val linePath = Path()
+            val fillPath = Path()
+            series.times.forEachIndexed { i, time ->
+                val x = xOf(time, series, left, right)
+                val y = (top + (1.0 - (series.prices[i] - domain.start) / yRange) * (bottom - top)).toFloat()
+                if (i == 0) {
+                    linePath.moveTo(x, y)
+                    fillPath.moveTo(x, bottom)
+                    fillPath.lineTo(x, y)
+                } else {
+                    linePath.lineTo(x, y)
+                    fillPath.lineTo(x, y)
+                }
+            }
+            fillPath.lineTo(xOf(series.times.last(), series, left, right), bottom)
+            fillPath.close()
+            canvas.drawPath(fillPath, fillPaint)
+            canvas.drawPath(linePath, linePaint)
+        }
+
+        /**
+         * Axes as the app's price chart labels them: time ticks on the range's calendar
+         * landmarks, three amount labels on the trailing edge.
+         */
+        private fun renderFullChart(context: Context, series: WidgetPriceSeries, axis: ChartTimeAxis, symbol: String, width: Int, height: Int): Bitmap {
             val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
             val canvas = Canvas(bitmap)
 
             // Reserve gutters for axis labels
-            val rightGutter = 70f   // Y-axis price labels on right
+            val rightGutter = 90f   // Y-axis price labels on right
             val bottomGutter = 30f  // X-axis time labels at bottom
             val topGutter = 18f     // headroom so the top Y-label isn't clipped
             val plotLeft = 0f
             val plotTop = topGutter
             val plotRight = width - rightGutter
             val plotBottom = height - bottomGutter
-            val plotW = plotRight - plotLeft
             val plotH = plotBottom - plotTop
 
-            val min = points.min()
-            val max = points.max()
-            val range = if (max - min > 0) max - min else 1.0
-            val padding = range * 0.05
-            val yMin = min - padding
-            val yMax = max + padding
-            val yRange = yMax - yMin
+            val domain = ChartMath.chartYDomain(series.prices)
+            val yMin = domain.start
+            val yMax = domain.endInclusive
+            val yRange = (yMax - yMin).takeIf { it > 0 } ?: 1.0
 
-            val yLabelPaint = Paint().apply {
-                color = 0xFF8E8E93.toInt()
-                textSize = 22f
-                isAntiAlias = true
-                typeface = android.graphics.Typeface.MONOSPACE
-                textAlign = Paint.Align.LEFT
-            }
-            val xLabelPaint = Paint().apply {
+            val labelPaint = Paint().apply {
                 color = 0xFF8E8E93.toInt()
                 textSize = 22f
                 isAntiAlias = true
@@ -262,137 +373,46 @@ class PriceWidget : AppWidgetProvider() {
                 isAntiAlias = true
             }
 
-            // Y-axis: 3 labels (max, mid, min) with grid lines
-            val yValues = listOf(yMax, (yMin + yMax) / 2, yMin)
-            for (yv in yValues) {
+            // Y-axis: 3 labels (max, mid, min) with grid lines; 2 decimals when the span is under 5, as on iOS.
+            val amount = NumberFormat.getNumberInstance(Locale.getDefault()).apply {
+                val digits = if (yMax - yMin < 5) 2 else 0
+                minimumFractionDigits = digits
+                maximumFractionDigits = digits
+            }
+            for (yv in listOf(yMax, (yMin + yMax) / 2, yMin)) {
                 val y = (plotTop + (1.0 - (yv - yMin) / yRange) * plotH).toFloat()
                 canvas.drawLine(plotLeft, y, plotRight, y, gridPaint)
-                val label = "$symbol${yv.roundToLong()}"
-                canvas.drawText(label, plotRight + 6f, y + yLabelPaint.textSize / 3f, yLabelPaint)
+                canvas.drawText("$symbol${amount.format(yv)}", plotRight + 6f, y + labelPaint.textSize / 3f, labelPaint)
             }
 
-            // X-axis: a gridline at each tick; a label starts at its line
-            // and is left out where it would run into the one before it or
-            // past the plot.
-            if (endMs > 0) {
-                val startMs = endMs - (points.size - 1) * ChartMath.SPARKLINE_SLOT_MS
-                val locale = context.resources.configuration.locales[0]
-                val timeZone = TimeZone.getDefault()
-                val formats = ChartDateFormats(locale, timeZone, DateFormat.is24HourFormat(context)) { skeleton ->
-                    DateFormat.getBestDateTimePattern(locale, skeleton)
-                }
-                var lastEnd = Float.NEGATIVE_INFINITY
-                for (tick in ChartTimeAxis.DAY.ticks(startMs, endMs, timeZone, locale)) {
-                    val x = plotLeft + (tick - startMs).toFloat() / (endMs - startMs) * plotW
-                    canvas.drawLine(x, plotTop, x, plotBottom, gridPaint)
-                    val label = formats.tickLabel(ChartTimeAxis.DAY, tick)
-                    val left = x + X_LABEL_INSET
-                    val right = left + xLabelPaint.measureText(label)
-                    if (left < lastEnd + X_LABEL_GAP || right > plotRight) continue
-                    canvas.drawText(label, left, plotBottom + 22f, xLabelPaint)
-                    lastEnd = right
-                }
+            // X-axis: a gridline at each tick; a label starts at its line and is left out where
+            // it would run into the one before it or past the plot.
+            val startMs = series.times.first()
+            val endMs = series.times.last()
+            val locale = context.resources.configuration.locales[0]
+            val timeZone = TimeZone.getDefault()
+            val formats = ChartDateFormats(locale, timeZone, DateFormat.is24HourFormat(context)) { skeleton ->
+                DateFormat.getBestDateTimePattern(locale, skeleton)
+            }
+            var lastEnd = Float.NEGATIVE_INFINITY
+            for (tick in axis.ticks(startMs, endMs, timeZone, locale)) {
+                val x = xOf(tick, series, plotLeft, plotRight)
+                canvas.drawLine(x, plotTop, x, plotBottom, gridPaint)
+                val label = formats.tickLabel(axis, tick)
+                val left = x + X_LABEL_INSET
+                val right = left + labelPaint.measureText(label)
+                if (left < lastEnd + X_LABEL_GAP || right > plotRight) continue
+                canvas.drawText(label, left, plotBottom + 22f, labelPaint)
+                lastEnd = right
             }
 
-            // Sparkline (line + gradient fill)
-            val linePaint = Paint().apply {
-                color = orange(context)
-                strokeWidth = 4f
-                style = Paint.Style.STROKE
-                isAntiAlias = true
-                strokeCap = Paint.Cap.ROUND
-                strokeJoin = Paint.Join.ROUND
-            }
-            val fillPaint = Paint().apply {
-                shader = LinearGradient(
-                    0f, plotTop, 0f, plotBottom,
-                    (orange(context) and 0x00FFFFFF) or 0x66000000,
-                    0x00000000,
-                    Shader.TileMode.CLAMP
-                )
-                style = Paint.Style.FILL
-                isAntiAlias = true
-            }
-
-            val linePath = Path()
-            val fillPath = Path()
-            val stepX = plotW / (points.size - 1)
-            points.forEachIndexed { i, v ->
-                val x = plotLeft + i * stepX
-                val y = (plotTop + (1.0 - (v - yMin) / yRange) * plotH).toFloat()
-                if (i == 0) {
-                    linePath.moveTo(x, y)
-                    fillPath.moveTo(x, plotBottom)
-                    fillPath.lineTo(x, y)
-                } else {
-                    linePath.lineTo(x, y)
-                    fillPath.lineTo(x, y)
-                }
-            }
-            fillPath.lineTo(plotRight, plotBottom)
-            fillPath.close()
-
-            canvas.drawPath(fillPath, fillPaint)
-            canvas.drawPath(linePath, linePaint)
-
+            drawSeries(context, canvas, series, plotLeft, plotTop, plotRight, plotBottom)
             return bitmap
         }
 
-        private fun renderSparkline(context: Context, points: List<Double>, width: Int, height: Int): Bitmap {
+        private fun renderSparkline(context: Context, series: WidgetPriceSeries, width: Int, height: Int): Bitmap {
             val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-            val canvas = Canvas(bitmap)
-
-            val min = points.min()
-            val max = points.max()
-            val range = if (max - min > 0) max - min else 1.0
-            val padding = range * 0.05
-
-            val linePaint = Paint().apply {
-                color = orange(context)
-                strokeWidth = 4f
-                style = Paint.Style.STROKE
-                isAntiAlias = true
-                strokeCap = Paint.Cap.ROUND
-                strokeJoin = Paint.Join.ROUND
-            }
-
-            val fillPaint = Paint().apply {
-                shader = LinearGradient(
-                    0f, 0f, 0f, height.toFloat(),
-                    (orange(context) and 0x00FFFFFF) or 0x66000000, // 40% alpha orange
-                    0x00000000, // transparent
-                    Shader.TileMode.CLAMP
-                )
-                style = Paint.Style.FILL
-                isAntiAlias = true
-            }
-
-            val linePath = Path()
-            val fillPath = Path()
-
-            val stepX = width.toFloat() / (points.size - 1)
-
-            points.forEachIndexed { i, value ->
-                val x = i * stepX
-                val y = height - ((value - min + padding) / (range + 2 * padding) * height).toFloat()
-
-                if (i == 0) {
-                    linePath.moveTo(x, y)
-                    fillPath.moveTo(x, height.toFloat())
-                    fillPath.lineTo(x, y)
-                } else {
-                    linePath.lineTo(x, y)
-                    fillPath.lineTo(x, y)
-                }
-            }
-
-            // Close fill path
-            fillPath.lineTo(width.toFloat(), height.toFloat())
-            fillPath.close()
-
-            canvas.drawPath(fillPath, fillPaint)
-            canvas.drawPath(linePath, linePaint)
-
+            drawSeries(context, Canvas(bitmap), series, 0f, 0f, width.toFloat(), height.toFloat())
             return bitmap
         }
     }

@@ -14,4 +14,17 @@
         <!-- Edge to edge -->
         <item name="android:windowDrawsSystemBarBackgrounds">true</item>
     </style>
+
+    <!-- A Price widget range button: caption, medium, secondary; the selected one is set to brand in code. -->
+    <style name="WidgetRangeButton">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:minHeight">24dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textColor">#8E8E93</item>
+        <item name="android:maxLines">1</item>
+    </style>
 </resources>

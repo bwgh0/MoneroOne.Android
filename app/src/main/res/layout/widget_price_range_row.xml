@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 24H 1W 1M 1Y as plain text, the selected range in brand (iOS PriceWidget rangeRow). A tap charts that range. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal">
+
+    <TextView
+        android:id="@+id/range_1d"
+        style="@style/WidgetRangeButton"
+        android:text="24H" />
+
+    <TextView
+        android:id="@+id/range_7d"
+        style="@style/WidgetRangeButton"
+        android:text="1W" />
+
+    <TextView
+        android:id="@+id/range_1m"
+        style="@style/WidgetRangeButton"
+        android:text="1M" />
+
+    <TextView
+        android:id="@+id/range_1y"
+        style="@style/WidgetRangeButton"
+        android:text="1Y" />
+</LinearLayout>

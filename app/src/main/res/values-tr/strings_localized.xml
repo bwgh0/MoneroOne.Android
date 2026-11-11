@@ -211,6 +211,7 @@
     <string name="l10n_change_s_192c97ad" formatted="false">"Değişim, %1$s"</string>
     <string name="l10n_channel_allocated_296fd962" formatted="false">"Kanal Ayrıldı"</string>
     <string name="l10n_chart_3e5b90ae" formatted="false">"Grafik"</string>
+    <string name="l10n_chart_data_unavailable_c7cca2f8" formatted="false">"Grafik verileri kullanılamıyor"</string>
     <string name="l10n_chart_mode_9b19d23e" formatted="false">"Grafik modu"</string>
     <string name="l10n_check_again_32e60e73" formatted="false">"Yeniden kontrol et"</string>
     <string name="l10n_check_screen_time_or_device_management_c63dba08" formatted="false">"Ekran Süresi’ni veya aygıt yönetimini kontrol edin."</string>
@@ -535,6 +536,7 @@
     <string name="l10n_hardware_wallet_a8af6acb" formatted="false">"Donanım cüzdanı"</string>
     <string name="l10n_hardware_wallets_confirm_on_the_device_instead_0224c6a4" formatted="false">"Donanım cüzdanları bunun yerine aygıtın kendisinde onay ister."</string>
     <string name="l10n_help_feedback_561e9634" formatted="false">"Yardım ve geri bildirim"</string>
+    <string name="l10n_hide_amounts_2ae92318" formatted="false">"Tutarları gizle"</string>
     <string name="l10n_hide_authentication_d4eaff33" formatted="false">"Kimlik doğrulamayı gizle"</string>
     <string name="l10n_hide_history_db1ddf34" formatted="false">"Geçmişi gizle"</string>
     <string name="l10n_hide_keyboard_f6b0718e" formatted="false">"Klavyeyi gizle"</string>
@@ -642,6 +644,7 @@
     <string name="l10n_monero_price_0c0611be" formatted="false">"Monero fiyatı"</string>
     <string name="l10n_monero_receive_qr_code_40323332" formatted="false">"Monero alma QR kodu"</string>
     <string name="l10n_more_on_the_emoji_keyboard_aa3c3d9d" formatted="false">"Daha fazlası emoji klavyesinde"</string>
+    <string name="l10n_more_than_your_available_balance_84612f2b" formatted="false">"Kullanılabilir bakiyenizden fazla"</string>
     <string name="l10n_moroccan_dirham_2f23f1e7" formatted="false">"Fas Dirhemi"</string>
     <string name="l10n_move_xmr_from_one_of_your_wallets_to_another_tap_the_wa_8cc6455b" formatted="false">"XMR\'yi bir cüzdanınızdan diğerine taşıyın. Üstteki cüzdan adına, ardından Aktar\'a dokunun."</string>
     <string name="l10n_move_down_40bb50da" formatted="false">"Aşağı taşı"</string>
@@ -1050,6 +1053,7 @@
     <string name="l10n_show_balance_transactions_bf96c0cc" formatted="false">"Bakiye ve İşlemleri Göster"</string>
     <string name="l10n_show_recovery_phrase_3744ad12" formatted="false">"Kurtarma İfadesi"</string>
     <string name="l10n_show_seed_phrase_1d0bdfac" formatted="false">"Kurtarma İfadesi"</string>
+    <string name="l10n_show_amounts_f9a4240e" formatted="false">"Tutarları göster"</string>
     <string name="l10n_show_authentication_f918e5e1" formatted="false">"Kimlik doğrulamayı göster"</string>
     <string name="l10n_show_history_7dbece31" formatted="false">"Geçmişi göster"</string>
     <string name="l10n_show_password_6aeaa6a5" formatted="false">"Parolayı göster"</string>
@@ -1066,6 +1070,7 @@
     <string name="l10n_sign_with_trezor_63d35e0b" formatted="false">"Trezor ile İmzala"</string>
     <string name="l10n_simple_private_secure_9cc5a4a5" formatted="false">"Basit. Gizli. Güvenli."</string>
     <string name="l10n_skip_for_now_1e157fdf" formatted="false">"Şimdilik Atla"</string>
+    <string name="l10n_some_of_this_amount_is_still_locked_fa7d4edb" formatted="false">"Bu tutarın bir kısmı hâlâ kilitli"</string>
     <string name="l10n_something_went_wrong_ab827e3f" formatted="false">"Bir şeyler ters gitti"</string>
     <string name="l10n_south_korean_won_9c88b386" formatted="false">"Güney Kore Wonu"</string>
     <string name="l10n_standard_ef669154" formatted="false">"Standart"</string>
@@ -1473,6 +1478,10 @@
     <plurals name="l10n_remove_s_wallets_this_is_permanent_1ded795c">
         <item quantity="one">"%1$s cüzdan kaldırılsın mı? Bu işlem kalıcıdır."</item>
         <item quantity="other">"%1$s cüzdan kaldırılsın mı? Bu işlem kalıcıdır."</item>
+    </plurals>
+    <plurals name="l10n_some_of_this_amount_unlocks_in_about_s_minutes_625b808e">
+        <item quantity="one">"Bu tutarın bir kısmının kilidi yaklaşık %1$s dakika içinde açılır"</item>
+        <item quantity="other">"Bu tutarın bir kısmının kilidi yaklaşık %1$s dakika içinde açılır"</item>
     </plurals>
     <plurals name="l10n_in_s_open_links_c8d0bc2b">
         <item quantity="one">"%s açık bağlantıda"</item>

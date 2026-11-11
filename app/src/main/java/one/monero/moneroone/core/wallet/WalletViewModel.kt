@@ -1570,6 +1570,11 @@ class WalletViewModel(application: Application) : AndroidViewModel(application) 
                     .edit()
                     .clear()
                     .apply()
+                // The Price widget's charts go too, as on iOS (WidgetDataManager.clear).
+                context.getSharedPreferences("monero_widget_charts", Context.MODE_PRIVATE)
+                    .edit()
+                    .clear()
+                    .apply()
                 withContext(Dispatchers.IO) { WalletWidget.updateAll(context) }
 
                 // OpenAlias pins record which names were paid.

@@ -28,6 +28,7 @@ import one.monero.moneroone.data.util.ChartMath
 import one.monero.moneroone.ui.components.ChartPoint
 import one.monero.moneroone.widget.PriceWidget
 import one.monero.moneroone.widget.WidgetDataStore
+import one.monero.moneroone.widget.WidgetPriceCharts
 import timber.log.Timber
 import kotlin.coroutines.cancellation.CancellationException
 
@@ -303,37 +304,30 @@ class ChartViewModel(application: Application) : AndroidViewModel(application) {
             if (samples.size < 2) return
             fetchedAt[range] = System.currentTimeMillis()
             model.update { it.copy(cache = it.cache + (range to samples)) }
-            if (range == TimeRange.DAY) saveWidget()
+            if (range.apiRange in WidgetPriceCharts.RANGES) saveWidget()
         } finally {
             model.update { it.copy(loading = it.loading - range, fetched = it.fetched + range) }
         }
     }
 
     /**
-     * The price widget: the price and its 24h change, and a 24h line in 30
-     * minute slots with the high and low of every sample. Written only
-     * with a price, so the line never goes out in a currency the price
-     * has not been fetched in.
+     * The price widget: the price and its 24h change, and each widget range's samples at
+     * their own times (iOS PriceService.savePriceWidgetData). Written only with a price, so a
+     * chart never goes out in a currency the price has not been fetched in.
      */
+    private val widgetWrites = Dispatchers.IO.limitedParallelism(1)
+
     private fun saveWidget() {
         val state = model.value
         val price = state.price ?: return
         val context = getApplication<Application>().applicationContext
-        val day = ChartMath.chartSeries(state.cache[TimeRange.DAY].orEmpty(), state.tip())
-        val now = System.currentTimeMillis()
-        // Written here, in order; only the drawing leaves the main thread.
-        WidgetDataStore.savePrice(context, price.price, price.change24h, state.currency.code, state.currency.symbol)
-        if (day.isNotEmpty()) {
-            WidgetDataStore.saveSparkline(
-                context,
-                points = ChartMath.widgetSparkline(day, state.rate, now),
-                endMs = now,
-                currencyCode = state.currency.code,
-                high = day.maxOf { it.price } * state.rate,
-                low = day.minOf { it.price } * state.rate
-            )
+        val charts = WidgetPriceCharts.of(state.cache, state.tip(), state.rate, state.currency.code)
+        // Written off the main thread one save at a time, in order, then the widgets redraw.
+        viewModelScope.launch(widgetWrites) {
+            WidgetDataStore.savePrice(context, price.price, price.change24h, state.currency.code, state.currency.symbol)
+            WidgetDataStore.savePriceCharts(context, charts)
+            PriceWidget.updateAll(context)
         }
-        viewModelScope.launch(Dispatchers.Default) { PriceWidget.updateAll(context) }
     }
 
     /** The live price as a USD point, for the end of every line. */

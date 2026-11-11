@@ -13,9 +13,6 @@ import kotlin.math.roundToLong
  */
 object ChartMath {
 
-    /** A widget sparkline slot. */
-    const val SPARKLINE_SLOT_MS = 30 * 60 * 1000L
-
     /**
      * Every usable sample of an API response, oldest first: one per
      * timestamp (the last one wins), none older than [range] keeps, no
@@ -79,24 +76,6 @@ object ChartMath {
         }
         val padding = max(abs(low) * 0.05, 1.0)
         return (low - padding)..(high + padding)
-    }
-
-    /**
-     * The widget's 24h line: one value per 30-minute slot ending at [nowMs],
-     * each the nearest real sample times [rate]. Slots before the first one
-     * a sample falls near are left out, so a short history draws short
-     * rather than flat.
-     */
-    fun widgetSparkline(samples: List<PriceDataPoint>, rate: Double, nowMs: Long, slots: Int = 48): List<Double> {
-        val times = (0 until slots).map { nowMs - (slots - 1 - it) * SPARKLINE_SLOT_MS }
-        val firstCovered = times.indexOfFirst { at ->
-            val nearest = samples.nearestByTimestamp(at) { it.timestamp }
-            nearest != null && abs(nearest.timestamp - at) < SPARKLINE_SLOT_MS / 2
-        }
-        if (firstCovered < 0) return emptyList()
-        return times.subList(firstCovered, times.size).mapNotNull { at ->
-            samples.nearestByTimestamp(at) { it.timestamp }?.let { it.price * rate }
-        }
     }
 
     /** Percent change from the first point to the last; null for fewer than two or a start at zero. */
