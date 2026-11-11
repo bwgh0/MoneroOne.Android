@@ -32,7 +32,8 @@ import one.monero.moneroone.ui.theme.MoneroOrange
 
 /**
  * PIN entry field with animated dots matching iOS design.
- * Shows 6 dots that fill in as digits are entered.
+ * Shows 6 dots that fill in as digits are entered. The dots show the digits only: after a wrong PIN the
+ * caller clears [value], and the dots are empty again (iOS PINEntryView). The caller shows the error text.
  */
 @Composable
 fun PinEntryField(
@@ -45,7 +46,6 @@ fun PinEntryField(
     filledColor: Color = MoneroOrange,
     emptyColor: Color = MaterialTheme.colorScheme.outlineVariant,
     nextColor: Color = MoneroOrange,
-    isError: Boolean = false,
     onComplete: ((String) -> Unit)? = null
 ) {
     val focusRequester = remember { FocusRequester() }
@@ -91,7 +91,6 @@ fun PinEntryField(
                 PinDot(
                     isFilled = index < value.length,
                     isNext = index == value.length,
-                    isError = isError,
                     size = dotSize,
                     filledColor = filledColor,
                     emptyColor = emptyColor,
@@ -106,7 +105,6 @@ fun PinEntryField(
 private fun PinDot(
     isFilled: Boolean,
     isNext: Boolean,
-    isError: Boolean,
     size: Dp,
     filledColor: Color,
     emptyColor: Color,
@@ -125,14 +123,9 @@ private fun PinDot(
         label = "dotScale"
     )
 
-    val color = when {
-        isError -> MaterialTheme.colorScheme.error
-        isFilled -> filledColor
-        else -> Color.Transparent
-    }
+    val color = if (isFilled) filledColor else Color.Transparent
 
     val borderColor = when {
-        isError -> MaterialTheme.colorScheme.error
         isNext -> nextColor
         isFilled -> filledColor
         else -> emptyColor

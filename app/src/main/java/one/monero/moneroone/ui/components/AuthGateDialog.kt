@@ -106,7 +106,6 @@ fun AuthGateDialog(
                 PinEntryField(
                     value = pin,
                     onValueChange = { pin = it; error = null },
-                    isError = error != null,
                     onComplete = { entered ->
                         scope.launch {
                             if (walletViewModel.verifyPinForAction(entered)) {
