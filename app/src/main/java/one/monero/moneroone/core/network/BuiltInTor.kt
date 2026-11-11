@@ -47,10 +47,11 @@ object BuiltInTor {
     internal const val STALL_MS = BuiltInTorMachine.STALL_MS
 
     @Volatile private var appContext: Context? = null
+    @Volatile private var engine: ServiceTorEngine? = null
 
     private val machine = BuiltInTorMachine(
         scope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
-        makeEngine = { ServiceTorEngine(appContext ?: throw IOException("No app context for Tor")) },
+        makeEngine = { ServiceTorEngine(appContext ?: throw IOException("No app context for Tor")).also { engine = it } },
         pickPort = { previous -> TorRuntime.pickSocksPort(previous) },
         now = SystemClock::elapsedRealtime,
         sendsInFlight = io.horizontalsystems.monerokit.BroadcastsInFlight.count,
@@ -69,6 +70,15 @@ object BuiltInTor {
 
     /** After the network returns or the app comes to the front: try again a start that failed before tor ran. */
     fun retryIfStopped() = machine.retryIfStopped()
+
+    /**
+     * Closes tor's circuits to [onion] that carry its streams (TorRuntime.joinedRendCircuits), so the next
+     * connection to it builds a new one. Tor puts every wallet stream to an onion on one such circuit and never
+     * retires it when it stops carrying data. Only while tor is ready. Returns how many it closed. Throws when
+     * tor does not answer.
+     */
+    fun closeJoinedOnionCircuits(onion: String): Int =
+        if (state.value is State.Ready) engine?.closeJoinedOnionCircuits(onion) ?: 0 else 0
 
     /** tor-android's [TorService], bound once and never unbound. */
     private class ServiceTorEngine(private val context: Context) : TorEngine {
@@ -120,6 +130,13 @@ object BuiltInTor {
         override fun circuitEstablished(): Boolean =
             TorRuntime.circuitEstablished(runCatching { control?.getInfo("status/circuit-established") }.getOrNull()) &&
                 TorRuntime.exitCircuitOpen(runCatching { control?.getInfo("circuit-status") }.getOrNull())
+
+        fun closeJoinedOnionCircuits(onion: String): Int {
+            val control = control ?: return 0
+            val ids = TorRuntime.joinedRendCircuits(control.getInfo("circuit-status"), onion)
+            // A circuit that closed meanwhile is gone already: tor answers "552 Unknown circuit".
+            return ids.count { id -> runCatching { control.closeCircuit(id, false) }.isSuccess }
+        }
     }
 }
 
@@ -166,6 +183,21 @@ internal object TorRuntime {
         fields.size >= 3 && fields[1] == "BUILT" &&
             fields.any { it == "PURPOSE=GENERAL" || it == "PURPOSE=CONFLUX_LINKED" } &&
             fields.none { it.startsWith("BUILD_FLAGS=") && ("IS_INTERNAL" in it || "ONEHOP_TUNNEL" in it) }
+    }
+
+    /**
+     * The ids of the circuits in Tor's reply to GETINFO circuit-status that carry streams to [onion] (with or
+     * without ".onion"): purpose HS_CLIENT_REND, state HSCR_JOINED, REND_QUERY equal to [onion]. Circuits still
+     * being set up (HSCR_CONNECTING, HSCR_ESTABLISHED_*) are not listed: those end or join by themselves.
+     */
+    fun joinedRendCircuits(circuitStatus: String?, onion: String): List<String> {
+        val query = onion.trim().lowercase().removeSuffix(".onion")
+        if (query.isEmpty()) return emptyList()
+        return circuitStatus.orEmpty().lineSequence().map { it.trim().split(' ') }.filter { fields ->
+            fields.size >= 3 && fields[0].isNotEmpty() && fields[0].all(Char::isDigit) &&
+                "PURPOSE=HS_CLIENT_REND" in fields && "HS_STATE=HSCR_JOINED" in fields &&
+                fields.any { it.equals("REND_QUERY=$query", ignoreCase = true) }
+        }.map { it[0] }.toList()
     }
 
     /** The loopback port in Tor's reply to GETINFO net/listeners/socks ("127.0.0.1:43121", quoted), or null. */

@@ -101,4 +101,27 @@ class BuiltInTorRuntimeTest {
         assertNull(TorRuntime.socksPort(""))
         assertNull(TorRuntime.socksPort(null))
     }
+    // N8: the rendezvous circuit that carried the wallet's streams to the onion stopped carrying data while its
+    // link stayed up, and tor put every retry on it. Only that onion's joined circuits are closed.
+    @Test fun listsOnlyTheJoinedRendezvousCircuitsOfTheOnion() {
+        val onion = "a".repeat(56)
+        val other = "b".repeat(56)
+        val path = "\$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA~g,\$BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB~m"
+        val flags = "BUILD_FLAGS=IS_INTERNAL,NEED_CAPACITY,NEED_UPTIME"
+        val status = "\n" +
+            "13 BUILT $path $flags PURPOSE=HS_CLIENT_REND HS_STATE=HSCR_JOINED REND_QUERY=$onion TIME_CREATED=2026-11-11T16:55:18.515665\n" +
+            "14 BUILT $path $flags PURPOSE=HS_CLIENT_REND HS_STATE=HSCR_JOINED REND_QUERY=$other TIME_CREATED=2026-11-11T16:55:19.0\n" +
+            "15 BUILT $path $flags PURPOSE=HS_CLIENT_REND HS_STATE=HSCR_CONNECTING REND_QUERY=$onion\n" +
+            "16 BUILT $path $flags PURPOSE=HS_CLIENT_REND HS_STATE=HSCR_ESTABLISHED_WAITING REND_QUERY=$onion\n" +
+            "17 BUILT $path $flags PURPOSE=HS_CLIENT_INTRO HS_STATE=HSCI_INTRO_SENT REND_QUERY=$onion\n" +
+            "18 BUILT $path BUILD_FLAGS=NEED_CAPACITY PURPOSE=GENERAL TIME_CREATED=2026-11-11T16:51:55.875251\n" +
+            "21 BUILT $path $flags PURPOSE=HS_CLIENT_REND HS_STATE=HSCR_JOINED REND_QUERY=${onion.uppercase()}\n"
+        assertEquals(listOf("13", "21"), TorRuntime.joinedRendCircuits(status, onion))
+        assertEquals(listOf("13", "21"), TorRuntime.joinedRendCircuits(status, "$onion.onion"))
+        assertEquals(listOf("14"), TorRuntime.joinedRendCircuits(status, other.uppercase() + ".ONION"))
+        assertEquals(emptyList<String>(), TorRuntime.joinedRendCircuits(status, "c".repeat(56)))
+        assertEquals(emptyList<String>(), TorRuntime.joinedRendCircuits(status, ".onion"))
+        assertEquals(emptyList<String>(), TorRuntime.joinedRendCircuits("", onion))
+        assertEquals(emptyList<String>(), TorRuntime.joinedRendCircuits(null, onion))
+    }
 }

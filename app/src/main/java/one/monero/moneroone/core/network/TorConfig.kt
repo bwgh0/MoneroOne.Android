@@ -107,5 +107,13 @@ fun kitRouteIsStale(kitProxy: String, route: TorConfig?): Boolean {
     return !(route.waitsForTor && kitProxy.isNotEmpty())
 }
 
-fun isOnionNode(uri: String): Boolean = uri.substringAfterLast('@').substringBefore('/').substringBeforeLast(':')
-    .endsWith(".onion", ignoreCase = true)
+private fun nodeHost(uri: String): String = uri.substringAfterLast('@').substringBefore('/').substringBeforeLast(':')
+
+fun isOnionNode(uri: String): Boolean = nodeHost(uri).endsWith(".onion", ignoreCase = true)
+
+/**
+ * The onion host of [node] when the wallet reaches it through built-in Tor on [route], else null: only then
+ * can the app close tor's circuits to it (Orbot and a Custom proxy have no control channel in the app).
+ */
+fun builtInTorOnionHost(route: TorConfig?, node: String): String? =
+    nodeHost(node).lowercase().takeIf { route?.runsBuiltInTor == true && isOnionNode(node) }

@@ -17,7 +17,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import one.monero.moneroone.core.network.BuiltInTor
 import one.monero.moneroone.core.network.TorNetwork
+import one.monero.moneroone.core.network.builtInTorOnionHost
 import one.monero.moneroone.core.network.kitRouteIsStale
 import one.monero.moneroone.core.node.NodeCredentialStore
 import one.monero.moneroone.core.node.NodeCredentials
@@ -153,6 +155,14 @@ object WalletManager {
             // Every start of this kit checks that the route is still the one it was made for: Use Tor turned
             // on during the build, or later, makes the start give up before it contacts the node.
             newKit.startAllowed = { !kitRouteIsStale(proxy, runCatching { TorNetwork.route }.getOrNull()) }
+            // An onion node on built-in Tor: tor puts every wallet stream to it on one circuit and keeps a circuit
+            // that stopped carrying data, so each retry landed on it until a relaunch (N8). Close it first.
+            newKit.beforeRetry = {
+                builtInTorOnionHost(runCatching { TorNetwork.route }.getOrNull(), node)?.let { onion ->
+                    val closed = BuiltInTor.closeJoinedOnionCircuits(onion)
+                    Timber.d("WalletManager: closed %d onion circuit(s) to the node before the retry", closed)
+                }
+            }
 
             kit = newKit
             currentWalletId = walletId

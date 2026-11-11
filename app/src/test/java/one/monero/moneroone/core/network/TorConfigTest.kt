@@ -133,4 +133,17 @@ class TorConfigTest {
         assertTrue(kitRouteIsStale("", null))
         assertTrue(kitRouteIsStale("", TorConfig(true, "bad", TorMode.Custom)))
     }
+    // N8: the onion circuits are closed before a retry only for an onion node on built-in Tor.
+    @Test fun givesTheOnionHostOnlyForAnOnionNodeOnBuiltInTor() {
+        val onion = "a".repeat(56) + ".onion"
+        val builtIn = TorConfig(enabled = true, mode = TorMode.BuiltIn, builtInPort = 43121)
+        assertEquals(onion, builtInTorOnionHost(builtIn, "$onion:18089"))
+        assertEquals(onion, builtInTorOnionHost(builtIn, "user:password@${onion.uppercase()}:18089"))
+        assertEquals(onion, builtInTorOnionHost(builtIn.copy(builtInPort = null), "$onion:18089"))
+        assertNull(builtInTorOnionHost(builtIn, "node.monero.one:443"))
+        assertNull(builtInTorOnionHost(builtIn, "not.onion.example:18081"))
+        assertNull(builtInTorOnionHost(builtIn.copy(enabled = false), "$onion:18089"))
+        assertNull(builtInTorOnionHost(TorConfig(true, "127.0.0.1:9050", TorMode.Custom), "$onion:18089"))
+        assertNull(builtInTorOnionHost(null, "$onion:18089"))
+    }
 }
