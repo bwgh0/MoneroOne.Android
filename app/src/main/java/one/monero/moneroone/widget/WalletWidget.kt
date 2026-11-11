@@ -29,6 +29,15 @@ class WalletWidget : AppWidgetProvider() {
         private const val HIDDEN_BALANCE = "••••••"
         private const val HIDDEN_AMOUNT = "••••"
 
+        /**
+         * The widget width (dp) from which "Monero One" shows next to the logo. A widget 2 cells wide has no
+         * room for it beside the balance (it wrapped to 3 lines), so it shows the logo and the sync status
+         * only, as iOS's small Balance widget does. Same cutoff as the Price widget's medium size.
+         */
+        private const val NAME_MIN_WIDTH_DP = 240
+
+        internal fun showsName(minWidthDp: Int): Boolean = minWidthDp >= NAME_MIN_WIDTH_DP
+
         /** The eye: hides the amounts on every Wallet widget, or shows them again. */
         fun toggleAmounts(context: Context) {
             WidgetDataStore.setHidesAmounts(context, !WidgetDataStore.hidesAmounts(context))
@@ -59,6 +68,9 @@ class WalletWidget : AppWidgetProvider() {
 
             val views = RemoteViews(context.packageName, R.layout.widget_wallet)
             views.setImageViewBitmap(R.id.wallet_logo, WidgetUtils.getCircularLogo(context, 28))
+            // The portrait width; the launcher sends it again on a resize (onAppWidgetOptionsChanged).
+            val widthDp = manager.getAppWidgetOptions(widgetId).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0)
+            views.setViewVisibility(R.id.wallet_name, if (showsName(widthDp)) View.VISIBLE else View.GONE)
 
             val balance = WidgetDataStore.getBalance(context)
             val hidesAmounts = WidgetDataStore.hidesAmounts(context)
