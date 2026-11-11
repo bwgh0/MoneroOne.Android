@@ -74,6 +74,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import one.monero.moneroone.core.wallet.WalletViewModel
 import one.monero.moneroone.core.wallet.addressesOf
+import one.monero.moneroone.ui.components.BlockOverlays
 import one.monero.moneroone.ui.components.CapsuleShape
 import one.monero.moneroone.ui.components.GlassButton
 import one.monero.moneroone.ui.components.GlassCard
@@ -109,6 +110,7 @@ fun ReceiveScreen(
     onBack: () -> Unit,
     onSelectAddress: (() -> Unit)? = null
 ) {
+    BlockOverlays()
     val walletState by walletViewModel.walletState.collectAsState()
     val activeWallet by walletViewModel.activeWallet.collectAsState()
     val context = LocalContext.current

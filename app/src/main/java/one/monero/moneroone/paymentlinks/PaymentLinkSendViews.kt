@@ -15,7 +15,6 @@ import one.monero.moneroone.core.wallet.ReviewFee
 import one.monero.moneroone.core.wallet.SendWait
 import androidx.compose.runtime.rememberUpdatedState
 import android.content.Context
-import android.view.MotionEvent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -73,6 +72,7 @@ import one.monero.moneroone.ui.components.GlassCard
 import one.monero.moneroone.ui.components.FieldHeight
 import one.monero.moneroone.ui.components.FieldShape
 import one.monero.moneroone.ui.components.PrimaryButton
+import one.monero.moneroone.ui.components.touchObscured
 import one.monero.moneroone.ui.theme.ErrorRed
 import one.monero.moneroone.ui.theme.MoneroTheme
 import one.monero.moneroone.ui.theme.MoneroOrange
@@ -523,7 +523,7 @@ fun PaymentLinkReview(
                 .fillMaxWidth()
                 .sendWaitHint(building && wait != SendWait.Ready)
                 .sendHint(fundHint)
-                .pointerInteropFilter { event -> (event.flags and MotionEvent.FLAG_WINDOW_IS_OBSCURED) != 0 },
+                .pointerInteropFilter { event -> touchObscured(event.flags) },
             enabled = feeReady && !overBalance && prepared != null && !sendInProgress
         ) {
             Icon(Icons.AutoMirrored.Filled.Send, contentDescription = null, modifier = Modifier.size(20.dp))

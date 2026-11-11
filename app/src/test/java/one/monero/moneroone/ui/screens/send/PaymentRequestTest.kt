@@ -56,23 +56,31 @@ class PaymentRequestTest {
         assertNull(parsePaymentRequest("monero:$address?tx_amount=abc", valid))
     }
 
-    // iOS SendFlowPhase.acceptsPaymentRequest: an open Send takes a new link
-    // until the user confirms, then refuses it.
-    @Test fun openSendTakesALinkUntilTheUserConfirms() {
-        for (phase in listOf(SendPhase.ADDRESS, SendPhase.AMOUNT, SendPhase.REVIEW)) {
-            assertTrue(phase.name, acceptsPaymentLink(phase, confirmed = false))
+    // android-findings M2: only an empty Send on the Address step takes a link
+    // (the same as opening Send from it).
+    @Test fun emptySendTakesALink() {
+        assertTrue(acceptsPaymentLink(SendPhase.ADDRESS, confirmed = false, entered = false))
+    }
+
+    // A link from another app never replaces a recipient or an amount on screen:
+    // not at Amount, not at Review, not after Confirm, not once anything is typed.
+    @Test fun openSendWithAPaymentInItRefusesALink() {
+        assertFalse(acceptsPaymentLink(SendPhase.ADDRESS, confirmed = false, entered = true))
+        for (phase in SendPhase.entries.filter { it != SendPhase.ADDRESS }) {
+            for (entered in listOf(false, true)) {
+                assertFalse("${phase.name} entered=$entered", acceptsPaymentLink(phase, confirmed = false, entered = entered))
+            }
         }
-        assertFalse(acceptsPaymentLink(SendPhase.REVIEW, confirmed = true))
-        for (phase in listOf(SendPhase.SENDING, SendPhase.SUCCESS, SendPhase.ERROR)) {
-            assertFalse(phase.name, acceptsPaymentLink(phase, confirmed = false))
+        for (phase in SendPhase.entries) {
+            assertFalse(phase.name, acceptsPaymentLink(phase, confirmed = true, entered = false))
         }
     }
 
-    // iOS SendFlowView: an open Transfer refuses a link at every step, so the
-    // link never replaces the wallet under To.
+    // An open Transfer refuses a link at every step, so the link never replaces
+    // the wallet under To.
     @Test fun openTransferRefusesALink() {
         for (phase in SendPhase.entries) {
-            assertFalse(phase.name, acceptsPaymentLink(phase, confirmed = false, transfer = true))
+            assertFalse(phase.name, acceptsPaymentLink(phase, confirmed = false, entered = false, transfer = true))
         }
     }
 }

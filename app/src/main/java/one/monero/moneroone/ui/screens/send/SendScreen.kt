@@ -11,7 +11,6 @@ import one.monero.moneroone.data.util.AmountInput
 import one.monero.moneroone.data.util.MoneyFormat
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.DisposableEffect
-import android.view.MotionEvent
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -186,6 +185,7 @@ import one.monero.moneroone.paymentlinks.fundingFailedBeforeBroadcast
 import one.monero.moneroone.paymentlinks.linkFundingErrorText
 import one.monero.moneroone.paymentlinks.linkFundingUnconfirmed
 import one.monero.moneroone.ui.components.AuthGateDialog
+import one.monero.moneroone.ui.components.BlockOverlays
 import one.monero.moneroone.ui.components.CapsuleShape
 import one.monero.moneroone.ui.components.DismissTextButton
 import one.monero.moneroone.ui.components.FieldShape
@@ -196,6 +196,7 @@ import one.monero.moneroone.ui.components.Motion
 import one.monero.moneroone.ui.components.OnNavEntryEnd
 import one.monero.moneroone.ui.components.PrimaryButton
 import one.monero.moneroone.ui.components.ShrinkToFitText
+import one.monero.moneroone.ui.components.touchObscured
 import one.monero.moneroone.ui.theme.ErrorRed
 import one.monero.moneroone.ui.theme.MoneroOrange
 import one.monero.moneroone.ui.theme.MoneroTheme
@@ -214,13 +215,15 @@ enum class SendPrefillSource { QR_CODE, LINK }
 class OpenSendLink(val address: String, val amount: String?)
 
 /**
- * Whether an open Send takes a new payment link (iOS
- * SendFlowPhase.acceptsPaymentRequest): yes until the user confirms. From
- * Confirm on, the link must not touch this flow. A Transfer never takes one:
- * its destination is one of your wallets (iOS SendFlowView refuses the link).
+ * Whether an open Send takes a new payment link (android-findings M2). Only a Send with nothing in it
+ * does: the Address step with no recipient, amount or note typed and Send as a link off. That is the same
+ * as opening Send from the link. Any other open Send refuses it (the caller says so in an alert), so a
+ * link from another app never replaces a recipient or an amount the user already sees, at Review least of
+ * all. iOS SendFlowView.apply still replaces them up to Review. A Transfer never takes one: its
+ * destination is one of your wallets.
  */
-internal fun acceptsPaymentLink(phase: SendPhase, confirmed: Boolean, transfer: Boolean = false): Boolean =
-    !transfer && !confirmed && phase in listOf(SendPhase.ADDRESS, SendPhase.AMOUNT, SendPhase.REVIEW)
+internal fun acceptsPaymentLink(phase: SendPhase, confirmed: Boolean, entered: Boolean, transfer: Boolean = false): Boolean =
+    !transfer && !confirmed && !entered && phase == SendPhase.ADDRESS
 
 /** Keeps a Send's identity in saved state, so a recreated screen still gets its own send result. */
 private val SendFlowSaver = listSaver<SendFlow, String?>(
@@ -272,6 +275,7 @@ fun SendScreen(
     paymentLinks: PaymentLinksViewModel? = null,
     onClaimLink: (String) -> Unit = {}
 ) {
+    BlockOverlays()
     val walletState by walletViewModel.walletState.collectAsState()
     val flow = rememberSaveable(saver = SendFlowSaver) { SendFlow(walletViewModel.activeWallet.value?.id) }
     val sharedSendState by walletViewModel.sendState.collectAsState()
@@ -440,13 +444,14 @@ fun SendScreen(
         phase = to
     }
 
-    // A link tapped while Send is open replaces what is on screen and stops on
-    // the amount step (iOS SendFlowView.apply). Once the user has confirmed, it
-    // is refused: holding it would fill the next Send the user opens on purpose.
+    // A link tapped while an empty Send is open fills it and goes to the amount step, as a Send
+    // opened from the link would. Any other open Send refuses it (acceptsPaymentLink). Holding it
+    // would open a Send of its own after this one, which a user who just paid could send again.
     LaunchedEffect(incomingLink) {
         val link = incomingLink ?: return@LaunchedEffect
-        // A Transfer keeps its wallet: a link never replaces it (iOS SendFlowView refuses it).
-        val accepted = acceptsPaymentLink(phase, confirmed = sendInProgress, transfer = isTransfer)
+        val entered = recipientInput.isNotBlank() || address.isNotBlank() || amount.isNotBlank() ||
+            memo.isNotBlank() || linkNote.isNotBlank() || linkMode
+        val accepted = acceptsPaymentLink(phase, confirmed = sendInProgress, entered = entered, transfer = isTransfer)
         if (accepted) {
             linkMode = false
             linkDraft = null
@@ -466,11 +471,7 @@ fun SendScreen(
             linkFills++
             isSweepAll = false
             reviewFee = ReviewFeeState()
-            when (phase) {
-                SendPhase.ADDRESS -> goForward(SendPhase.AMOUNT)
-                SendPhase.REVIEW -> goBack(SendPhase.AMOUNT)
-                else -> {}
-            }
+            goForward(SendPhase.AMOUNT)
         }
         onIncomingLink(link, accepted)
     }
@@ -2014,9 +2015,7 @@ private fun ReviewPhase(
                 .fillMaxWidth()
                 .sendWaitHint(feeLoading && wait != SendWait.Ready)
                 .sendHint(sendHint)
-                .pointerInteropFilter { event ->
-                    (event.flags and MotionEvent.FLAG_WINDOW_IS_OBSCURED) != 0
-                },
+                .pointerInteropFilter { event -> touchObscured(event.flags) },
             enabled = feeReady && reviewFee.prepared != null && !sendInProgress && !needsSweepAllChoice
         ) {
             Icon(Icons.AutoMirrored.Filled.Send, contentDescription = null, modifier = Modifier.size(20.dp))

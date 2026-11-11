@@ -156,10 +156,10 @@ fun MoneroOneNavHost(
     val lifecycleOwner = LocalLifecycleOwner.current
     val entry by navController.currentBackStackEntryAsState()
     // Keep the request until a wallet is open and authentication is complete.
-    // Main opens Send with it. An open Send takes it, or refuses it once the
-    // user has confirmed (iOS SendFlowView); an open Transfer refuses it; while
-    // the scanner is up it waits for Send. Other screens, such as wallet setup,
-    // keep it until Main.
+    // Main opens Send with it. An open Send takes it only while nothing is in
+    // it (acceptsPaymentLink), else refuses it; an open Transfer refuses it;
+    // while the scanner is up it waits for Send. Other screens, such as wallet
+    // setup, keep it until Main.
     // A refused link says why in an alert, as on iOS (openPaymentLink).
     var paymentLinkError by remember { mutableStateOf<String?>(null) }
     var openSendLink by remember { mutableStateOf<OpenSendLink?>(null) }
@@ -498,7 +498,7 @@ fun MoneroOneNavHost(
             }
 
             composable(Screen.Transfer.route) {
-                // A link that arrives here is refused with the Send message (iOS SendFlowView).
+                // A link that arrives here is refused with the Send message.
                 SendScreen(
                     transfer = true,
                     walletViewModel = walletViewModel,
