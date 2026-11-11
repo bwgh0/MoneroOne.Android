@@ -164,7 +164,10 @@ class PolyseedTest {
         assertEquals(1_638_397_746L, en1Verdict.polyseedBirthdayUnix)
         // Prefixes canonicalize to the full words.
         assertEquals(en1.split(" "), (verdict("en1_truncated4") as Verdict.Valid).displayWords)
-        assertEquals(Verdict.Encrypted, verdict("encrypted_en"))
+        val encrypted = verdict("encrypted_en") as Verdict.Encrypted
+        assertEquals(byName.getValue("encrypted_en").str("phrase").split(" "), encrypted.restoreWords)
+        assertEquals(encrypted.restoreWords, encrypted.displayWords)
+        assertEquals(1_635_768_000L, encrypted.polyseedBirthdayUnix)
         assertEquals(Verdict.Invalid, verdict("reserved_feature_en"))
         assertEquals(Verdict.Invalid, verdict("ref_es_mult"))
         assertEquals(Verdict.UnknownWords(listOf(0)), verdict("ref_en3"))

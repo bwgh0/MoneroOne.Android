@@ -78,8 +78,17 @@ object SeedPhraseValidator {
             val polyseedBirthdayUnix: Long? = null
         ) : Verdict
 
-        /** A Polyseed with the passphrase (encrypted) bit. */
-        data object Encrypted : Verdict
+        /**
+         * A Polyseed with the passphrase (encrypted) bit. It opens a wallet
+         * only with its passphrase ([SeedPassphraseDerivation.restore]).
+         * [displayWords] and [restoreWords] are as in [Valid]; the birthday
+         * is the plain Polyseed's too (encryption keeps it).
+         */
+        data class Encrypted(
+            val displayWords: List<String>,
+            val restoreWords: List<String>,
+            val polyseedBirthdayUnix: Long
+        ) : Verdict
 
         /** Words not in the list ([positions] are 0-based). */
         data class UnknownWords(val positions: List<Int>) : Verdict
@@ -209,10 +218,10 @@ object SeedPhraseValidator {
                 val encrypted = data.isEncrypted
                 val birthday = data.birthdayUnix
                 data.wipe()
+                val words = tokens.map { language.displayWords[language.find(it)] }
                 if (encrypted) {
-                    Verdict.Encrypted
+                    Verdict.Encrypted(words, words, birthday)
                 } else {
-                    val words = tokens.map { language.displayWords[language.find(it)] }
                     Verdict.Valid(SeedFormat.POLYSEED, words, words, birthday)
                 }
             }
@@ -257,7 +266,7 @@ object SeedPhraseValidator {
         val expanded = tokens.map { token -> canonicalWord(active, token) ?: token }
         return when (val verdict = validate(format, expanded)) {
             is Verdict.Valid -> Review(Status.Valid(verdict.polyseedBirthdayUnix), emptySet(), verdict)
-            Verdict.Encrypted -> Review(Status.Passphrase, emptySet(), verdict)
+            is Verdict.Encrypted -> Review(Status.Passphrase, emptySet(), verdict)
             // Only the cell being typed can be unknown here: the word is not finished yet.
             is Verdict.UnknownWords -> Review(Status.Progress(count, count), emptySet(), verdict)
             Verdict.Invalid, Verdict.WrongCount -> Review(Status.InvalidPhrase, emptySet(), verdict)

@@ -44,6 +44,9 @@ object Polyseed {
     private const val FEATURE_MASK = (1 shl FEATURE_BITS) - 1
     private const val ENCRYPTED_MASK = 16
 
+    /** polyseed.c CLEAR_MASK: the 2 unused high bits of the last secret byte (150 bits in 19 bytes). */
+    private const val CLEAR_MASK = 0x3F
+
     /** features.c: everything but the encrypted bit is reserved (no user features enabled). */
     private const val RESERVED_FEATURES = FEATURE_MASK xor ENCRYPTED_MASK
 
@@ -220,7 +223,7 @@ object Polyseed {
         return if (language.spec.compose) Normalizer.normalize(joined, Normalizer.Form.NFC) else joined
     }
 
-    /** The data polyseed_create would make for this secret, birthday and features (tests build phrases with it). */
+    /** The data with the checksum polyseed_create and polyseed_crypt compute for this secret, birthday and features. */
     internal fun dataWithChecksum(secret: ByteArray, birthday: Int, features: Int): Data {
         val draft = Data(secret.copyOf(SECRET_BUFFER_SIZE), birthday and DATE_MASK, features, 0)
         val poly = IntArray(NUM_WORDS)
@@ -263,6 +266,32 @@ object Polyseed {
     fun legacyWords(data: Data): List<String> {
         val spend = spendKey(data)
         return LegacyMnemonic.bytesToWords(spend, SeedWordLists.englishLegacy).also { spend.fill(0) }
+    }
+
+    /**
+     * polyseed_crypt: the same phrase data with [passphrase] applied. It
+     * encrypts a plain Polyseed and decrypts an encrypted one (the same XOR
+     * both ways): PBKDF2-HMAC-SHA256 of the NFKD passphrase with the
+     * "POLYSEED mask" salt, 10000 iterations, XORed into the 19 secret bytes
+     * (the 2 unused high bits cleared), the encrypted feature bit flipped and
+     * a new checksum. The birthday stays. [data] is not changed. The library
+     * reads the passphrase as NFKD (ASCII as is, the same bytes). Slow on
+     * purpose: call off Main.
+     */
+    fun crypt(data: Data, passphrase: String): Data {
+        require(passphrase.isNotEmpty()) { "empty passphrase" }
+        val password = utf8Nfkd(passphrase)
+        val salt = ByteArray(16)
+        "POLYSEED mask".toByteArray(StandardCharsets.US_ASCII).copyInto(salt)
+        salt[14] = 0xFF.toByte()
+        salt[15] = 0xFF.toByte()
+        val mask = pbkdf2HmacSha256(password, salt, KDF_NUM_ITERATIONS, 32)
+        val secret = data.secret.copyOf(SECRET_BUFFER_SIZE)
+        for (i in 0 until SECRET_SIZE) secret[i] = (secret[i].toInt() xor mask[i].toInt()).toByte()
+        secret[SECRET_SIZE - 1] = (secret[SECRET_SIZE - 1].toInt() and CLEAR_MASK).toByte()
+        mask.fill(0)
+        password.fill(0)
+        return dataWithChecksum(secret, data.birthday, data.features xor ENCRYPTED_MASK).also { secret.fill(0) }
     }
 
     /** gf_elem_mul2. */
