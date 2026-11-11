@@ -183,4 +183,43 @@ class ConnectStallTest {
         assertTrue(ConnectStall.timeoutMs(proxied = true) > ConnectStall.timeoutMs(proxied = false))
         assertTrue(ConnectStall.timeoutMs(proxied = false) >= 30_000L)
     }
+
+    // A stalled stream to a node the user picked (no failover): the session restarts, and a silence after
+    // the restart gets a 2nd restart one time limit later (QA 2026-11-10, HashVault over Tor).
+    @Test fun `after a restart the same silence is reported again one time limit later`() {
+        check(378_000, 0)
+        assertTrue(check(378_000, limit))
+        stall.rearm(limit)
+        assertFalse(check(378_000, limit + step))
+        assertFalse(check(378_000, 2 * limit - 1))
+        assertTrue(check(378_000, 2 * limit))
+        assertFalse(check(378_000, 2 * limit + step))
+    }
+
+    @Test fun `data from the new session after a restart keeps the wait going`() {
+        check(378_000, 0)
+        assertTrue(check(378_000, limit))
+        stall.rearm(limit)
+        // The new session's count starts again from 0 and its node answers.
+        assertFalse(check(2 * chunk, limit + step))
+        assertFalse(check(2 * chunk, 2 * limit))
+        assertFalse(check(2 * chunk, 2 * limit + step - 1))
+        assertTrue(check(2 * chunk, limit + step + limit))
+    }
+
+    @Test fun `a failover moves to another node, else the session restarts on the same one`() {
+        assertEquals(ConnectStall.Recovery.FAILOVER, ConnectStall.recovery(failover = true, waitsForTor = false, broadcastsInFlight = 0))
+        assertEquals(ConnectStall.Recovery.FAILOVER, ConnectStall.recovery(failover = true, waitsForTor = true, broadcastsInFlight = 1))
+        assertEquals(ConnectStall.Recovery.RESTART, ConnectStall.recovery(failover = false, waitsForTor = false, broadcastsInFlight = 0))
+    }
+
+    @Test fun `no restart while a broadcast is in flight or Tor is not ready, it waits for the next report`() {
+        assertEquals(ConnectStall.Recovery.WAIT, ConnectStall.recovery(failover = false, waitsForTor = false, broadcastsInFlight = 1))
+        assertEquals(ConnectStall.Recovery.WAIT, ConnectStall.recovery(failover = false, waitsForTor = true, broadcastsInFlight = 0))
+        // The wait re-arms: the next silence after it is reported again.
+        check(0, 0)
+        assertTrue(check(0, limit))
+        stall.rearm(limit)
+        assertTrue(check(0, 2 * limit))
+    }
 }

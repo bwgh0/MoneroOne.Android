@@ -20,7 +20,10 @@ import io.horizontalsystems.monerokit.SyncState
  * [MIN_PROGRESS_BYTES] ([MoneroKit.bytesReceived]); more data starts it again.
  *
  * After the time limit the wallet shows the node error ([error]) and fails over, as for a start that
- * failed. The time counts only while the phone is online: offline, the ladder shows "No network".
+ * failed. With no failover (a node the user picked, or every default tried), the session restarts on the
+ * same node and route instead ([recovery]), and the count starts again ([rearm]): wallet2 would wait out
+ * its 3.5 min RPC timeout on the stalled stream (a frozen Tor stream to HashVault, QA 2026-11-10).
+ * The time counts only while the phone is online: offline, the ladder shows "No network".
  */
 internal class ConnectStall(private val timeoutMs: Long) {
 
@@ -67,6 +70,18 @@ internal class ConnectStall(private val timeoutMs: Long) {
         return true
     }
 
+    /**
+     * The report at [nowMs] restarted the session, or a restart waits ([Recovery.WAIT]): a silence that goes
+     * on from [nowMs] is reported again after the full time limit.
+     */
+    fun rearm(nowMs: Long) {
+        since = nowMs
+        reported = false
+    }
+
+    /** What follows a report: the wallet moves to another node, its session restarts, or that waits. */
+    enum class Recovery { FAILOVER, RESTART, WAIT }
+
     companion object {
         /** iOS waits 30 s. A node change follows here, so a slow first answer gets more time. */
         const val DIRECT_TIMEOUT_MS = 60_000L
@@ -86,6 +101,18 @@ internal class ConnectStall(private val timeoutMs: Long) {
         const val MESSAGE = "No answer from the node"
 
         fun timeoutMs(proxied: Boolean): Long = if (proxied) PROXY_TIMEOUT_MS else DIRECT_TIMEOUT_MS
+
+        /**
+         * After a report: a [failover] moves to another node. Otherwise the session restarts on the same node
+         * and route, but not while a broadcast is in flight ([broadcastsInFlight], a stop waits for it and a
+         * cut could hide a send the node took) or while built-in Tor is not ready ([waitsForTor]): those wait
+         * for the next report.
+         */
+        fun recovery(failover: Boolean, waitsForTor: Boolean, broadcastsInFlight: Int): Recovery = when {
+            failover -> Recovery.FAILOVER
+            waitsForTor || broadcastsInFlight > 0 -> Recovery.WAIT
+            else -> Recovery.RESTART
+        }
 
         /** The node error after a stall: a resume opens the wallet again and failover may move on (SyncRecovery). */
         fun error(): SyncState.NotSynced = SyncState.NotSynced(MoneroKit.SyncError.StartError(MESSAGE))
