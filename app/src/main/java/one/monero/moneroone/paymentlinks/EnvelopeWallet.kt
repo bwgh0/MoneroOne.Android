@@ -27,6 +27,7 @@ import one.monero.moneroone.core.network.TorNetwork
 import one.monero.moneroone.core.network.isOnionNode
 import one.monero.moneroone.core.node.NodeCredentialStore
 import one.monero.moneroone.core.wallet.DefaultNodes
+import one.monero.moneroone.core.wallet.WalletFilePasswordException
 import one.monero.moneroone.core.wallet.WalletFilePasswords
 import one.monero.moneroone.core.wallet.WalletManager
 import timber.log.Timber
@@ -252,13 +253,22 @@ class EnvelopeWallet private constructor(
                         EnvelopeFiles.deleteWallet(app, link.id)
                     }
                     val walletId = EnvelopeFiles.kitWalletId(app, link.id)
+                    val passwords = WalletFilePasswords.get(app)
+                    val password = try {
+                        passwords.forKitWallet(app, WalletFilePasswords.envelopeName(link.id), walletId)
+                    } catch (_: WalletFilePasswordException.Missing) {
+                        // The file's password can never be read again (a lost Keystore key): the words
+                        // restore the envelope, as for an unfinished scan.
+                        Timber.w("PaymentLinks: the envelope file password is lost: restoring the envelope")
+                        EnvelopeFiles.deleteWallet(app, link.id)
+                        passwords.forKitWallet(app, WalletFilePasswords.envelopeName(link.id), walletId)
+                    }
                     MoneroKit.getInstance(
                         context = app,
                         seed = Seed.Electrum(link.words, ""),
                         restoreDateOrHeight = restoreHeight.toString(),
                         walletId = walletId,
-                        walletPassword = WalletFilePasswords.get(app)
-                            .forKitWallet(app, WalletFilePasswords.envelopeName(link.id), walletId),
+                        walletPassword = password,
                         node = node,
                         trustNode = false,
                         proxyAddress = proxy,

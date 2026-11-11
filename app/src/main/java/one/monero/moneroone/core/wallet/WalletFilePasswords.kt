@@ -8,6 +8,7 @@ import io.horizontalsystems.monerokit.MoneroKit
 import java.security.KeyStore
 import java.security.SecureRandom
 import java.util.Base64
+import javax.crypto.AEADBadTagException
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
@@ -20,10 +21,13 @@ import javax.crypto.spec.GCMParameterSpec
  * encrypted with AES-256-GCM under a non-exportable Android Keystore key, in the prefs file
  * "wallet_file_passwords". The kit re-keys a file from an older build to it when the file opens.
  *
- * Fails closed. An entry that does not decrypt (damaged, or the Keystore key is gone) throws
- * [WalletFilePasswordException.Unreadable] and is never replaced. A wallet file with no entry gets a
- * new password only when the file is new or still opens with the empty password of older builds.
- * Else the password is missing: [WalletFilePasswordException.Missing], and nothing is written.
+ * Fails closed. A Keystore failure throws [WalletFilePasswordException.Unreadable]: nothing is written
+ * and the next open tries again. An entry that can never decrypt again (damaged, or its Keystore key is
+ * gone) is set aside, never replaced: it moves to a "lost." name, and its file then has no password.
+ * A wallet file with no entry gets a new password only when the file is new or still opens with the
+ * empty password of older builds. Else the password is missing: [WalletFilePasswordException.Missing],
+ * and the app rebuilds the wallet from its seed under a new cache id, keeping the old files. So a lost
+ * key never locks a wallet (or its seed) for good.
  *
  * An entry goes only after its wallet files are gone ([delete]). Names: a wallet's cache id, or
  * [envelopeName] for a payment-link envelope.
@@ -48,7 +52,13 @@ class WalletFilePasswords internal constructor(
      */
     @Synchronized
     fun passwordFor(name: String, fileExists: Boolean, opensWithLegacyPassword: () -> Boolean): String {
-        prefs.getString(key(name), null)?.let { return read(name, it) }
+        setAsideIfKeyLost()
+        prefs.getString(key(name), null)?.let { stored ->
+            read(name, stored)?.let { return it }
+            // Damaged for good: the file of this entry now has no password (or still opens with the
+            // empty one of older builds).
+            setAside(listOf(key(name)))
+        }
         if (fileExists && !opensWithLegacyPassword()) throw WalletFilePasswordException.Missing()
         return create(name)
     }
@@ -64,19 +74,64 @@ class WalletFilePasswords internal constructor(
     /** Call only after the wallet files of [name] are gone: a file without its password never opens again. */
     @Synchronized
     fun delete(name: String) {
-        prefs.edit().remove(key(name)).commit()
+        prefs.edit().remove(key(name)).remove(LOST_PREFIX + key(name)).commit()
     }
 
-    private fun read(name: String, stored: String): String = try {
-        check(stored.startsWith(FORMAT)) { "unknown entry format" }
-        check(sealer.hasKey()) { "the Keystore key is missing" }
-        val plain = sealer.open(Base64.getDecoder().decode(stored.removePrefix(FORMAT)), aad(name))
-        check(plain.size == SECRET_BYTES) { "wrong secret length" }
-        hex(plain).also { plain.fill(0) }
-    } catch (e: WalletFilePasswordException) {
-        throw e
-    } catch (e: Exception) {
-        throw WalletFilePasswordException.Unreadable(e)
+    /**
+     * The password in [stored], or null when the entry can never decrypt: not our format, a tag that
+     * fails (damaged, or sealed under another name or key), a wrong length. A Keystore failure throws
+     * [WalletFilePasswordException.Unreadable].
+     */
+    private fun read(name: String, stored: String): String? {
+        if (!stored.startsWith(FORMAT)) return null
+        val sealed = try {
+            Base64.getDecoder().decode(stored.removePrefix(FORMAT))
+        } catch (_: IllegalArgumentException) {
+            return null
+        }
+        val plain = try {
+            sealer.open(sealed, aad(name))
+        } catch (_: AEADBadTagException) {
+            return null
+        } catch (_: IllegalArgumentException) {
+            // Too short to hold an IV and a tag.
+            return null
+        } catch (e: Exception) {
+            throw WalletFilePasswordException.Unreadable(e)
+        }
+        try {
+            return if (plain.size == SECRET_BYTES) hex(plain) else null
+        } finally {
+            plain.fill(0)
+        }
+    }
+
+    /**
+     * The Keystore key is gone (the alias is not there; a Keystore that fails to answer throws instead):
+     * no entry can decrypt again, and a new key may only be made once none is left. Set them all aside.
+     */
+    private fun setAsideIfKeyLost() {
+        val keyPresent = try {
+            sealer.hasKey()
+        } catch (e: Exception) {
+            throw WalletFilePasswordException.Unreadable(e)
+        }
+        if (keyPresent) return
+        val lost = prefs.all.keys.filter { it.startsWith(PREFIX) }
+        if (lost.isNotEmpty()) setAside(lost)
+    }
+
+    /** Moves the entries [keys] to a "lost." name in one commit. A name already set aside keeps its first entry. */
+    private fun setAside(keys: List<String>) {
+        val editor = prefs.edit()
+        for (key in keys) {
+            val stored = prefs.getString(key, null) ?: continue
+            if (!prefs.contains(LOST_PREFIX + key)) editor.putString(LOST_PREFIX + key, stored)
+            editor.remove(key)
+        }
+        if (!editor.commit()) {
+            throw WalletFilePasswordException.Unreadable(IllegalStateException("an unreadable entry was not set aside"))
+        }
     }
 
     private fun create(name: String): String {
@@ -118,6 +173,7 @@ class WalletFilePasswords internal constructor(
     companion object {
         private const val PREFS_NAME = "wallet_file_passwords"
         private const val PREFIX = "pw."
+        private const val LOST_PREFIX = "lost."
         private const val FORMAT = "v1:"
         private const val SECRET_BYTES = 32
 
@@ -159,7 +215,7 @@ sealed class WalletFilePasswordException(message: String, cause: Throwable? = nu
     /** The `.keys` file exists, no password is stored for it, and the empty password does not open it. */
     class Missing : WalletFilePasswordException("The wallet file password is missing")
 
-    /** A stored password does not decrypt, or a new one could not be stored. */
+    /** The Keystore failed to answer, or a new password could not be stored. Nothing was written; try again later. */
     class Unreadable(cause: Throwable) : WalletFilePasswordException("The wallet file password cannot be read", cause)
 }
 

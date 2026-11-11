@@ -25,8 +25,12 @@ class WalletFilePasswordsTest {
         var key: SecretKey? = null
         var keysCreated = 0
         var breakOpen = false
+        var breakHasKey = false
 
-        override fun hasKey() = key != null
+        override fun hasKey(): Boolean {
+            check(!breakHasKey) { "Keystore failure" }
+            return key != null
+        }
         override fun createKey() {
             key = KeyGenerator.getInstance("AES").apply { init(256) }.generateKey()
             keysCreated++
@@ -117,37 +121,91 @@ class WalletFilePasswordsTest {
         assertEquals(0, sealer.keysCreated)
     }
 
+    /**
+     * F2 (android-funds.md): an entry that can never decrypt again does not lock its wallet. It is set
+     * aside, never replaced. A re-keyed file then reads as Missing (the app rebuilds it from the seed
+     * and keeps the old files); a file that still opens with the empty password, or no file at all,
+     * gets a new password.
+     */
     @Test
-    fun aDamagedEntryFailsClosedAndStays() {
+    fun aDamagedEntryIsSetAsideAndNeverReplaced() {
         store.passwordFor("cache-a", false, newFile)
         prefs.edit().putString("pw.cache-a", "v1:AAAA").commit()
-        assertUnreadable { store.passwordFor("cache-a", fileExists = true) { true } }
-        assertEquals("the damaged entry was replaced", "v1:AAAA", prefs.getString("pw.cache-a", null))
+        assertMissing { store.passwordFor("cache-a", fileExists = true) { false } }
+        assertNull("the damaged entry is still read", prefs.getString("pw.cache-a", null))
+        assertEquals("the damaged entry was not kept", "v1:AAAA", prefs.getString("lost.pw.cache-a", null))
+        assertEquals(1, sealer.keysCreated)
 
+        // The same name damaged again keeps the first entry it set aside.
         prefs.edit().putString("pw.cache-a", "garbage").commit()
-        assertUnreadable { store.passwordFor("cache-a", fileExists = false) { true } }
-        assertEquals("garbage", prefs.getString("pw.cache-a", null))
+        // No file uses it (the envelope case: its files were deleted to restore it from its words).
+        val fresh = store.passwordFor("cache-a", fileExists = false, opensWithLegacyPassword = newFile)
+        assertEquals(64, fresh.length)
+        assertEquals(fresh, store.passwordFor("cache-a", true) { false })
+        assertEquals("v1:AAAA", prefs.getString("lost.pw.cache-a", null))
+
+        // A file that still opens with the empty password of older builds was never re-keyed: it gets a new one.
+        store.passwordFor("cache-b", false, newFile)
+        prefs.edit().putString("pw.cache-b", "v1:" + "A".repeat(80)).commit()
+        assertEquals(64, store.passwordFor("cache-b", fileExists = true) { true }.length)
     }
 
     @Test
     fun anEntryCopiedToAnotherNameDoesNotDecrypt() {
+        val a = store.passwordFor("cache-a", false, newFile)
+        val entry = prefs.getString("pw.cache-a", null)
+        prefs.edit().putString("pw.cache-b", entry).commit()
+        assertMissing { store.passwordFor("cache-b", true) { false } }
+        assertEquals(entry, prefs.getString("lost.pw.cache-b", null))
+        assertEquals(a, store.passwordFor("cache-a", true) { false })
+    }
+
+    /**
+     * F2: a lost Keystore key leaves every entry unreadable for good. They are all set aside at once and
+     * kept; each re-keyed file reads as Missing and is rebuilt from its seed under a new cache id, whose
+     * password (and Add Wallet's) comes from a new key.
+     */
+    @Test
+    fun aLostKeySetsEveryEntryAsideAndLetsWalletsRebuild() {
         store.passwordFor("cache-a", false, newFile)
-        prefs.edit().putString("pw.cache-b", prefs.getString("pw.cache-a", null)).commit()
-        assertUnreadable { store.passwordFor("cache-b", true) { true } }
+        store.passwordFor("cache-b", false, newFile)
+        val before = entries()
+        sealer.dropKey()
+
+        assertMissing { store.passwordFor("cache-a", true) { false } }
+        assertTrue("an entry of the lost key is still read", entries().isEmpty())
+        assertEquals(before.mapKeys { "lost." + it.key }, prefs.all.filterKeys { it.startsWith("lost.") })
+        assertEquals(1, sealer.keysCreated)
+        assertMissing { store.passwordFor("cache-b", true) { false } }
+
+        // The rebuilt cache (a new id, no file yet) and a new wallet get passwords under a new key.
+        val rebuilt = store.passwordFor("cache-a-2", false, newFile)
+        assertEquals(2, sealer.keysCreated)
+        assertEquals(rebuilt, WalletFilePasswords(prefs, sealer).passwordFor("cache-a-2", true) { false })
+        assertEquals(64, store.passwordFor("cache-c", false, newFile).length)
+        assertEquals(2, sealer.keysCreated)
+        assertEquals("a set-aside entry was replaced", before.size, prefs.all.keys.count { it.startsWith("lost.") })
     }
 
     @Test
-    fun aLostKeyFailsClosedForOldAndNewEntries() {
-        val before = store.passwordFor("cache-a", false, newFile)
-        val entry = prefs.getString("pw.cache-a", null)
-        sealer.dropKey()
-        assertUnreadable { store.passwordFor("cache-a", true) { true } }
-        // No new key while entries need the old one: they would stay unreadable for good.
+    fun aKeystoreThatDoesNotAnswerSetsNothingAside() {
+        store.passwordFor("cache-a", false, newFile)
+        val before = prefs.all.toMap()
+        sealer.breakHasKey = true
+        assertUnreadable { store.passwordFor("cache-a", true) { fail("a stored entry is never re-created"); true } }
         assertUnreadable { store.passwordFor("cache-b", false, newFile) }
-        assertEquals(1, sealer.keysCreated)
-        assertEquals(entry, prefs.getString("pw.cache-a", null))
-        assertNull(prefs.getString("pw.cache-b", null))
-        assertNotEquals("", before)
+        assertEquals(before, prefs.all)
+        sealer.breakHasKey = false
+        assertEquals(64, store.passwordFor("cache-a", true) { false }.length)
+    }
+
+    @Test
+    fun anEntryThatCannotBeSetAsideStays() {
+        store.passwordFor("cache-a", false, newFile)
+        prefs.edit().putString("pw.cache-a", "garbage").commit()
+        val failing = WalletFilePasswords(NoCommitPrefs(prefs), sealer)
+        assertUnreadable { failing.passwordFor("cache-a", true) { false } }
+        assertEquals("garbage", prefs.getString("pw.cache-a", null))
     }
 
     @Test
@@ -180,6 +238,11 @@ class WalletFilePasswordsTest {
         store.passwordFor("cache-b", false, newFile)
         store.delete("cache-b")
         assertFalse(store.has("cache-b"))
+        // A set-aside entry goes with its files too.
+        prefs.edit().putString("pw.cache-c", "garbage").commit()
+        assertMissing { store.passwordFor("cache-c", true) { false } }
+        store.delete("cache-c")
+        assertFalse(prefs.all.keys.any { it.endsWith("cache-c") })
         assertEquals(a, store.passwordFor("cache-a", true) { false })
     }
 
@@ -190,6 +253,14 @@ class WalletFilePasswordsTest {
         assertTrue(Regex("[0-9a-f]{64}").matches(a))
         assertNotEquals(a, b)
         assertTrue(entries().isEmpty())
+    }
+
+    private fun assertMissing(block: () -> Unit) {
+        try {
+            block()
+            fail("expected a missing password")
+        } catch (_: WalletFilePasswordException.Missing) {
+        }
     }
 
     private fun assertUnreadable(block: () -> Unit) {

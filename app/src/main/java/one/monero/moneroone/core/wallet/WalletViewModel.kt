@@ -624,14 +624,14 @@ class WalletViewModel(application: Application) : AndroidViewModel(application) 
             val nodeUri = getSelectedNode()
             Timber.d("openActiveWallet: wallet=${info.id} cacheId=$cacheId node=$nodeUri seedType=$seedType")
 
-            // An unreadable password (a damaged entry, a Keystore failure) fails this open, writes
-            // nothing, and the next open tries again.
+            // A Keystore failure (Unreadable) fails this open, writes nothing, and the next open tries
+            // again. A damaged entry or a lost Keystore key is set aside and reads as Missing.
             val walletPassword = try {
                 withContext(Dispatchers.IO) { walletFilePasswords.forKitWallet(context, cacheId, cacheId) }
             } catch (e: WalletFilePasswordException.Missing) {
-                // The file was re-keyed and its password is gone, so it never opens again. Keep it and
-                // rebuild from the seed under a new cache id, as for an unloadable cache. The old file
-                // never gets a new password.
+                // The file was re-keyed and its password is gone (or can never decrypt again), so it
+                // never opens again. Keep it and rebuild from the seed under a new cache id, as for an
+                // unloadable cache. The old file never gets a new password.
                 if (healed) throw e
                 Timber.e("openActiveWallet: cache $cacheId has no stored file password; rebuilding the cache, files kept")
                 check(!hasSeedMismatch(info.id)) { "Seed phrase doesn't match current wallet; original files preserved" }
