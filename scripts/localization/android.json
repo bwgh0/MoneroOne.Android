@@ -2327,5 +2327,22 @@
     "uk": "Дані графіка недоступні",
     "zh-Hans": "图表数据不可用",
     "zh-Hant": "無法取得圖表資料"
+  },
+  "Another app is covering the screen. Turn it off, then try again.": {
+    "de": "Eine andere App überdeckt den Bildschirm. Schalte sie aus und versuche es dann erneut.",
+    "es": "Otra app está cubriendo la pantalla. Desactívala y vuelve a intentarlo.",
+    "fr": "Une autre app recouvre l’écran. Désactivez-la, puis réessayez.",
+    "it": "Un’altra app copre lo schermo. Disattivala, poi riprova.",
+    "ja": "別のアプリが画面に重なっています。そのアプリをオフにしてから、もう一度お試しください。",
+    "ko": "다른 앱이 화면을 가리고 있습니다. 그 앱을 끈 다음 다시 시도하십시오.",
+    "nl": "Een andere app bedekt het scherm. Zet die uit en probeer het opnieuw.",
+    "pl": "Inna aplikacja zasłania ekran. Wyłącz ją, a potem spróbuj ponownie.",
+    "pt-BR": "Outro app está cobrindo a tela. Desative-o e tente novamente.",
+    "ro": "O altă aplicație acoperă ecranul. Dezactiveaz-o, apoi încearcă din nou.",
+    "ru": "Другое приложение перекрывает экран. Отключите его и повторите попытку.",
+    "tr": "Başka bir uygulama ekranı kapatıyor. O uygulamayı kapatın, ardından tekrar deneyin.",
+    "uk": "Інший застосунок перекриває екран. Вимкніть його й спробуйте знову.",
+    "zh-Hans": "另一个 App 正在遮挡屏幕。请将其关闭，然后重试。",
+    "zh-Hant": "另一個 App 正在遮擋螢幕。請將其關閉，然後再試一次。"
   }
 }

@@ -105,7 +105,6 @@ import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
@@ -123,7 +122,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.pointer.pointerInteropFilter
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
@@ -196,7 +194,7 @@ import one.monero.moneroone.ui.components.Motion
 import one.monero.moneroone.ui.components.OnNavEntryEnd
 import one.monero.moneroone.ui.components.PrimaryButton
 import one.monero.moneroone.ui.components.ShrinkToFitText
-import one.monero.moneroone.ui.components.touchObscured
+import one.monero.moneroone.ui.components.dropObscuredTouches
 import one.monero.moneroone.ui.theme.ErrorRed
 import one.monero.moneroone.ui.theme.MoneroOrange
 import one.monero.moneroone.ui.theme.MoneroTheme
@@ -2008,14 +2006,13 @@ private fun ReviewPhase(
         } else null
 
         // Send button
-        @OptIn(ExperimentalComposeUiApi::class)
         PrimaryButton(
             onClick = onConfirm,
             modifier = Modifier
                 .fillMaxWidth()
                 .sendWaitHint(feeLoading && wait != SendWait.Ready)
                 .sendHint(sendHint)
-                .pointerInteropFilter { event -> touchObscured(event.flags) },
+                .dropObscuredTouches(),
             enabled = feeReady && reviewFee.prepared != null && !sendInProgress && !needsSweepAllChoice
         ) {
             Icon(Icons.AutoMirrored.Filled.Send, contentDescription = null, modifier = Modifier.size(20.dp))

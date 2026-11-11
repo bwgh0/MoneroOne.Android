@@ -4,6 +4,7 @@ import android.content.Intent
 import androidx.compose.runtime.mutableStateOf
 import android.content.Context
 import android.os.Bundle
+import android.view.MotionEvent
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
@@ -14,6 +15,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
 import one.monero.moneroone.paymentlinks.PaymentLinkStore
+import one.monero.moneroone.ui.components.OverlayGuard
 import one.monero.moneroone.ui.navigation.MoneroOneNavHost
 import one.monero.moneroone.ui.theme.MoneroOneTheme
 import one.monero.moneroone.ui.theme.setSystemNightMode
@@ -43,6 +45,12 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+
+    override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        // Send and Receive drop a touch that an overlay covers: tell the user why (OverlayGuard).
+        OverlayGuard.touchArrived(window, ev)
+        return super.dispatchTouchEvent(ev)
+    }
 
     override fun onSaveInstanceState(outState: Bundle) {
         pendingPaymentLink.value?.let { outState.putString("pending_payment_link", it) }

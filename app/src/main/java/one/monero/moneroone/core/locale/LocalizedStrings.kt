@@ -145,6 +145,7 @@ internal val localizedStrings: Map<String, Int> = mapOf(
     "An accurate date speeds up scanning. Skip to scan from genesis." to R.string.l10n_an_accurate_date_speeds_up_scanning_skip_to_scan_from_g_f35fca91,
     "An unknown error occurred. Please check your seed phrase and try again." to R.string.l10n_an_unknown_error_occurred_please_check_your_seed_phrase_004f0a9b,
     "An unknown error occurred. Please try again." to R.string.l10n_an_unknown_error_occurred_please_try_again_82fcdad5,
+    "Another app is covering the screen. Turn it off, then try again." to R.string.l10n_another_app_is_covering_the_screen_turn_it_off_then_try_1a10f2e2,
     "Any" to R.string.l10n_any_2b505597,
     "Anyone who has this link can claim the money. Send it to one person in a private chat. You can take the money back until someone claims it." to R.string.l10n_anyone_who_has_this_link_can_claim_the_money_send_it_to_75e45a6d,
     "Anyone with the link" to R.string.l10n_anyone_with_the_link_5b7f7017,

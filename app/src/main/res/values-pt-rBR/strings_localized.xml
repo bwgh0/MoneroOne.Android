@@ -142,6 +142,7 @@
     <string name="l10n_an_accurate_date_speeds_up_scanning_skip_to_scan_from_g_f35fca91" formatted="false">"Uma data precisa acelera a varredura. Pule para escanear desde o bloco gênese."</string>
     <string name="l10n_an_unknown_error_occurred_please_check_your_seed_phrase_004f0a9b" formatted="false">"Ocorreu um erro desconhecido. Verifique sua frase-semente e tente novamente."</string>
     <string name="l10n_an_unknown_error_occurred_please_try_again_82fcdad5" formatted="false">"Ocorreu um erro desconhecido. Tente novamente."</string>
+    <string name="l10n_another_app_is_covering_the_screen_turn_it_off_then_try_1a10f2e2" formatted="false">"Outro app está cobrindo a tela. Desative-o e tente novamente."</string>
     <string name="l10n_any_2b505597" formatted="false">"Todos"</string>
     <string name="l10n_anyone_who_has_this_link_can_claim_the_money_send_it_to_75e45a6d" formatted="false">"Qualquer pessoa que tenha este link pode resgatar o dinheiro. Envie-o a uma única pessoa em um chat privado. Você pode recuperar o dinheiro até que alguém o resgate."</string>
     <string name="l10n_anyone_with_the_link_5b7f7017" formatted="false">"Qualquer pessoa com o link"</string>

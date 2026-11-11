@@ -142,6 +142,7 @@
     <string name="l10n_an_accurate_date_speeds_up_scanning_skip_to_scan_from_g_f35fca91" formatted="false">"准确的日期可以加快扫描。跳过则从创世区块开始扫描。"</string>
     <string name="l10n_an_unknown_error_occurred_please_check_your_seed_phrase_004f0a9b" formatted="false">"发生未知错误。请检查你的助记词，然后重试。"</string>
     <string name="l10n_an_unknown_error_occurred_please_try_again_82fcdad5" formatted="false">"发生未知错误。请重试。"</string>
+    <string name="l10n_another_app_is_covering_the_screen_turn_it_off_then_try_1a10f2e2" formatted="false">"另一个 App 正在遮挡屏幕。请将其关闭，然后重试。"</string>
     <string name="l10n_any_2b505597" formatted="false">"不限"</string>
     <string name="l10n_anyone_who_has_this_link_can_claim_the_money_send_it_to_75e45a6d" formatted="false">"任何拿到此链接的人都可以领取款项。请在私密聊天中只发给一个人。在有人领取之前，你可以取回款项。"</string>
     <string name="l10n_anyone_with_the_link_5b7f7017" formatted="false">"任何拿到链接的人"</string>

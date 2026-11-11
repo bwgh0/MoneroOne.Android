@@ -142,6 +142,7 @@
     <string name="l10n_an_accurate_date_speeds_up_scanning_skip_to_scan_from_g_f35fca91" formatted="false">"Une date précise accélère l’analyse. Passez cette étape pour analyser depuis le bloc de genèse."</string>
     <string name="l10n_an_unknown_error_occurred_please_check_your_seed_phrase_004f0a9b" formatted="false">"Une erreur inconnue s’est produite. Vérifiez votre phrase de récupération et réessayez."</string>
     <string name="l10n_an_unknown_error_occurred_please_try_again_82fcdad5" formatted="false">"Une erreur inconnue s’est produite. Réessayez."</string>
+    <string name="l10n_another_app_is_covering_the_screen_turn_it_off_then_try_1a10f2e2" formatted="false">"Une autre app recouvre l’écran. Désactivez-la, puis réessayez."</string>
     <string name="l10n_any_2b505597" formatted="false">"Toutes"</string>
     <string name="l10n_anyone_who_has_this_link_can_claim_the_money_send_it_to_75e45a6d" formatted="false">"Toute personne qui possède ce lien peut récupérer l’argent. Envoyez-le à une seule personne dans une conversation privée. Vous pouvez reprendre l’argent tant que personne ne l’a récupéré."</string>
     <string name="l10n_anyone_with_the_link_5b7f7017" formatted="false">"Toute personne ayant le lien"</string>

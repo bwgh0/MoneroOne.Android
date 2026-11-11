@@ -142,6 +142,7 @@
     <string name="l10n_an_accurate_date_speeds_up_scanning_skip_to_scan_from_g_f35fca91" formatted="false">"Ein genaues Datum beschleunigt den Scan. Überspringe es, um ab dem Genesis-Block zu scannen."</string>
     <string name="l10n_an_unknown_error_occurred_please_check_your_seed_phrase_004f0a9b" formatted="false">"Ein unbekannter Fehler ist aufgetreten. Prüfe deine Seed-Phrase und versuche es erneut."</string>
     <string name="l10n_an_unknown_error_occurred_please_try_again_82fcdad5" formatted="false">"Ein unbekannter Fehler ist aufgetreten. Versuche es erneut."</string>
+    <string name="l10n_another_app_is_covering_the_screen_turn_it_off_then_try_1a10f2e2" formatted="false">"Eine andere App überdeckt den Bildschirm. Schalte sie aus und versuche es dann erneut."</string>
     <string name="l10n_any_2b505597" formatted="false">"Beliebig"</string>
     <string name="l10n_anyone_who_has_this_link_can_claim_the_money_send_it_to_75e45a6d" formatted="false">"Jeder, der diesen Link hat, kann das Geld einlösen. Sende ihn nur an eine Person in einem privaten Chat. Du kannst das Geld zurückholen, bis jemand es einlöst."</string>
     <string name="l10n_anyone_with_the_link_5b7f7017" formatted="false">"Jeder mit dem Link"</string>

@@ -54,10 +54,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.input.pointer.pointerInteropFilter
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -72,7 +70,7 @@ import one.monero.moneroone.ui.components.GlassCard
 import one.monero.moneroone.ui.components.FieldHeight
 import one.monero.moneroone.ui.components.FieldShape
 import one.monero.moneroone.ui.components.PrimaryButton
-import one.monero.moneroone.ui.components.touchObscured
+import one.monero.moneroone.ui.components.dropObscuredTouches
 import one.monero.moneroone.ui.theme.ErrorRed
 import one.monero.moneroone.ui.theme.MoneroTheme
 import one.monero.moneroone.ui.theme.MoneroOrange
@@ -516,14 +514,13 @@ fun PaymentLinkReview(
         // (iOS fundHint).
         val fundHint = if (feeReady) LinkReviewSpoken.fundHint(amount, lines(amount)) else null
 
-        @OptIn(ExperimentalComposeUiApi::class)
         PrimaryButton(
             onClick = { draft?.let { onConfirm(it, reserve, prepared) } },
             modifier = Modifier
                 .fillMaxWidth()
                 .sendWaitHint(building && wait != SendWait.Ready)
                 .sendHint(fundHint)
-                .pointerInteropFilter { event -> touchObscured(event.flags) },
+                .dropObscuredTouches(),
             enabled = feeReady && !overBalance && prepared != null && !sendInProgress
         ) {
             Icon(Icons.AutoMirrored.Filled.Send, contentDescription = null, modifier = Modifier.size(20.dp))

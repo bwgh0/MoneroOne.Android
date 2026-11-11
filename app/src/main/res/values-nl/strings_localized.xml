@@ -142,6 +142,7 @@
     <string name="l10n_an_accurate_date_speeds_up_scanning_skip_to_scan_from_g_f35fca91" formatted="false">"Een juiste datum versnelt het scannen. Sla over om vanaf het genesisblok te scannen."</string>
     <string name="l10n_an_unknown_error_occurred_please_check_your_seed_phrase_004f0a9b" formatted="false">"Er is een onbekende fout opgetreden. Controleer je seedzin en probeer het opnieuw."</string>
     <string name="l10n_an_unknown_error_occurred_please_try_again_82fcdad5" formatted="false">"Er is een onbekende fout opgetreden. Probeer het opnieuw."</string>
+    <string name="l10n_another_app_is_covering_the_screen_turn_it_off_then_try_1a10f2e2" formatted="false">"Een andere app bedekt het scherm. Zet die uit en probeer het opnieuw."</string>
     <string name="l10n_any_2b505597" formatted="false">"Alle"</string>
     <string name="l10n_anyone_who_has_this_link_can_claim_the_money_send_it_to_75e45a6d" formatted="false">"Iedereen die deze link heeft, kan het geld claimen. Stuur hem naar één persoon in een privéchat. Je kunt het geld terugnemen totdat iemand het claimt."</string>
     <string name="l10n_anyone_with_the_link_5b7f7017" formatted="false">"Iedereen met de link"</string>

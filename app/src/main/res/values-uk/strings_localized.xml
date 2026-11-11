@@ -142,6 +142,7 @@
     <string name="l10n_an_accurate_date_speeds_up_scanning_skip_to_scan_from_g_f35fca91" formatted="false">"Точна дата пришвидшує сканування. Пропустіть, щоб сканувати з першого блоку."</string>
     <string name="l10n_an_unknown_error_occurred_please_check_your_seed_phrase_004f0a9b" formatted="false">"Сталася невідома помилка. Перевірте мнемонічну фразу й повторіть спробу."</string>
     <string name="l10n_an_unknown_error_occurred_please_try_again_82fcdad5" formatted="false">"Сталася невідома помилка. Повторіть спробу."</string>
+    <string name="l10n_another_app_is_covering_the_screen_turn_it_off_then_try_1a10f2e2" formatted="false">"Інший застосунок перекриває екран. Вимкніть його й спробуйте знову."</string>
     <string name="l10n_any_2b505597" formatted="false">"Будь-яка"</string>
     <string name="l10n_anyone_who_has_this_link_can_claim_the_money_send_it_to_75e45a6d" formatted="false">"Будь-хто, хто має це посилання, може забрати гроші. Надішліть його одній людині в приватному чаті. Ви можете повернути гроші, поки їх ніхто не забрав."</string>
     <string name="l10n_anyone_with_the_link_5b7f7017" formatted="false">"Будь-хто, хто має посилання"</string>

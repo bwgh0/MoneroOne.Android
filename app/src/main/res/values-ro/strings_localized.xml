@@ -142,6 +142,7 @@
     <string name="l10n_an_accurate_date_speeds_up_scanning_skip_to_scan_from_g_f35fca91" formatted="false">"O dată exactă accelerează scanarea. Omite pentru a scana de la blocul geneză."</string>
     <string name="l10n_an_unknown_error_occurred_please_check_your_seed_phrase_004f0a9b" formatted="false">"A apărut o eroare necunoscută. Verifică fraza seed și încearcă din nou."</string>
     <string name="l10n_an_unknown_error_occurred_please_try_again_82fcdad5" formatted="false">"A apărut o eroare necunoscută. Încearcă din nou."</string>
+    <string name="l10n_another_app_is_covering_the_screen_turn_it_off_then_try_1a10f2e2" formatted="false">"O altă aplicație acoperă ecranul. Dezactiveaz-o, apoi încearcă din nou."</string>
     <string name="l10n_any_2b505597" formatted="false">"Oricare"</string>
     <string name="l10n_anyone_who_has_this_link_can_claim_the_money_send_it_to_75e45a6d" formatted="false">"Oricine are acest link poate revendica banii. Trimite-l unei singure persoane într-un chat privat. Poți recupera banii până când cineva îi revendică."</string>
     <string name="l10n_anyone_with_the_link_5b7f7017" formatted="false">"Oricine are linkul"</string>

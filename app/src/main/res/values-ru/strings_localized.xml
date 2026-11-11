@@ -142,6 +142,7 @@
     <string name="l10n_an_accurate_date_speeds_up_scanning_skip_to_scan_from_g_f35fca91" formatted="false">"Точная дата ускоряет сканирование. Пропустите этот шаг, чтобы сканировать с первого блока."</string>
     <string name="l10n_an_unknown_error_occurred_please_check_your_seed_phrase_004f0a9b" formatted="false">"Произошла неизвестная ошибка. Проверьте мнемоническую фразу и повторите попытку."</string>
     <string name="l10n_an_unknown_error_occurred_please_try_again_82fcdad5" formatted="false">"Произошла неизвестная ошибка. Повторите попытку."</string>
+    <string name="l10n_another_app_is_covering_the_screen_turn_it_off_then_try_1a10f2e2" formatted="false">"Другое приложение перекрывает экран. Отключите его и повторите попытку."</string>
     <string name="l10n_any_2b505597" formatted="false">"Любой"</string>
     <string name="l10n_anyone_who_has_this_link_can_claim_the_money_send_it_to_75e45a6d" formatted="false">"Любой, у кого есть эта ссылка, может забрать деньги. Отправьте её одному человеку в личном чате. Вы можете вернуть деньги, пока их никто не забрал."</string>
     <string name="l10n_anyone_with_the_link_5b7f7017" formatted="false">"Любой, у кого есть ссылка"</string>

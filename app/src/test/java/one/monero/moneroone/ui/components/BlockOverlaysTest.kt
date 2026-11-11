@@ -33,4 +33,24 @@ class BlockOverlaysTest {
         holds.release("window")
         assertEquals(2, log.size)
     }
+
+    @Test
+    fun `a dropped touch tells only while a screen holds the guard`() {
+        val holds = WindowHolds<String>(on = {}, off = {})
+        assertFalse(holds.isHeld("window"))
+        holds.acquire("window")
+        assertTrue(holds.isHeld("window"))
+        holds.release("window")
+        assertFalse("Main after Send: no message", holds.isHeld("window"))
+    }
+
+    @Test
+    fun `one message per burst of dropped touches`() {
+        val notice = DroppedTouchNotice(intervalMs = 4_000L)
+        assertTrue(notice.claim(10_000L))
+        assertFalse("the first message still shows", notice.claim(10_500L))
+        assertFalse(notice.claim(13_999L))
+        assertTrue("the first one is gone", notice.claim(14_000L))
+        assertFalse(notice.claim(14_001L))
+    }
 }
