@@ -400,7 +400,8 @@ private fun SeedStatusRow(entry: SeedEntryState, onClear: () -> Unit, modifier: 
                 words to error
             }
             Status.InvalidPhrase -> tr("Invalid seed phrase. Please check your words and try again.") to error
-            Status.Passphrase -> tr("This Polyseed uses a passphrase. Monero One does not support Polyseed passphrases yet.") to error
+            // Neutral, as on iOS: the passphrase field under the grid opens it.
+            Status.Passphrase -> tr("This Polyseed uses a passphrase. Enter it below.") to MaterialTheme.colorScheme.onSurfaceVariant
             is Status.Valid -> tr("Valid seed phrase") to SuccessGreen
         }
     }

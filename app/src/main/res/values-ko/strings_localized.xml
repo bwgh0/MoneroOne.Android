@@ -82,6 +82,7 @@
     <string name="l10n_6_digits_e0efd043" formatted="false">"6자리"</string>
     <string name="l10n_6_digit_pin_recommended_s_61cc2218" formatted="false">"6자리 PIN, 권장. %1$s"</string>
     <string name="l10n_64_lowercase_hex_characters_ee749803" formatted="false">"소문자 16진수 64자"</string>
+    <string name="l10n_a_passphrase_makes_a_different_wallet_you_need_both_the_6c527c36" formatted="false">"암호 문구를 사용하면 다른 지갑이 만들어집니다. 복원하려면 단어와 암호 문구가 모두 필요합니다."</string>
     <string name="l10n_about_4efca0d1" formatted="false">"정보"</string>
     <string name="l10n_about_s_xmr_e24cc9d7" formatted="false">"약 %1$s XMR"</string>
     <string name="l10n_above_80792346" formatted="false">"이상"</string>
@@ -257,6 +258,7 @@
     <string name="l10n_confirm_backup_fc437eec" formatted="false">"백업"</string>
     <string name="l10n_confirm_new_pin_ed9fdb4e" formatted="false">"새 PIN 확인"</string>
     <string name="l10n_confirm_pin_4fa10c7b" formatted="false">"PIN 확인"</string>
+    <string name="l10n_confirm_passphrase_aa4e492b" formatted="false">"암호 문구 확인"</string>
     <string name="l10n_confirm_sends_fc90ba97" formatted="false">"보내기 전 확인"</string>
     <string name="l10n_confirm_your_pin_33d1e1ba" formatted="false">"PIN 확인"</string>
     <string name="l10n_confirm_on_your_trezor_42f77ccb" formatted="false">"Trezor에서 확인하세요"</string>
@@ -543,6 +545,7 @@
     <string name="l10n_hide_keyboard_f6b0718e" formatted="false">"키보드 숨기기"</string>
     <string name="l10n_hide_memo_b25fa21b" formatted="false">"메모 숨기기"</string>
     <string name="l10n_hide_note_9ada2698" formatted="false">"메모 숨기기"</string>
+    <string name="l10n_hide_passphrase_8ecdc98c" formatted="false">"암호 문구 숨기기"</string>
     <string name="l10n_hide_password_a60a56c5" formatted="false">"비밀번호 숨기기"</string>
     <string name="l10n_hides_balance_history_and_returns_to_now_29508d25" formatted="false">"잔액 기록을 숨기고 현재로 돌아갑니다"</string>
     <string name="l10n_historical_balance_3f9a1eb4" formatted="false">"과거 잔액"</string>
@@ -794,6 +797,8 @@
     <string name="l10n_pair_failed_2d331819" formatted="false">"페어링 실패"</string>
     <string name="l10n_pair_trezor_499e2a05" formatted="false">"Trezor 페어링"</string>
     <string name="l10n_pairing_wallet_9a93ac21" formatted="false">"지갑 페어링 중…"</string>
+    <string name="l10n_passphrase_e7611f05" formatted="false">"암호 문구"</string>
+    <string name="l10n_passphrases_don_t_match_93fc844c" formatted="false">"암호 문구가 일치하지 않음"</string>
     <string name="l10n_password_e7cf3ef4" formatted="false">"암호"</string>
     <string name="l10n_paste_f3380f7b" formatted="false">"붙여넣기"</string>
     <string name="l10n_paste_address_from_clipboard_dcb429a0" formatted="false">"클립보드에서 주소 붙여넣기"</string>
@@ -1057,6 +1062,7 @@
     <string name="l10n_show_amounts_f9a4240e" formatted="false">"금액 보기"</string>
     <string name="l10n_show_authentication_f918e5e1" formatted="false">"인증 정보 표시"</string>
     <string name="l10n_show_history_7dbece31" formatted="false">"기록 보기"</string>
+    <string name="l10n_show_passphrase_76880d38" formatted="false">"암호 문구 보기"</string>
     <string name="l10n_show_password_6aeaa6a5" formatted="false">"비밀번호 표시"</string>
     <string name="l10n_show_transaction_key_a69e0052" formatted="false">"거래 키 표시"</string>
     <string name="l10n_showing_new_address_s_6e300332" formatted="false">"새 주소 표시 중, %1$s"</string>
@@ -1142,6 +1148,7 @@
     <string name="l10n_the_clipboard_clears_in_s_0329e50d" formatted="false">"클립보드는 %1$s 후에 지워집니다."</string>
     <string name="l10n_the_lookup_took_too_long_bae6d149" formatted="false">"조회 시간이 너무 오래 걸렸습니다"</string>
     <string name="l10n_the_node_did_not_confirm_this_transaction_it_may_have_g_ccbcf58d" formatted="false">"노드가 이 거래를 확인하지 않았습니다. 거래가 완료되었을 수 있습니다. 다시 보내기 전에 활동을 확인하세요."</string>
+    <string name="l10n_the_passphrase_is_too_long_use_s_bytes_or_fewer_fd7d42e2" formatted="false">"암호 문구가 너무 깁니다. %1$s바이트 이하로 입력하세요."</string>
     <string name="l10n_the_payment_could_not_be_confirmed_if_it_went_through_t_9543d69a" formatted="false">"결제를 확인할 수 없습니다. 결제가 완료되었다면 링크가 활동에 표시됩니다."</string>
     <string name="l10n_the_payment_link_failed_its_safety_check_nothing_was_se_9e2a494f" formatted="false">"결제 링크가 보안 검사를 통과하지 못했습니다. 아무것도 전송되지 않았습니다."</string>
     <string name="l10n_the_price_feed_has_no_s_quote_0b226e88" formatted="false">"가격 피드에 %1$s 시세가 없습니다."</string>
@@ -1150,7 +1157,7 @@
     <string name="l10n_the_value_of_monero_can_fluctuate_significantly_only_us_284367aa" formatted="false">"Monero의 가치는 크게 변동할 수 있습니다. 잃어도 괜찮은 자금만 사용하세요."</string>
     <string name="l10n_the_wallet_couldn_t_load_its_keys_so_no_receive_address_97a33f75" formatted="false">"지갑 키를 불러올 수 없어 받기 주소를 표시할 수 없습니다. 이 문제가 해결될 때까지 이 앱에 표시된 어떤 주소로도 자금을 보내지 마세요. 앱을 강제 종료한 후 다시 여세요. 문제가 계속되면 시드로 지갑을 복원하세요."</string>
     <string name="l10n_the_wallet_stays_unlocked_until_the_app_is_force_closed_eb3ed2b1" formatted="false">"앱을 강제 종료할 때까지 지갑이 잠금 해제 상태로 유지됩니다"</string>
-    <string name="l10n_this_polyseed_uses_a_passphrase_monero_one_does_not_sup_2d07f5e0" formatted="false">"이 Polyseed는 암호 문구를 사용합니다. Monero One은 아직 Polyseed 암호 문구를 지원하지 않습니다."</string>
+    <string name="l10n_this_polyseed_uses_a_passphrase_enter_it_below_fd6178dd" formatted="false">"이 Polyseed는 암호 문구를 사용합니다. 아래에 입력하세요."</string>
     <string name="l10n_this_wallet_a5d7a28b" formatted="false">"이 지갑"</string>
     <string name="l10n_this_device_does_not_support_biometric_authentication_y_60fadc72" formatted="false">"이 기기는 생체 인증을 지원하지 않습니다. 기기에 생체 인증을 설정하면 나중에 설정에서 활성화할 수 있습니다."</string>
     <string name="l10n_this_helps_speed_up_transaction_scanning_by_skipping_bl_ff8147d6" formatted="false">"지갑이 생성되기 전의 블록을 건너뛰어 거래 스캔 속도를 높입니다."</string>
@@ -1179,6 +1186,7 @@
     <string name="l10n_this_removes_wallet_data_from_this_device_only_your_wal_e09970ba" formatted="false">"이 기기에서 지갑을 제거합니다. 시드 문구로 복구할 수 있습니다."</string>
     <string name="l10n_this_seed_phrase_is_already_used_by_s_5d2ed787" formatted="false">"이 시드 문구는 이미 “%1$s” 지갑에서 사용 중입니다"</string>
     <string name="l10n_this_software_is_provided_as_is_while_we_strive_for_sec_aec10f71" formatted="false">"이 소프트웨어는 있는 그대로 제공됩니다. 보안과 안정성을 위해 노력하지만 소프트웨어에 버그가 없다고 보장할 수는 없습니다."</string>
+    <string name="l10n_this_wallet_also_needs_its_passphrase_2c4b70ce" formatted="false">"이 지갑에는 암호 문구도 필요합니다."</string>
     <string name="l10n_this_wallet_is_view_only_and_cannot_send_d1c7e692" formatted="false">"이 지갑은 보기 전용이므로 보낼 수 없습니다"</string>
     <string name="l10n_this_wallet_is_view_only_and_cannot_send_switch_to_a_wa_90c60f19" formatted="false">"이 지갑은 보기 전용이므로 보낼 수 없습니다. 보낼 수 있는 지갑으로 전환한 다음 링크를 다시 여십시오."</string>
     <string name="l10n_this_wallet_scans_again_from_its_restore_height_transac_722eee0c" formatted="false">"이 지갑을 복원 높이부터 다시 스캔합니다. 지난 송금의 거래 키는 삭제됩니다."</string>
@@ -1273,6 +1281,7 @@
     <string name="l10n_use_new_address_4d01a4ee" formatted="false">"새 주소 사용"</string>
     <string name="l10n_use_pin_3e03ee29" formatted="false">"PIN 사용"</string>
     <string name="l10n_use_tor_b0dc81f5" formatted="false">"Tor 사용"</string>
+    <string name="l10n_use_a_passphrase_f7290265" formatted="false">"암호 문구 사용"</string>
     <string name="l10n_use_an_ip_address_and_port_for_example_127_0_0_1_9050_2e0d26ba" formatted="false">"IP 주소와 포트를 사용하세요. 예: 127.0.0.1:9050."</string>
     <string name="l10n_use_biometrics_7827a57f" formatted="false">"생체 인식"</string>
     <string name="l10n_use_fingerprint_or_face_to_unlock_5fdb5d2e" formatted="false">"지문 또는 얼굴로 잠금 해제"</string>

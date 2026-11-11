@@ -96,7 +96,13 @@ private const val SEED_MISMATCH_MESSAGE = "Seed phrase doesn't match current wal
 
 /** What the screen may show once the PIN is verified. */
 private sealed interface SeedReveal {
-    class Show(val words: List<String>, val type: SeedType, val electrumWords: List<String>?) : SeedReveal
+    /** [needsPassphrase]: the words open the wallet only with its passphrase (iOS BackupView). */
+    class Show(
+        val words: List<String>,
+        val type: SeedType,
+        val electrumWords: List<String>?,
+        val needsPassphrase: Boolean
+    ) : SeedReveal
     class Refuse(val message: String) : SeedReveal
 }
 
@@ -113,13 +119,15 @@ private suspend fun seedRevealFor(walletViewModel: WalletViewModel, boundWalletI
     val words = walletViewModel.getSeedPhrase(walletId)
     val type = walletViewModel.getSeedType(walletId)
     val electrumWords = if (type == SeedType.BIP39_24 || type == SeedType.POLYSEED_16) walletViewModel.getElectrumSeedPhrase(walletId) else null
+    val needsPassphrase = walletViewModel.seedNeedsPassphrase(walletId)
     // Checked after the reads, so a switch while they ran is reported as one.
     if (walletViewModel.activeWallet.value?.id != walletId) return SeedReveal.Refuse(WALLET_CHANGED_MESSAGE)
     if (words.isNullOrEmpty() || type == null) return SeedReveal.Refuse(NO_SEED_MESSAGE)
     // The open wallet file does not derive from these words: a backup of them
     // would not back up the wallet's funds (iOS seedMismatch).
     if (!walletViewModel.seedMatchesWalletFile(walletId)) return SeedReveal.Refuse(SEED_MISMATCH_MESSAGE)
-    return SeedReveal.Show(words, type, electrumWords)
+    // A passphrase wallet shows no other form of its words: each would open another wallet.
+    return SeedReveal.Show(words, type, electrumWords.takeIf { !needsPassphrase }, needsPassphrase)
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -136,6 +144,7 @@ fun BackupSeedScreen(
     var seedWords by remember { mutableStateOf<List<String>>(emptyList()) }
     var electrumSeedWords by remember { mutableStateOf<List<String>?>(null) }
     var seedType by remember { mutableStateOf<SeedType?>(null) }
+    var needsPassphrase by remember { mutableStateOf(false) }
     var showElectrum by remember { mutableStateOf(false) }
     var copiedToClipboard by remember { mutableStateOf(false) }
 
@@ -206,6 +215,7 @@ fun BackupSeedScreen(
                                 seedWords = reveal.words
                                 seedType = reveal.type
                                 electrumSeedWords = reveal.electrumWords
+                                needsPassphrase = reveal.needsPassphrase
                                 isUnlocked = true
                             }
                             is SeedReveal.Refuse -> {
@@ -444,6 +454,18 @@ fun BackupSeedScreen(
             }
 
             Spacer(modifier = Modifier.height(16.dp))
+
+            // iOS: where the format picker is, which a passphrase wallet does not get.
+            if (needsPassphrase) {
+                Text(
+                    text = tr("This wallet also needs its passphrase."),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                Spacer(modifier = Modifier.height(12.dp))
+            }
 
             // Format selector for BIP39 and Polyseed wallets: the phrase or its 25 legacy words
             if ((seedType == SeedType.BIP39_24 || seedType == SeedType.POLYSEED_16) && electrumSeedWords != null) {

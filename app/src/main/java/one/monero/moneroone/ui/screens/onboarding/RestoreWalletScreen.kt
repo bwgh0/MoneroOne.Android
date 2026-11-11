@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -64,6 +65,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import one.monero.moneroone.core.util.SeedClipboard
+import one.monero.moneroone.core.wallet.SeedPassphraseDerivation
 import one.monero.moneroone.core.wallet.WalletViewModel
 import one.monero.moneroone.core.wallet.seed.SeedFormat
 import one.monero.moneroone.ui.components.AddWalletFlowEffect
@@ -148,6 +150,17 @@ fun RestoreWalletScreen(
         }
     }
     val isPolyseed = entry.format == SeedFormat.POLYSEED
+    // An encrypted Polyseed opens only with its passphrase: the switch turns on and stays on.
+    val isEncrypted = entry.isEncryptedPolyseed
+    LaunchedEffect(isEncrypted) { if (isEncrypted) seedEntry.usePassphrase = true }
+    // A valid phrase, and with the switch on a passphrase under the cap (iOS canContinueSeed).
+    val canContinueSeed = if (seedEntry.usePassphrase) {
+        entry.phraseWords != null && seedEntry.passphrase.isNotEmpty() &&
+            !SeedPassphraseDerivation.isTooLong(seedEntry.passphrase)
+    } else {
+        entry.validPhrase != null
+    }
+    val passphraseRequester = remember { BringIntoViewRequester() }
 
     val dateFormatter = remember {
         SimpleDateFormat("MMMM d, yyyy", Locale.getDefault()).apply {
@@ -184,8 +197,12 @@ fun RestoreWalletScreen(
                     Spacer(modifier = Modifier.height(8.dp))
                     PrimaryButton(
                         onClick = {
-                            val phrase = entry.validPhrase ?: return@PrimaryButton
+                            if (!canContinueSeed) return@PrimaryButton
+                            val usePassphrase = seedEntry.usePassphrase
+                            val words = (if (usePassphrase) entry.phraseWords else entry.validPhrase?.restoreWords)
+                                ?: return@PrimaryButton
                             focusManager.clearFocus()
+                            val phrase = AcceptedPhrase(entry.format, words, seedEntry.passphrase.takeIf { usePassphrase })
                             seedEntry.accepted = phrase
                             // A date inside the last 30 days is the classic
                             // mistake: confirm it first, as iOS does. A Polyseed
@@ -195,7 +212,7 @@ fun RestoreWalletScreen(
                             // Naming happens at the end (iOS parity).
                             if (recent) confirmRecentDate = true else namingStep = true
                         },
-                        enabled = !walletState.isInitializing && entry.validPhrase != null,
+                        enabled = !walletState.isInitializing && canContinueSeed,
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         if (walletState.isInitializing) {
@@ -248,7 +265,8 @@ fun RestoreWalletScreen(
                                     flowId = flowId,
                                     restoreDateMillis = date,
                                     name = name,
-                                    emoji = emoji
+                                    emoji = emoji,
+                                    passphrase = phrase.passphrase
                                 )
                             }
                         }
@@ -286,6 +304,24 @@ fun RestoreWalletScreen(
                 // Numbered word cells. The keyboard must not correct, capitalize or
                 // learn the words: a learned word can come back as a suggestion.
                 SeedPhraseEntry(entry = entry, requesters = cellFocus, statusRequester = statusRequester, onEffect = applyEffect)
+
+                // iOS: under the word grid, 24 below it.
+                Spacer(modifier = Modifier.height(24.dp))
+                PassphraseSection(
+                    isOn = seedEntry.usePassphrase,
+                    onToggle = { on ->
+                        seedEntry.usePassphrase = on
+                        // The field opens below the fold: bring it into view.
+                        if (on) scope.launch {
+                            withFrameNanos { }
+                            passphraseRequester.bringIntoView()
+                        }
+                    },
+                    passphrase = seedEntry.passphrase,
+                    onPassphraseChange = { seedEntry.passphrase = it },
+                    isLocked = isEncrypted,
+                    modifier = Modifier.bringIntoViewRequester(passphraseRequester)
+                )
 
                 // A Polyseed carries its birthday (iOS skips the date step for it).
                 if (!isPolyseed) {

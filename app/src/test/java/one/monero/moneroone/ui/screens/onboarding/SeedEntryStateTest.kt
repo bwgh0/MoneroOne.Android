@@ -176,6 +176,18 @@ class SeedEntryStateTest {
         entry.paste(encrypted)
         assertEquals(Status.Passphrase, entry.review.status)
         assertNull(entry.validPhrase)
+        // The Restore screen turns the passphrase switch on and restores these words with it.
+        assertTrue(entry.isEncryptedPolyseed)
+        assertEquals(encrypted.split(" "), entry.phraseWords)
+    }
+
+    @Test
+    fun `a plain phrase is not encrypted and gives its words`() {
+        entry.paste(polyseed.joinToString(" "))
+        assertFalse(entry.isEncryptedPolyseed)
+        assertEquals(polyseed, entry.phraseWords)
+        entry.paste(polyseed.toMutableList().apply { this[5] = "grief" }.joinToString(" "))
+        assertNull(entry.phraseWords)
     }
 
     @Test

@@ -82,6 +82,7 @@
     <string name="l10n_6_digits_e0efd043" formatted="false">"6 cifre"</string>
     <string name="l10n_6_digit_pin_recommended_s_61cc2218" formatted="false">"PIN a 6 cifre, consigliato. %1$s"</string>
     <string name="l10n_64_lowercase_hex_characters_ee749803" formatted="false">"64 caratteri esadecimali minuscoli"</string>
+    <string name="l10n_a_passphrase_makes_a_different_wallet_you_need_both_the_6c527c36" formatted="false">"Una passphrase crea un wallet diverso. Per ripristinarlo servono sia le parole sia la passphrase."</string>
     <string name="l10n_about_4efca0d1" formatted="false">"Info"</string>
     <string name="l10n_about_s_xmr_e24cc9d7" formatted="false">"Circa %1$s XMR"</string>
     <string name="l10n_above_80792346" formatted="false">"Sopra"</string>
@@ -257,6 +258,7 @@
     <string name="l10n_confirm_backup_fc437eec" formatted="false">"Backup"</string>
     <string name="l10n_confirm_new_pin_ed9fdb4e" formatted="false">"Conferma il nuovo PIN"</string>
     <string name="l10n_confirm_pin_4fa10c7b" formatted="false">"Conferma PIN"</string>
+    <string name="l10n_confirm_passphrase_aa4e492b" formatted="false">"Conferma passphrase"</string>
     <string name="l10n_confirm_sends_fc90ba97" formatted="false">"Conferma gli invii"</string>
     <string name="l10n_confirm_your_pin_33d1e1ba" formatted="false">"Conferma PIN"</string>
     <string name="l10n_confirm_on_your_trezor_42f77ccb" formatted="false">"Conferma sul Trezor"</string>
@@ -543,6 +545,7 @@
     <string name="l10n_hide_keyboard_f6b0718e" formatted="false">"Nascondi tastiera"</string>
     <string name="l10n_hide_memo_b25fa21b" formatted="false">"Nascondi nota"</string>
     <string name="l10n_hide_note_9ada2698" formatted="false">"Nascondi nota"</string>
+    <string name="l10n_hide_passphrase_8ecdc98c" formatted="false">"Nascondi passphrase"</string>
     <string name="l10n_hide_password_a60a56c5" formatted="false">"Nascondi password"</string>
     <string name="l10n_hides_balance_history_and_returns_to_now_29508d25" formatted="false">"Nasconde la cronologia del saldo e torna al presente"</string>
     <string name="l10n_historical_balance_3f9a1eb4" formatted="false">"Saldo storico"</string>
@@ -794,6 +797,8 @@
     <string name="l10n_pair_failed_2d331819" formatted="false">"Abbinamento non riuscito"</string>
     <string name="l10n_pair_trezor_499e2a05" formatted="false">"Abbina Trezor"</string>
     <string name="l10n_pairing_wallet_9a93ac21" formatted="false">"Abbinamento del portafoglio…"</string>
+    <string name="l10n_passphrase_e7611f05" formatted="false">"Passphrase"</string>
+    <string name="l10n_passphrases_don_t_match_93fc844c" formatted="false">"Le passphrase non corrispondono"</string>
     <string name="l10n_password_e7cf3ef4" formatted="false">"Password"</string>
     <string name="l10n_paste_f3380f7b" formatted="false">"Incolla"</string>
     <string name="l10n_paste_address_from_clipboard_dcb429a0" formatted="false">"Incolla l’indirizzo dagli appunti"</string>
@@ -1057,6 +1062,7 @@
     <string name="l10n_show_amounts_f9a4240e" formatted="false">"Mostra importi"</string>
     <string name="l10n_show_authentication_f918e5e1" formatted="false">"Mostra autenticazione"</string>
     <string name="l10n_show_history_7dbece31" formatted="false">"Mostra cronologia"</string>
+    <string name="l10n_show_passphrase_76880d38" formatted="false">"Mostra passphrase"</string>
     <string name="l10n_show_password_6aeaa6a5" formatted="false">"Mostra password"</string>
     <string name="l10n_show_transaction_key_a69e0052" formatted="false">"Mostra chiave di transazione"</string>
     <string name="l10n_showing_new_address_s_6e300332" formatted="false">"Nuovo indirizzo mostrato, %1$s"</string>
@@ -1142,6 +1148,7 @@
     <string name="l10n_the_clipboard_clears_in_s_0329e50d" formatted="false">"Gli appunti verranno svuotati tra %1$s."</string>
     <string name="l10n_the_lookup_took_too_long_bae6d149" formatted="false">"La ricerca ha richiesto troppo tempo"</string>
     <string name="l10n_the_node_did_not_confirm_this_transaction_it_may_have_g_ccbcf58d" formatted="false">"Il nodo non ha confermato questa transazione. Potrebbe essere andata a buon fine. Controlla Attività prima di inviarla di nuovo."</string>
+    <string name="l10n_the_passphrase_is_too_long_use_s_bytes_or_fewer_fd7d42e2" formatted="false">"La passphrase è troppo lunga. Usa al massimo %1$s byte."</string>
     <string name="l10n_the_payment_could_not_be_confirmed_if_it_went_through_t_9543d69a" formatted="false">"Non è stato possibile confermare il pagamento. Se è andato a buon fine, il link compare in Attività."</string>
     <string name="l10n_the_payment_link_failed_its_safety_check_nothing_was_se_9e2a494f" formatted="false">"Il link di pagamento non ha superato il controllo di sicurezza. Non è stato inviato nulla."</string>
     <string name="l10n_the_price_feed_has_no_s_quote_0b226e88" formatted="false">"Il feed dei prezzi non ha una quotazione in %1$s."</string>
@@ -1150,7 +1157,7 @@
     <string name="l10n_the_value_of_monero_can_fluctuate_significantly_only_us_284367aa" formatted="false">"Il valore di Monero può oscillare molto. Usa solo fondi che puoi permetterti di perdere."</string>
     <string name="l10n_the_wallet_couldn_t_load_its_keys_so_no_receive_address_97a33f75" formatted="false">"Il portafoglio non è riuscito a caricare le chiavi, quindi non è possibile mostrare un indirizzo di ricezione. Non inviare fondi a nessun indirizzo di questa app finché il problema non è risolto. Chiudi forzatamente l’app e riaprila; se il problema persiste, ripristina il portafoglio dal suo seed."</string>
     <string name="l10n_the_wallet_stays_unlocked_until_the_app_is_force_closed_eb3ed2b1" formatted="false">"Il portafoglio resta sbloccato finché l’app non viene chiusa forzatamente"</string>
-    <string name="l10n_this_polyseed_uses_a_passphrase_monero_one_does_not_sup_2d07f5e0" formatted="false">"Questo Polyseed usa una passphrase. Monero One non supporta ancora le passphrase di Polyseed."</string>
+    <string name="l10n_this_polyseed_uses_a_passphrase_enter_it_below_fd6178dd" formatted="false">"Questo Polyseed usa una passphrase. Inseriscila qui sotto."</string>
     <string name="l10n_this_wallet_a5d7a28b" formatted="false">"Questo portafoglio"</string>
     <string name="l10n_this_device_does_not_support_biometric_authentication_y_60fadc72" formatted="false">"Questo dispositivo non supporta l’autenticazione biometrica. Puoi abilitarla in seguito nelle impostazioni dopo aver configurato la biometria sul dispositivo."</string>
     <string name="l10n_this_helps_speed_up_transaction_scanning_by_skipping_bl_ff8147d6" formatted="false">"Velocizza la scansione delle transazioni saltando i blocchi precedenti alla creazione del portafoglio."</string>
@@ -1179,6 +1186,7 @@
     <string name="l10n_this_removes_wallet_data_from_this_device_only_your_wal_e09970ba" formatted="false">"Rimuove il portafoglio da questo dispositivo. Puoi recuperarlo con la frase seed."</string>
     <string name="l10n_this_seed_phrase_is_already_used_by_s_5d2ed787" formatted="false">"Questa frase seed è già usata da “%1$s”"</string>
     <string name="l10n_this_software_is_provided_as_is_while_we_strive_for_sec_aec10f71" formatted="false">"Questo software è fornito così com’è. Pur puntando a sicurezza e affidabilità, non possiamo garantire che sia privo di bug."</string>
+    <string name="l10n_this_wallet_also_needs_its_passphrase_2c4b70ce" formatted="false">"Questo wallet richiede anche la sua passphrase."</string>
     <string name="l10n_this_wallet_is_view_only_and_cannot_send_d1c7e692" formatted="false">"Questo è un portafoglio solo visualizzazione e non può inviare"</string>
     <string name="l10n_this_wallet_is_view_only_and_cannot_send_switch_to_a_wa_90c60f19" formatted="false">"Questo è un portafoglio solo visualizzazione e non può inviare. Passa a un portafoglio che può inviare, poi apri di nuovo il link."</string>
     <string name="l10n_this_wallet_scans_again_from_its_restore_height_transac_722eee0c" formatted="false">"Questo portafoglio verrà scansionato di nuovo dalla sua altezza di ripristino. Le chiavi delle transazioni inviate finora verranno eliminate."</string>
@@ -1273,6 +1281,7 @@
     <string name="l10n_use_new_address_4d01a4ee" formatted="false">"Usa il nuovo indirizzo"</string>
     <string name="l10n_use_pin_3e03ee29" formatted="false">"Usa PIN"</string>
     <string name="l10n_use_tor_b0dc81f5" formatted="false">"Usa Tor"</string>
+    <string name="l10n_use_a_passphrase_f7290265" formatted="false">"Usa una passphrase"</string>
     <string name="l10n_use_an_ip_address_and_port_for_example_127_0_0_1_9050_2e0d26ba" formatted="false">"Usa un indirizzo IP e una porta, ad esempio 127.0.0.1:9050."</string>
     <string name="l10n_use_biometrics_7827a57f" formatted="false">"Biometria"</string>
     <string name="l10n_use_fingerprint_or_face_to_unlock_5fdb5d2e" formatted="false">"Sblocca con impronta digitale o volto"</string>

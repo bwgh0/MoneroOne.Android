@@ -100,6 +100,18 @@ fun CreateWalletScreen(
     }
     var screenReaderWarningAccepted by rememberSaveable { mutableStateOf(false) }
 
+    // "Use a Passphrase": the switch survives a recreation; the passphrase
+    // lives in memory only (never saved state) and is gone after one. A flow
+    // past the words that lost its passphrase goes back to type it again,
+    // so a wallet is never made without the passphrase the user chose.
+    var usePassphrase by rememberSaveable { mutableStateOf(false) }
+    var passphrase by remember { mutableStateOf("") }
+    var confirmPassphrase by remember { mutableStateOf("") }
+    val passphraseReady = !usePassphrase || canUsePassphrase(passphrase, confirmPassphrase)
+    LaunchedEffect(currentStep, passphraseReady) {
+        if (currentStep > 0 && !passphraseReady) currentStep = 0
+    }
+
     // Decided once per composition. A recreated screen finds its phrase in the
     // ViewModel and shows the same words. A flow whose phrase is gone (process
     // death) must never show a new phrase in its place: it leaves and starts
@@ -205,8 +217,18 @@ fun CreateWalletScreen(
                 } else {
                     SeedDisplay(
                         seed = seed,
+                        canContinue = passphraseReady,
                         onContinue = { currentStep = 1 }
-                    )
+                    ) {
+                        PassphraseSection(
+                            isOn = usePassphrase,
+                            onToggle = { usePassphrase = it },
+                            passphrase = passphrase,
+                            onPassphraseChange = { passphrase = it },
+                            confirmation = confirmPassphrase,
+                            onConfirmationChange = { confirmPassphrase = it }
+                        )
+                    }
                 }
                 1 -> SeedConfirmation(
                     seed = seed,
@@ -233,10 +255,17 @@ fun CreateWalletScreen(
                                 onBack()
                                 return@NameWalletStep
                             }
+                            if (!passphraseReady) {
+                                currentStep = 0
+                                return@NameWalletStep
+                            }
+                            val chosenPassphrase = passphrase.takeIf { usePassphrase }
                             isCreating = true
                             scope.launch {
                                 try {
-                                    walletViewModel.createWallet(seed, SeedType.BIP39_24, flowId, name, emoji)
+                                    walletViewModel.createWallet(
+                                        seed, SeedType.BIP39_24, flowId, name, emoji, passphrase = chosenPassphrase
+                                    )
                                 } finally {
                                     isCreating = false
                                 }
@@ -264,7 +293,9 @@ fun CreateWalletScreen(
 @Composable
 private fun SeedDisplay(
     seed: List<String>,
-    onContinue: () -> Unit
+    canContinue: Boolean,
+    onContinue: () -> Unit,
+    passphraseSection: @Composable () -> Unit
 ) {
     Column(
         modifier = Modifier.fillMaxWidth(),
@@ -359,8 +390,16 @@ private fun SeedDisplay(
 
         Spacer(modifier = Modifier.height(24.dp))
 
+        // Android makes the words when the flow starts (24 words only), and a
+        // BIP39 passphrase leaves them as they are: the switch sits here, before
+        // the words are confirmed (iOS: on the format step, before the words).
+        passphraseSection()
+
+        Spacer(modifier = Modifier.height(24.dp))
+
         PrimaryButton(
             onClick = onContinue,
+            enabled = canContinue,
             modifier = Modifier.fillMaxWidth()
         ) {
             Text(tr("Continue"))

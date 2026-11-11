@@ -82,6 +82,7 @@
     <string name="l10n_6_digits_e0efd043" formatted="false">"6 Digits"</string>
     <string name="l10n_6_digit_pin_recommended_s_61cc2218" formatted="false">"6 digit PIN, recommended. %s"</string>
     <string name="l10n_64_lowercase_hex_characters_ee749803" formatted="false">"64 lowercase hex characters"</string>
+    <string name="l10n_a_passphrase_makes_a_different_wallet_you_need_both_the_6c527c36" formatted="false">"A passphrase makes a different wallet. You need both the words and the passphrase to restore it."</string>
     <string name="l10n_about_4efca0d1" formatted="false">"About"</string>
     <string name="l10n_about_s_xmr_e24cc9d7" formatted="false">"About %s XMR"</string>
     <string name="l10n_above_80792346" formatted="false">"Above"</string>
@@ -257,6 +258,7 @@
     <string name="l10n_confirm_backup_fc437eec" formatted="false">"Confirm Backup"</string>
     <string name="l10n_confirm_new_pin_ed9fdb4e" formatted="false">"Confirm New PIN"</string>
     <string name="l10n_confirm_pin_4fa10c7b" formatted="false">"Confirm PIN"</string>
+    <string name="l10n_confirm_passphrase_aa4e492b" formatted="false">"Confirm Passphrase"</string>
     <string name="l10n_confirm_sends_fc90ba97" formatted="false">"Confirm Sends"</string>
     <string name="l10n_confirm_your_pin_33d1e1ba" formatted="false">"Confirm Your PIN"</string>
     <string name="l10n_confirm_on_your_trezor_42f77ccb" formatted="false">"Confirm on your Trezor"</string>
@@ -543,6 +545,7 @@
     <string name="l10n_hide_keyboard_f6b0718e" formatted="false">"Hide keyboard"</string>
     <string name="l10n_hide_memo_b25fa21b" formatted="false">"Hide memo"</string>
     <string name="l10n_hide_note_9ada2698" formatted="false">"Hide note"</string>
+    <string name="l10n_hide_passphrase_8ecdc98c" formatted="false">"Hide passphrase"</string>
     <string name="l10n_hide_password_a60a56c5" formatted="false">"Hide password"</string>
     <string name="l10n_hides_balance_history_and_returns_to_now_29508d25" formatted="false">"Hides balance history and returns to now"</string>
     <string name="l10n_historical_balance_3f9a1eb4" formatted="false">"Historical balance"</string>
@@ -794,6 +797,8 @@
     <string name="l10n_pair_failed_2d331819" formatted="false">"Pair Failed"</string>
     <string name="l10n_pair_trezor_499e2a05" formatted="false">"Pair Trezor"</string>
     <string name="l10n_pairing_wallet_9a93ac21" formatted="false">"Pairing wallet…"</string>
+    <string name="l10n_passphrase_e7611f05" formatted="false">"Passphrase"</string>
+    <string name="l10n_passphrases_don_t_match_93fc844c" formatted="false">"Passphrases don\'t match"</string>
     <string name="l10n_password_e7cf3ef4" formatted="false">"Password"</string>
     <string name="l10n_paste_f3380f7b" formatted="false">"Paste"</string>
     <string name="l10n_paste_address_from_clipboard_dcb429a0" formatted="false">"Paste address from clipboard"</string>
@@ -1057,6 +1062,7 @@
     <string name="l10n_show_amounts_f9a4240e" formatted="false">"Show amounts"</string>
     <string name="l10n_show_authentication_f918e5e1" formatted="false">"Show authentication"</string>
     <string name="l10n_show_history_7dbece31" formatted="false">"Show history"</string>
+    <string name="l10n_show_passphrase_76880d38" formatted="false">"Show passphrase"</string>
     <string name="l10n_show_password_6aeaa6a5" formatted="false">"Show password"</string>
     <string name="l10n_show_transaction_key_a69e0052" formatted="false">"Show transaction key"</string>
     <string name="l10n_showing_new_address_s_6e300332" formatted="false">"Showing new address, %s"</string>
@@ -1142,6 +1148,7 @@
     <string name="l10n_the_clipboard_clears_in_s_0329e50d" formatted="false">"The clipboard clears in %s."</string>
     <string name="l10n_the_lookup_took_too_long_bae6d149" formatted="false">"The lookup took too long"</string>
     <string name="l10n_the_node_did_not_confirm_this_transaction_it_may_have_g_ccbcf58d" formatted="false">"The node did not confirm this transaction. It may have gone through. Check Activity before you send it again."</string>
+    <string name="l10n_the_passphrase_is_too_long_use_s_bytes_or_fewer_fd7d42e2" formatted="false">"The passphrase is too long. Use %s bytes or fewer."</string>
     <string name="l10n_the_payment_could_not_be_confirmed_if_it_went_through_t_9543d69a" formatted="false">"The payment could not be confirmed. If it went through, the link appears in Activity."</string>
     <string name="l10n_the_payment_link_failed_its_safety_check_nothing_was_se_9e2a494f" formatted="false">"The payment link failed its safety check. Nothing was sent."</string>
     <string name="l10n_the_price_feed_has_no_s_quote_0b226e88" formatted="false">"The price feed has no %s quote."</string>
@@ -1150,7 +1157,7 @@
     <string name="l10n_the_value_of_monero_can_fluctuate_significantly_only_us_284367aa" formatted="false">"The value of Monero can fluctuate significantly. Only use funds you can afford to lose."</string>
     <string name="l10n_the_wallet_couldn_t_load_its_keys_so_no_receive_address_97a33f75" formatted="false">"The wallet couldn\'t load its keys, so no receive address can be shown. Do not send funds to any address from this app until this is resolved. Force-quit and reopen the app; if this persists, restore the wallet from its seed."</string>
     <string name="l10n_the_wallet_stays_unlocked_until_the_app_is_force_closed_eb3ed2b1" formatted="false">"The wallet stays unlocked until the app is force-closed"</string>
-    <string name="l10n_this_polyseed_uses_a_passphrase_monero_one_does_not_sup_2d07f5e0" formatted="false">"This Polyseed uses a passphrase. Monero One does not support Polyseed passphrases yet."</string>
+    <string name="l10n_this_polyseed_uses_a_passphrase_enter_it_below_fd6178dd" formatted="false">"This Polyseed uses a passphrase. Enter it below."</string>
     <string name="l10n_this_wallet_a5d7a28b" formatted="false">"This Wallet"</string>
     <string name="l10n_this_device_does_not_support_biometric_authentication_y_60fadc72" formatted="false">"This device does not support biometric authentication. You can enable it later in Settings if you set up biometrics on your device."</string>
     <string name="l10n_this_helps_speed_up_transaction_scanning_by_skipping_bl_ff8147d6" formatted="false">"This helps speed up transaction scanning by skipping blocks before your wallet existed."</string>
@@ -1179,6 +1186,7 @@
     <string name="l10n_this_removes_wallet_data_from_this_device_only_your_wal_e09970ba" formatted="false">"This removes wallet data from this device only. Your wallet still exists on the blockchain and can be recovered with your seed phrase."</string>
     <string name="l10n_this_seed_phrase_is_already_used_by_s_5d2ed787" formatted="false">"This seed phrase is already used by \"%s\""</string>
     <string name="l10n_this_software_is_provided_as_is_while_we_strive_for_sec_aec10f71" formatted="false">"This software is provided as-is. While we strive for security and reliability, we cannot guarantee the software is free of bugs."</string>
+    <string name="l10n_this_wallet_also_needs_its_passphrase_2c4b70ce" formatted="false">"This wallet also needs its passphrase."</string>
     <string name="l10n_this_wallet_is_view_only_and_cannot_send_d1c7e692" formatted="false">"This wallet is view-only and cannot send"</string>
     <string name="l10n_this_wallet_is_view_only_and_cannot_send_switch_to_a_wa_90c60f19" formatted="false">"This wallet is view-only and cannot send. Switch to a wallet that can send, then open the link again."</string>
     <string name="l10n_this_wallet_scans_again_from_its_restore_height_transac_722eee0c" formatted="false">"This wallet scans again from its restore height. Transaction keys for its past sends are deleted."</string>
@@ -1273,6 +1281,7 @@
     <string name="l10n_use_new_address_4d01a4ee" formatted="false">"Use New Address"</string>
     <string name="l10n_use_pin_3e03ee29" formatted="false">"Use PIN"</string>
     <string name="l10n_use_tor_b0dc81f5" formatted="false">"Use Tor"</string>
+    <string name="l10n_use_a_passphrase_f7290265" formatted="false">"Use a Passphrase"</string>
     <string name="l10n_use_an_ip_address_and_port_for_example_127_0_0_1_9050_2e0d26ba" formatted="false">"Use an IP address and port, for example 127.0.0.1:9050."</string>
     <string name="l10n_use_biometrics_7827a57f" formatted="false">"Use biometrics"</string>
     <string name="l10n_use_fingerprint_or_face_to_unlock_5fdb5d2e" formatted="false">"Use fingerprint or face to unlock"</string>

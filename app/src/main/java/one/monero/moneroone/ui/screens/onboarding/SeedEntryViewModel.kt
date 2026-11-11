@@ -32,7 +32,14 @@ class SeedEntryViewModel : ViewModel() {
     val entry = SeedEntryState()
 
     /** The phrase Continue accepted, for the naming step. */
-    var accepted: Verdict.Valid? = null
+    var accepted: AcceptedPhrase? = null
+
+    /**
+     * "Use a Passphrase" and the passphrase: memory only, like the words
+     * (never saved state, prefs or logs). Cleared with them.
+     */
+    var usePassphrase by mutableStateOf(false)
+    var passphrase by mutableStateOf("")
 
     init {
         // The lists load on first use; load them now, off Main, so the first
@@ -49,11 +56,19 @@ class SeedEntryViewModel : ViewModel() {
 
     fun wipe() {
         accepted = null
+        usePassphrase = false
+        passphrase = ""
         entry.wipe()
     }
 
     override fun onCleared() = wipe()
 }
+
+/**
+ * What Continue took to the naming step: the words for the restore, their
+ * format, and the passphrase when the switch was on (else null).
+ */
+class AcceptedPhrase(val format: SeedFormat, val restoreWords: List<String>, val passphrase: String?)
 
 /**
  * The word cells of the seed step (seed-entry spec 2.2 to 2.5): typing,
@@ -127,6 +142,16 @@ class SeedEntryState {
 
     /** The phrase when it is valid: display words for the cells, restore words for the wallet. */
     val validPhrase: Verdict.Valid? get() = review.verdict as? Verdict.Valid
+
+    /** An encrypted Polyseed: it opens a wallet only with its passphrase. */
+    val isEncryptedPolyseed: Boolean get() = review.verdict is Verdict.Encrypted
+
+    /** The restore words of a phrase that a passphrase can open: a valid phrase or an encrypted Polyseed. */
+    val phraseWords: List<String>? get() = when (val verdict = review.verdict) {
+        is Verdict.Valid -> verdict.restoreWords
+        is Verdict.Encrypted -> verdict.restoreWords
+        else -> null
+    }
 
     /** Up to three list words for the focused cell's text. */
     val suggestions: List<String> by derivedStateOf {

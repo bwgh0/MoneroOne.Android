@@ -82,6 +82,7 @@
     <string name="l10n_6_digits_e0efd043" formatted="false">"6 Hane"</string>
     <string name="l10n_6_digit_pin_recommended_s_61cc2218" formatted="false">"6 haneli PIN, önerilir. %1$s"</string>
     <string name="l10n_64_lowercase_hex_characters_ee749803" formatted="false">"64 küçük harfli onaltılık karakter"</string>
+    <string name="l10n_a_passphrase_makes_a_different_wallet_you_need_both_the_6c527c36" formatted="false">"Parola ifadesi farklı bir cüzdan oluşturur. Geri yüklemek için hem kelimeler hem de parola ifadesi gerekir."</string>
     <string name="l10n_about_4efca0d1" formatted="false">"Hakkında"</string>
     <string name="l10n_about_s_xmr_e24cc9d7" formatted="false">"Yaklaşık %1$s XMR"</string>
     <string name="l10n_above_80792346" formatted="false">"Üstünde"</string>
@@ -257,6 +258,7 @@
     <string name="l10n_confirm_backup_fc437eec" formatted="false">"Yedekleme"</string>
     <string name="l10n_confirm_new_pin_ed9fdb4e" formatted="false">"Yeni PIN\'i Onaylayın"</string>
     <string name="l10n_confirm_pin_4fa10c7b" formatted="false">"PIN\'i Onaylayın"</string>
+    <string name="l10n_confirm_passphrase_aa4e492b" formatted="false">"Parola ifadesini onayla"</string>
     <string name="l10n_confirm_sends_fc90ba97" formatted="false">"Gönderimleri Onayla"</string>
     <string name="l10n_confirm_your_pin_33d1e1ba" formatted="false">"PIN\'i Onaylayın"</string>
     <string name="l10n_confirm_on_your_trezor_42f77ccb" formatted="false">"Trezor\'unuzda onaylayın"</string>
@@ -543,6 +545,7 @@
     <string name="l10n_hide_keyboard_f6b0718e" formatted="false">"Klavyeyi gizle"</string>
     <string name="l10n_hide_memo_b25fa21b" formatted="false">"Notu gizle"</string>
     <string name="l10n_hide_note_9ada2698" formatted="false">"Notu gizle"</string>
+    <string name="l10n_hide_passphrase_8ecdc98c" formatted="false">"Parola ifadesini gizle"</string>
     <string name="l10n_hide_password_a60a56c5" formatted="false">"Parolayı gizle"</string>
     <string name="l10n_hides_balance_history_and_returns_to_now_29508d25" formatted="false">"Bakiye geçmişini gizler ve şu ana döner"</string>
     <string name="l10n_historical_balance_3f9a1eb4" formatted="false">"Geçmiş Bakiye"</string>
@@ -794,6 +797,8 @@
     <string name="l10n_pair_failed_2d331819" formatted="false">"Eşleme Başarısız"</string>
     <string name="l10n_pair_trezor_499e2a05" formatted="false">"Trezor\'u Eşle"</string>
     <string name="l10n_pairing_wallet_9a93ac21" formatted="false">"Cüzdan eşleniyor…"</string>
+    <string name="l10n_passphrase_e7611f05" formatted="false">"Parola ifadesi"</string>
+    <string name="l10n_passphrases_don_t_match_93fc844c" formatted="false">"Parola ifadeleri eşleşmiyor"</string>
     <string name="l10n_password_e7cf3ef4" formatted="false">"Parola"</string>
     <string name="l10n_paste_f3380f7b" formatted="false">"Yapıştır"</string>
     <string name="l10n_paste_address_from_clipboard_dcb429a0" formatted="false">"Adresi panodan yapıştır"</string>
@@ -1057,6 +1062,7 @@
     <string name="l10n_show_amounts_f9a4240e" formatted="false">"Tutarları göster"</string>
     <string name="l10n_show_authentication_f918e5e1" formatted="false">"Kimlik doğrulamayı göster"</string>
     <string name="l10n_show_history_7dbece31" formatted="false">"Geçmişi göster"</string>
+    <string name="l10n_show_passphrase_76880d38" formatted="false">"Parola ifadesini göster"</string>
     <string name="l10n_show_password_6aeaa6a5" formatted="false">"Parolayı göster"</string>
     <string name="l10n_show_transaction_key_a69e0052" formatted="false">"İşlem anahtarını göster"</string>
     <string name="l10n_showing_new_address_s_6e300332" formatted="false">"Yeni adres gösteriliyor, %1$s"</string>
@@ -1142,6 +1148,7 @@
     <string name="l10n_the_clipboard_clears_in_s_0329e50d" formatted="false">"Pano %1$s içinde temizlenir."</string>
     <string name="l10n_the_lookup_took_too_long_bae6d149" formatted="false">"Arama çok uzun sürdü"</string>
     <string name="l10n_the_node_did_not_confirm_this_transaction_it_may_have_g_ccbcf58d" formatted="false">"Düğüm bu işlemi onaylamadı. İşlem gerçekleşmiş olabilir. Yeniden göndermeden önce Etkinlik bölümünü kontrol edin."</string>
+    <string name="l10n_the_passphrase_is_too_long_use_s_bytes_or_fewer_fd7d42e2" formatted="false">"Parola ifadesi çok uzun. En fazla %1$s bayt kullanın."</string>
     <string name="l10n_the_payment_could_not_be_confirmed_if_it_went_through_t_9543d69a" formatted="false">"Ödeme onaylanamadı. Gerçekleştiyse bağlantı Etkinlik bölümünde görünür."</string>
     <string name="l10n_the_payment_link_failed_its_safety_check_nothing_was_se_9e2a494f" formatted="false">"Ödeme bağlantısı güvenlik denetimini geçemedi. Hiçbir şey gönderilmedi."</string>
     <string name="l10n_the_price_feed_has_no_s_quote_0b226e88" formatted="false">"Fiyat kaynağında %1$s kuru yok."</string>
@@ -1150,7 +1157,7 @@
     <string name="l10n_the_value_of_monero_can_fluctuate_significantly_only_us_284367aa" formatted="false">"Monero\'nun değeri önemli ölçüde dalgalanabilir. Yalnızca kaybetmeyi göze alabileceğiniz fonları kullanın."</string>
     <string name="l10n_the_wallet_couldn_t_load_its_keys_so_no_receive_address_97a33f75" formatted="false">"Cüzdan anahtarlarını yükleyemediği için alma adresi gösterilemiyor. Sorun çözülene kadar bu uygulamadaki hiçbir adrese fon göndermeyin. Uygulamayı zorla kapatıp yeniden açın; sorun sürerse cüzdanı kurtarma ifadesinden geri yükleyin."</string>
     <string name="l10n_the_wallet_stays_unlocked_until_the_app_is_force_closed_eb3ed2b1" formatted="false">"Uygulama zorla kapatılana kadar cüzdanın kilidi açık kalır"</string>
-    <string name="l10n_this_polyseed_uses_a_passphrase_monero_one_does_not_sup_2d07f5e0" formatted="false">"Bu Polyseed bir parola ifadesi kullanıyor. Monero One henüz Polyseed parola ifadelerini desteklemiyor."</string>
+    <string name="l10n_this_polyseed_uses_a_passphrase_enter_it_below_fd6178dd" formatted="false">"Bu Polyseed bir parola ifadesi kullanıyor. Aşağıya girin."</string>
     <string name="l10n_this_wallet_a5d7a28b" formatted="false">"Bu cüzdan"</string>
     <string name="l10n_this_device_does_not_support_biometric_authentication_y_60fadc72" formatted="false">"Bu cihaz biyometrik kimlik doğrulamayı desteklemiyor. Cihazınızda biyometri ayarlarsanız daha sonra Ayarlar’dan etkinleştirebilirsiniz."</string>
     <string name="l10n_this_helps_speed_up_transaction_scanning_by_skipping_bl_ff8147d6" formatted="false">"Bu ayar, cüzdanınız oluşturulmadan önceki blokları atlayarak işlem taramasını hızlandırır."</string>
@@ -1179,6 +1186,7 @@
     <string name="l10n_this_removes_wallet_data_from_this_device_only_your_wal_e09970ba" formatted="false">"Bu işlem cüzdanı bu aygıttan kaldırır. Cüzdanı kurtarma ifadesiyle geri yükleyebilirsiniz."</string>
     <string name="l10n_this_seed_phrase_is_already_used_by_s_5d2ed787" formatted="false">"Bu kurtarma ifadesi zaten “%1$s” tarafından kullanılıyor"</string>
     <string name="l10n_this_software_is_provided_as_is_while_we_strive_for_sec_aec10f71" formatted="false">"Bu yazılım olduğu gibi sağlanır. Güvenlik ve güvenilirlik için çaba göstersek de yazılımın hatasız olduğunu garanti edemeyiz."</string>
+    <string name="l10n_this_wallet_also_needs_its_passphrase_2c4b70ce" formatted="false">"Bu cüzdan parola ifadesine de ihtiyaç duyar."</string>
     <string name="l10n_this_wallet_is_view_only_and_cannot_send_d1c7e692" formatted="false">"Bu cüzdan yalnızca görüntüleme cüzdanıdır, gönderim yapamaz"</string>
     <string name="l10n_this_wallet_is_view_only_and_cannot_send_switch_to_a_wa_90c60f19" formatted="false">"Bu cüzdan yalnızca görüntüleme cüzdanıdır, gönderim yapamaz. Gönderim yapabilen bir cüzdana geçin, ardından bağlantıyı yeniden açın."</string>
     <string name="l10n_this_wallet_scans_again_from_its_restore_height_transac_722eee0c" formatted="false">"Bu cüzdan geri yükleme yüksekliğinden yeniden taranır. Geçmiş gönderimlerin işlem anahtarları silinir."</string>
@@ -1273,6 +1281,7 @@
     <string name="l10n_use_new_address_4d01a4ee" formatted="false">"Yeni adresi kullan"</string>
     <string name="l10n_use_pin_3e03ee29" formatted="false">"PIN Kullan"</string>
     <string name="l10n_use_tor_b0dc81f5" formatted="false">"Tor’u Kullan"</string>
+    <string name="l10n_use_a_passphrase_f7290265" formatted="false">"Parola ifadesi kullan"</string>
     <string name="l10n_use_an_ip_address_and_port_for_example_127_0_0_1_9050_2e0d26ba" formatted="false">"Bir IP adresi ve bağlantı noktası kullanın, örneğin 127.0.0.1:9050."</string>
     <string name="l10n_use_biometrics_7827a57f" formatted="false">"Biyometri"</string>
     <string name="l10n_use_fingerprint_or_face_to_unlock_5fdb5d2e" formatted="false">"Parmak izi veya yüz ile kilidi aç"</string>
