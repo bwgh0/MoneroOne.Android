@@ -43,16 +43,16 @@ class LockClockTest {
     }
 
     @Test
-    fun `the add-wallet flow pauses auto-lock for 5 minutes only`() {
+    fun `the add-wallet flow pauses auto-lock for 15 minutes only`() {
         val limit = AutoLockRule.ADD_WALLET_PAUSE_MS
-        assertEquals(300_000L, limit)
+        assertEquals(900_000L, limit)
         assertFalse(AutoLockRule.shouldLock(0, awayMs = limit - 1, addWalletFlowOpen = true))
         assertFalse(AutoLockRule.shouldLock(60, awayMs = limit - 1, addWalletFlowOpen = true))
         // A seed left on screen for hours locks like any other screen.
         assertTrue(AutoLockRule.shouldLock(0, awayMs = limit, addWalletFlowOpen = true))
         assertTrue(AutoLockRule.shouldLock(60, awayMs = 3 * 3_600_000L, addWalletFlowOpen = true))
         // A longer Auto-Lock time still applies after the pause.
-        assertFalse(AutoLockRule.shouldLock(900, awayMs = 600_000, addWalletFlowOpen = true))
+        assertFalse(AutoLockRule.shouldLock(3_600, awayMs = 1_200_000, addWalletFlowOpen = true))
     }
 
     @Test

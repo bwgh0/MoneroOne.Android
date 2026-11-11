@@ -57,11 +57,12 @@ object AutoLockRule {
     const val BACKGROUND_STAMP_KEY = "background_stamp"
 
     /**
-     * The add-wallet flow keeps the app unlocked for a short trip away only (to a password manager, or to
-     * copy the words): up to 5 minutes. After that the usual Auto-Lock time applies, so a new seed left on
-     * screen locks like any other screen.
+     * The add-wallet flow keeps the app unlocked for a limited time away only (to a password manager, or
+     * to write down the words, which can take a while for 25): up to 15 minutes, as iOS caps its Add Wallet
+     * hold. After that the usual Auto-Lock time applies, so a new seed left on screen locks like any other
+     * screen.
      */
-    const val ADD_WALLET_PAUSE_MS = 5 * 60_000L
+    const val ADD_WALLET_PAUSE_MS = 15 * 60_000L
 
     /** [timeoutSeconds]: 0 at once, -1 never, else the seconds away. [awayMs] null: not known, so it locks. */
     fun shouldLock(timeoutSeconds: Int, awayMs: Long?, addWalletFlowOpen: Boolean): Boolean = when {
