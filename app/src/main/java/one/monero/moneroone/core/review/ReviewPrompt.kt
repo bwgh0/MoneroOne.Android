@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.net.Uri
+import android.view.MotionEvent
 import one.monero.moneroone.core.wallet.SendState
 
 /**
@@ -60,6 +61,37 @@ class ReviewPromptGate(private val prefs: SharedPreferences) {
 
         fun create(context: Context): ReviewPromptGate =
             ReviewPromptGate(context.getSharedPreferences("monero_wallet", Context.MODE_PRIVATE))
+    }
+}
+
+/**
+ * When the person last touched the app's window, fed by MainActivity.dispatchTouchEvent. The rating ask opens
+ * only after a quiet second with no finger down. A dialog that opens under a tap on its way takes that tap: the tap
+ * lands on the dialog's scrim and closes it, or it opens a screen and the dialog covers that screen.
+ */
+class TouchQuiet {
+    private var lastTouchMs: Long? = null
+    private var fingerDown = false
+
+    /** [action] is the MotionEvent's actionMasked; [nowMs] is SystemClock.uptimeMillis. */
+    @Synchronized
+    fun touched(action: Int, nowMs: Long) {
+        lastTouchMs = nowMs
+        fingerDown = when (action) {
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> false
+            MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN, MotionEvent.ACTION_MOVE -> true
+            else -> fingerDown
+        }
+    }
+
+    /** No finger is on the screen, and the last touch ended [quietMs] or more ago. */
+    @Synchronized
+    fun isQuiet(nowMs: Long, quietMs: Long = 1_000L): Boolean =
+        !fingerDown && lastTouchMs.let { it == null || nowMs - it >= quietMs }
+
+    companion object {
+        /** The app's one window (MainActivity). */
+        val app = TouchQuiet()
     }
 }
 

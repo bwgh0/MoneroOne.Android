@@ -4,6 +4,7 @@ import android.content.Intent
 import androidx.compose.runtime.mutableStateOf
 import android.content.Context
 import android.os.Bundle
+import android.os.SystemClock
 import android.view.MotionEvent
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -14,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
+import one.monero.moneroone.core.review.TouchQuiet
 import one.monero.moneroone.paymentlinks.PaymentLinkStore
 import one.monero.moneroone.ui.components.OverlayGuard
 import one.monero.moneroone.ui.navigation.MoneroOneNavHost
@@ -49,6 +51,8 @@ class MainActivity : AppCompatActivity() {
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
         // Send and Receive drop a touch that an overlay covers: tell the user why (OverlayGuard).
         OverlayGuard.touchArrived(window, ev)
+        // The rating ask waits for a quiet second, so it never opens under a tap (ReviewPromptAfterSend).
+        TouchQuiet.app.touched(ev.actionMasked, SystemClock.uptimeMillis())
         return super.dispatchTouchEvent(ev)
     }
 
