@@ -65,6 +65,30 @@ class SeedEntryViewModel : ViewModel() {
 }
 
 /**
+ * Create's "Use a Passphrase": the switch, the passphrase and its
+ * confirmation, together. Memory only (never saved state, prefs or logs),
+ * so a rotation or theme change keeps all three and the switch never falls
+ * back to off while a passphrase was chosen. Cleared when the flow's entry
+ * leaves the back stack.
+ */
+class CreatePassphraseViewModel : ViewModel() {
+    var usePassphrase by mutableStateOf(false)
+    var passphrase by mutableStateOf("")
+    var confirmation by mutableStateOf("")
+
+    /** Continue may go on: no passphrase, or one typed twice the same, under the cap. */
+    val isReady: Boolean get() = !usePassphrase || canUsePassphrase(passphrase, confirmation)
+
+    fun wipe() {
+        usePassphrase = false
+        passphrase = ""
+        confirmation = ""
+    }
+
+    override fun onCleared() = wipe()
+}
+
+/**
  * What Continue took to the naming step: the words for the restore, their
  * format, and the passphrase when the switch was on (else null).
  */

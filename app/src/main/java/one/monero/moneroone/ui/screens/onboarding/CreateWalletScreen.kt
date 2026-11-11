@@ -47,6 +47,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
@@ -100,14 +101,16 @@ fun CreateWalletScreen(
     }
     var screenReaderWarningAccepted by rememberSaveable { mutableStateOf(false) }
 
-    // "Use a Passphrase": the switch survives a recreation; the passphrase
-    // lives in memory only (never saved state) and is gone after one. A flow
-    // past the words that lost its passphrase goes back to type it again,
+    // "Use a Passphrase": the switch, the passphrase and its confirmation
+    // live together in the flow's ViewModel, in memory only (never saved
+    // state), so a recreation keeps all three. A flow past the words that
+    // lost its passphrase (the process died) goes back to type it again,
     // so a wallet is never made without the passphrase the user chose.
-    var usePassphrase by rememberSaveable { mutableStateOf(false) }
-    var passphrase by remember { mutableStateOf("") }
-    var confirmPassphrase by remember { mutableStateOf("") }
-    val passphraseReady = !usePassphrase || canUsePassphrase(passphrase, confirmPassphrase)
+    val passphraseState: CreatePassphraseViewModel = viewModel()
+    val usePassphrase = passphraseState.usePassphrase
+    val passphrase = passphraseState.passphrase
+    val confirmPassphrase = passphraseState.confirmation
+    val passphraseReady = passphraseState.isReady
     LaunchedEffect(currentStep, passphraseReady) {
         if (currentStep > 0 && !passphraseReady) currentStep = 0
     }
@@ -137,7 +140,10 @@ fun CreateWalletScreen(
     val addsInFlight by walletViewModel.addsInFlight.collectAsState()
     val walletAdded = addOutcomes[flowId] == true
     LaunchedEffect(walletAdded) {
-        if (walletAdded) onWalletCreated()
+        if (walletAdded) {
+            passphraseState.wipe()
+            onWalletCreated()
+        }
     }
 
     // The lock screen and leaving the screen drop the phrase; the disposal
@@ -222,11 +228,11 @@ fun CreateWalletScreen(
                     ) {
                         PassphraseSection(
                             isOn = usePassphrase,
-                            onToggle = { usePassphrase = it },
+                            onToggle = { passphraseState.usePassphrase = it },
                             passphrase = passphrase,
-                            onPassphraseChange = { passphrase = it },
+                            onPassphraseChange = { passphraseState.passphrase = it },
                             confirmation = confirmPassphrase,
-                            onConfirmationChange = { confirmPassphrase = it }
+                            onConfirmationChange = { passphraseState.confirmation = it }
                         )
                     }
                 }

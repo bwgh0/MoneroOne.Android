@@ -1,8 +1,11 @@
 package one.monero.moneroone.ui.screens.onboarding
 
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.ViewModelStore
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -42,5 +45,41 @@ class PassphraseSectionTest {
         assertFalse(canUsePassphrase("", null))
         assertFalse(canUsePassphrase("password", "pass"))
         assertFalse(canUsePassphrase(tooLong, tooLong))
+    }
+
+    @Test
+    fun `create keeps the switch and both fields across a rebuild and wipes them at the end`() {
+        // The flow's nav entry owns the store; a rotation or theme change keeps it.
+        val store = ViewModelStore()
+        val first = ViewModelProvider(store, ViewModelProvider.NewInstanceFactory())[CreatePassphraseViewModel::class.java]
+        first.usePassphrase = true
+        first.passphrase = "pass phrase 1"
+        first.confirmation = "pass phrase 1"
+
+        val rebuilt = ViewModelProvider(store, ViewModelProvider.NewInstanceFactory())[CreatePassphraseViewModel::class.java]
+        assertSame(first, rebuilt)
+        assertTrue(rebuilt.usePassphrase)
+        assertEquals("pass phrase 1", rebuilt.passphrase)
+        assertEquals("pass phrase 1", rebuilt.confirmation)
+        assertTrue(rebuilt.isReady)
+
+        // The entry leaves the back stack: nothing stays in memory.
+        store.clear()
+        assertFalse(first.usePassphrase)
+        assertEquals("", first.passphrase)
+        assertEquals("", first.confirmation)
+    }
+
+    @Test
+    fun `create is not ready with the switch on and no matching passphrase`() {
+        val state = CreatePassphraseViewModel()
+        assertTrue(state.isReady)
+        state.usePassphrase = true
+        assertFalse(state.isReady)
+        state.passphrase = "password"
+        state.confirmation = "passwor"
+        assertFalse(state.isReady)
+        state.confirmation = "password"
+        assertTrue(state.isReady)
     }
 }
