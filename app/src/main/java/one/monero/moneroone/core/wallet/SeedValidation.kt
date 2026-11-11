@@ -99,7 +99,13 @@ object SeedValidation {
 
     /** Well-formed mainnet primary address with no null-key run. */
     fun isPlausiblePrimaryAddress(address: String?): Boolean =
-        address != null && MAINNET_PRIMARY.matches(address) && !NULL_KEY_RUN.containsMatchIn(address)
+        address != null && MAINNET_PRIMARY.matches(address) && !hasNullKeyRun(address)
+
+    /**
+     * True when [address] has the run of '1' that a zero or near-zero key writes (16 or more): the burn
+     * address, the "abbey" address, any form. Text only; the kit also decodes the keys (MoneroAddress).
+     */
+    fun hasNullKeyRun(address: String): Boolean = NULL_KEY_RUN.containsMatchIn(address)
 
     /**
      * The seed the kit restores from. A 25-word seed goes in as its list

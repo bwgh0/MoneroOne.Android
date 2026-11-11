@@ -4,6 +4,7 @@ import one.monero.moneroone.core.contacts.Contact
 import one.monero.moneroone.core.contacts.ContactStore
 import one.monero.moneroone.core.contacts.Contacts
 import one.monero.moneroone.core.locale.tr
+import one.monero.moneroone.core.wallet.SendAddressCheck
 import one.monero.moneroone.core.wallet.SendWait
 import one.monero.moneroone.data.model.Currency
 import one.monero.moneroone.data.util.AmountInput
@@ -2400,13 +2401,6 @@ internal fun AddressCheckSlot(status: LookupStatus) {
     }
 }
 
-internal fun isValidMoneroAddress(address: String): Boolean {
-    if (address.length !in listOf(95, 106)) return false
-    if (!address.startsWith("4") && !address.startsWith("8")) return false
-    return try {
-        MoneroKit.validateAddress(address)
-        true
-    } catch (e: Exception) {
-        false
-    }
-}
+/** Every Send entry checks its address here: wallet2's check, and no burn address (SendAddressCheck). */
+internal fun isValidMoneroAddress(address: String): Boolean =
+    SendAddressCheck.isSendable(address) { runCatching { MoneroKit.validateAddress(it) }.isSuccess }

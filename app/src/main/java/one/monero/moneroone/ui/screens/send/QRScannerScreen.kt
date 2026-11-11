@@ -92,8 +92,7 @@ fun parseMoneroUri(uri: String): MoneroUriData? = parsePaymentRequest(uri, ::isK
 /** [parseMoneroUri] with the reason for a refusal, for payment links. Links stay address-only. */
 fun readMoneroUri(uri: String): PaymentRequestResult = readPaymentRequest(uri, ::isKitValidAddress)
 
-private fun isKitValidAddress(address: String): Boolean =
-    try { MoneroKit.validateAddress(address); true } catch (_: Exception) { false }
+private fun isKitValidAddress(address: String): Boolean = isValidMoneroAddress(address)
 
 /**
  * Reads a QR code from the luminance (Y) plane of a camera frame with ZXing core.
