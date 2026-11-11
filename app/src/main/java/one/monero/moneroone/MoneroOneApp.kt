@@ -15,6 +15,8 @@ import one.monero.moneroone.core.alert.PriceAlertManager
 import one.monero.moneroone.core.alert.PriceAlertWorker
 import one.monero.moneroone.core.service.WalletSyncService
 import one.monero.moneroone.core.util.NetworkMonitor
+import one.monero.moneroone.core.wallet.AutoLockRule
+import one.monero.moneroone.core.wallet.LockClock
 import one.monero.moneroone.core.wallet.PinHash
 import one.monero.moneroone.core.wallet.WalletManager
 import one.monero.moneroone.core.whatsnew.WhatsNewGate
@@ -27,7 +29,6 @@ class MoneroOneApp : Application() {
 
     companion object {
         private const val PREFS_NAME = "monero_wallet"
-        private const val KEY_BACKGROUND_TIMESTAMP = "background_timestamp"
         private const val KEY_BACKGROUND_SYNC = "background_sync_enabled"
     }
 
@@ -38,10 +39,9 @@ class MoneroOneApp : Application() {
             // activity only to make it again. The app stays on screen, so
             // this pause starts no auto-lock time.
             if (activity.isChangingConfigurations) return
-            getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-                .edit()
-                .putLong(KEY_BACKGROUND_TIMESTAMP, System.currentTimeMillis())
-                .apply()
+            // A clock the user cannot set (LockClock): a clock set back must not keep the app unlocked.
+            val editor = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit()
+            LockClock.write(editor, AutoLockRule.BACKGROUND_STAMP_KEY, LockClock.now(this@MoneroOneApp)).apply()
         }
 
         override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {}

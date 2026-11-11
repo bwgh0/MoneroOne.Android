@@ -427,32 +427,28 @@ class WalletViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     fun checkAndApplyAutoLock() {
-        val backgroundTimestamp = prefs.getLong("background_timestamp", 0)
-        if (backgroundTimestamp == 0L) return
+        val key = AutoLockRule.BACKGROUND_STAMP_KEY
+        val wentAway = LockClock.read(prefs, key)
+        // The wall-clock stamp of 1.1.0 and older: a process that lived through the update cannot exist.
+        if (prefs.contains(LEGACY_BACKGROUND_TIMESTAMP_KEY)) prefs.edit().remove(LEGACY_BACKGROUND_TIMESTAMP_KEY).apply()
+        if (wentAway == null) return
 
         val timeoutSeconds = prefs.getInt("auto_lock_timeout", 60)
-        val elapsedSeconds = (System.currentTimeMillis() - backgroundTimestamp) / 1000
+        // Time away on a clock the user cannot set; null after a reboot (the app then locks).
+        val awayMs = LockClock.elapsedMs(wentAway, LockClock.now(getApplication()))
 
-        // Clear timestamp so we don't re-check
-        prefs.edit().remove("background_timestamp").apply()
+        // Clear the stamp so we don't re-check
+        LockClock.remove(prefs.edit(), key).apply()
 
         // A connection idle this long may have died silently (NAT timeout, network change); a request
         // sent on it hangs for wallet2's 3.5 min RPC timeout, so start the node connection fresh.
-        if (elapsedSeconds >= WalletManager.RECYCLE_AFTER_BACKGROUND_S) {
-            WalletManager.recycleConnection("back after ${elapsedSeconds}s in the background")
+        if (awayMs == null || awayMs / 1000 >= WalletManager.RECYCLE_AFTER_BACKGROUND_S) {
+            WalletManager.recycleConnection("back after ${awayMs?.div(1000)}s in the background")
         }
 
-        // Suppress auto-lock while the add-wallet flow is open (iOS parity).
-        if (_addWalletFlowDepth.value > 0) return
-
-        val shouldLock = when {
-            timeoutSeconds == 0 -> true    // IMMEDIATE
-            timeoutSeconds == -1 -> false  // NEVER
-            else -> elapsedSeconds >= timeoutSeconds
-        }
-
-        if (shouldLock) {
-            Timber.d("Auto-lock triggered: elapsed=${elapsedSeconds}s, timeout=${timeoutSeconds}s")
+        // The add-wallet flow pauses auto-lock for a short time away only (AutoLockRule.ADD_WALLET_PAUSE_MS).
+        if (AutoLockRule.shouldLock(timeoutSeconds, awayMs, addWalletFlowOpen = _addWalletFlowDepth.value > 0)) {
+            Timber.d("Auto-lock triggered: away=${awayMs?.div(1000)}s, timeout=${timeoutSeconds}s")
             _isLocked.value = true
         }
     }
@@ -1796,8 +1792,18 @@ class WalletViewModel(application: Application) : AndroidViewModel(application) 
         const val RATE_LIMIT_TIER1_DELAY_MS = 30_000L
         const val RATE_LIMIT_TIER2_DELAY_MS = 300_000L
 
-        // Failed attempts on the unlock screen only (see getUnlockFailedAttempts).
+        // Failed attempts toward the wipe (see getUnlockFailedAttempts).
         const val UNLOCK_FAIL_COUNT_KEY = "pin_unlock_fail_count"
+
+        // When the last failure started the lockout, on the boot clock (LockClock).
+        const val PIN_FAIL_STAMP_KEY = "pin_fail_stamp"
+
+        // The failure count whose lockout has run out: a reboot after it does not start it again.
+        const val PIN_LOCKOUT_SERVED_KEY = "pin_lockout_served"
+
+        // 1.1.0 and older: wall-clock times the user could set (android-findings M3). Only removed now.
+        const val LEGACY_PIN_FAIL_TIMESTAMP_KEY = "pin_fail_timestamp"
+        const val LEGACY_BACKGROUND_TIMESTAMP_KEY = "background_timestamp"
 
         // Set once the cached primary addresses of older builds were dropped.
         const val CACHED_ADDRESSES_CHECKED_KEY = "wallet_store.cached_addresses_checked"
@@ -1819,41 +1825,46 @@ class WalletViewModel(application: Application) : AndroidViewModel(application) 
         return encryptedPrefs.getInt("pin_fail_count", 0)
     }
 
-    private fun getLastFailTimestamp(): Long {
-        return encryptedPrefs.getLong("pin_fail_timestamp", 0L)
-    }
-
     /**
-     * Failed attempts on the unlock screen only: the count the wipe reads. A PIN
-     * gate inside the unlocked app (Backup Seed, Change PIN, send) shares the
-     * lockout of [getFailedAttempts] but never moves this count, so a user who
-     * forgot the PIN and retries at Backup Seed is never wiped for it. Builds
-     * before this key counted every failure; they start from that count.
+     * Failed attempts toward the wipe. Every wrong PIN counts, on the unlock screen and at a PIN gate inside
+     * the app (Backup Seed, Change PIN, send) alike (android-findings M3), so the gates are no unthrottled way
+     * to guess. A gate failure that reaches [RATE_LIMIT_TIER2_ATTEMPTS] locks the app, so the tries after it
+     * happen on the unlock screen, which warns before the wipe. Builds before this key had one count; they
+     * start from it.
      */
     private fun getUnlockFailedAttempts(): Int =
         if (encryptedPrefs.contains(UNLOCK_FAIL_COUNT_KEY)) encryptedPrefs.getInt(UNLOCK_FAIL_COUNT_KEY, 0)
         else getFailedAttempts()
 
-    /** [atUnlock]: the failure was on the unlock screen, so it counts toward the wipe too. */
+    /** [atUnlock]: the failure was on the unlock screen; one at a gate inside the app may lock the app. */
     private fun recordFailedAttempt(atUnlock: Boolean) {
         val count = getFailedAttempts() + 1
-        val unlockCount = getUnlockFailedAttempts() + if (atUnlock) 1 else 0
-        encryptedPrefs.edit()
+        val unlockCount = getUnlockFailedAttempts() + 1
+        val editor = encryptedPrefs.edit()
             .putInt("pin_fail_count", count)
             .putInt(UNLOCK_FAIL_COUNT_KEY, unlockCount)
-            .putLong("pin_fail_timestamp", System.currentTimeMillis())
-            .apply()
+            .remove(PIN_LOCKOUT_SERVED_KEY)
+            .remove(LEGACY_PIN_FAIL_TIMESTAMP_KEY)
+        LockClock.write(editor, PIN_FAIL_STAMP_KEY, LockClock.now(getApplication())).apply()
         _pinAttemptsRemaining.value = (RATE_LIMIT_WIPE_ATTEMPTS - unlockCount).coerceAtLeast(0)
+        if (PinFailureRule.locksApp(atUnlock, unlockCount, lockAt = RATE_LIMIT_TIER2_ATTEMPTS)) {
+            Timber.w("Too many wrong entries at an in-app gate: the app locks")
+            _isLocked.value = true
+        }
     }
 
     private fun resetFailedAttempts() {
         // Nothing to reset on almost every unlock: skip the encrypted write.
-        if (getFailedAttempts() != 0 || getLastFailTimestamp() != 0L || getUnlockFailedAttempts() != 0) {
-            encryptedPrefs.edit()
+        if (getFailedAttempts() != 0 || getUnlockFailedAttempts() != 0 ||
+            LockClock.read(encryptedPrefs, PIN_FAIL_STAMP_KEY) != null ||
+            encryptedPrefs.contains(LEGACY_PIN_FAIL_TIMESTAMP_KEY)
+        ) {
+            val editor = encryptedPrefs.edit()
                 .putInt("pin_fail_count", 0)
                 .putInt(UNLOCK_FAIL_COUNT_KEY, 0)
-                .putLong("pin_fail_timestamp", 0L)
-                .apply()
+                .remove(PIN_LOCKOUT_SERVED_KEY)
+                .remove(LEGACY_PIN_FAIL_TIMESTAMP_KEY)
+            LockClock.remove(editor, PIN_FAIL_STAMP_KEY).apply()
         }
         _pinAttemptsRemaining.value = RATE_LIMIT_WIPE_ATTEMPTS
         _pinLockoutSeconds.value = 0L
@@ -1867,18 +1878,25 @@ class WalletViewModel(application: Application) : AndroidViewModel(application) 
 
     suspend fun getRemainingLockoutMs(): Long = withContext(Dispatchers.IO) { remainingLockoutMs() }
 
+    /**
+     * The lockout runs on the boot clock (LockClock), so a clock set forward does not end it. After a reboot
+     * the time served is not known: the lockout starts again, unless it had already run out.
+     */
     private fun remainingLockoutMs(): Long {
         val attempts = getFailedAttempts()
-        val lastFail = getLastFailTimestamp()
-        if (attempts < RATE_LIMIT_TIER1_ATTEMPTS || lastFail == 0L) return 0L
-
         val delayMs = when {
             attempts >= RATE_LIMIT_TIER2_ATTEMPTS -> RATE_LIMIT_TIER2_DELAY_MS
             attempts >= RATE_LIMIT_TIER1_ATTEMPTS -> RATE_LIMIT_TIER1_DELAY_MS
-            else -> 0L
+            else -> return 0L
         }
-        val elapsed = System.currentTimeMillis() - lastFail
-        return (delayMs - elapsed).coerceAtLeast(0L)
+        if (encryptedPrefs.getInt(PIN_LOCKOUT_SERVED_KEY, -1) == attempts) return 0L
+        val now = LockClock.now(getApplication())
+        val remaining = LockClock.remainingMs(delayMs, LockClock.read(encryptedPrefs, PIN_FAIL_STAMP_KEY), now)
+        when (remaining) {
+            null -> LockClock.write(encryptedPrefs.edit(), PIN_FAIL_STAMP_KEY, now).apply()
+            0L -> encryptedPrefs.edit().putInt(PIN_LOCKOUT_SERVED_KEY, attempts).apply()
+        }
+        return remaining ?: delayMs
     }
 
     suspend fun refreshLockoutState() = withContext(Dispatchers.IO) {
@@ -1977,9 +1995,9 @@ class WalletViewModel(application: Application) : AndroidViewModel(application) 
     /**
      * PIN check for re-authorising a sensitive action (broadcasting a
      * transaction, showing the seed, changing the PIN) without unlocking or
-     * re-initialising the wallet. Shares the unlock rate limiter so this
-     * cannot be used as an unthrottled PIN oracle. Returns false without a
-     * check while a lockout runs.
+     * re-initialising the wallet. Shares the unlock rate limiter and the wipe
+     * count, so this cannot be used as an unthrottled PIN oracle (see
+     * getUnlockFailedAttempts). Returns false without a check while a lockout runs.
      */
     suspend fun verifyPinForAction(enteredPin: String): Boolean {
         return pinCheckMutex.withLock {
