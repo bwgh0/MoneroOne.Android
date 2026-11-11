@@ -1,8 +1,9 @@
 package one.monero.moneroone.ui.screens.unlock
 
 import one.monero.moneroone.ui.components.SecureScreen
+import one.monero.moneroone.ui.components.boundBiometricOffered
+import one.monero.moneroone.ui.components.showBoundBiometricPrompt
 import one.monero.moneroone.core.locale.tr
-import android.content.Context
 import android.os.Build
 import android.view.HapticFeedbackConstants
 import androidx.biometric.BiometricManager
@@ -59,8 +60,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.content.ContextCompat
-import androidx.fragment.app.FragmentActivity
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import one.monero.moneroone.R
@@ -124,14 +123,9 @@ fun UnlockScreen(
         }
     }
 
-    val biometricAvailable = remember {
-        val biometricManager = BiometricManager.from(context)
-        val deviceSupports = biometricManager.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG) ==
-            BiometricManager.BIOMETRIC_SUCCESS
-        val userEnabled = context.getSharedPreferences("monero_wallet", Context.MODE_PRIVATE)
-            .getBoolean("biometrics_enabled", false)
-        deviceSupports && userEnabled
-    }
+    // On, the phone ready, and a live bound key. A new fingerprint or face killed the key: biometrics are
+    // off now and the PIN unlocks. An upgrade from 1.1.0 has no key yet: the PIN unlocks and makes it.
+    var biometricAvailable by remember { mutableStateOf(boundBiometricOffered(context, walletViewModel.biometrics)) }
 
     fun onDigitPress(digit: String) {
         if (isLockedOut || pin.length >= PIN_LENGTH) return
@@ -173,37 +167,18 @@ fun UnlockScreen(
     }
 
     fun showBiometricPrompt() {
-        val activity = context as? FragmentActivity ?: return
-
-        val executor = ContextCompat.getMainExecutor(context)
-        val biometricPrompt = BiometricPrompt(
-            activity,
-            executor,
-            object : BiometricPrompt.AuthenticationCallback() {
-                override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
-                    // For biometric unlock, we trust the OS authentication
-                    walletViewModel.unlockWithBiometrics()
-                    onUnlocked()
-                }
-
-                override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
-                    // User can fall back to PIN
-                }
-
-                override fun onAuthenticationFailed() {
-                    // User can try again or use PIN
-                }
-            }
-        )
-
         val promptInfo = BiometricPrompt.PromptInfo.Builder()
             .setTitle(tr("Unlock Monero One"))
             .setSubtitle(tr("Use fingerprint or face to unlock"))
             .setNegativeButtonText(tr("Use PIN"))
             .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_STRONG)
             .build()
-
-        biometricPrompt.authenticate(promptInfo)
+        // Errors and failures in the prompt fall back to the PIN pad.
+        val shown = showBoundBiometricPrompt(context, walletViewModel.biometrics, promptInfo) {
+            walletViewModel.unlockWithBiometrics()
+            onUnlocked()
+        }
+        if (!shown) biometricAvailable = false
     }
 
     // Try biometric on first load if available (with delay to ensure UI is ready)

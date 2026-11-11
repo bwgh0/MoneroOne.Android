@@ -46,7 +46,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import one.monero.moneroone.core.wallet.WalletViewModel
+import one.monero.moneroone.ui.components.AuthGateDialog
 import one.monero.moneroone.ui.components.DismissTextButton
+import one.monero.moneroone.ui.components.boundBiometricOffered
 import one.monero.moneroone.ui.components.GlassCard
 import one.monero.moneroone.ui.components.MoneroSwitch
 import one.monero.moneroone.ui.theme.MoneroOrange
@@ -73,9 +75,12 @@ fun SecurityScreen(
 
     var showAutoLockDialog by remember { mutableStateOf(false) }
 
+    // The switch shows biometrics on only with a live bound key: a new fingerprint or face turned them off.
     var biometricsEnabled by remember {
-        mutableStateOf(prefs.getBoolean("biometrics_enabled", false))
+        mutableStateOf(boundBiometricOffered(context, walletViewModel.biometrics))
     }
+    // Turning biometrics on asks for the PIN first (iOS BiometricPINSheet).
+    var askPinForBiometrics by remember { mutableStateOf(false) }
     var selectedAutoLock by remember {
         val savedTimeout = prefs.getInt("auto_lock_timeout", AutoLockTimeout.ONE_MINUTE.seconds)
         mutableStateOf(AutoLockTimeout.entries.find { it.seconds == savedTimeout } ?: AutoLockTimeout.ONE_MINUTE)
@@ -150,9 +155,12 @@ fun SecurityScreen(
                 MoneroSwitch(
                     checked = biometricsEnabled,
                     onCheckedChange = { enabled ->
-                        biometricsEnabled = enabled
-                        prefs.edit().putBoolean("biometrics_enabled", enabled).apply()
-                        walletViewModel.setBiometricsEnabled(enabled)
+                        if (enabled) {
+                            askPinForBiometrics = true
+                        } else {
+                            walletViewModel.setBiometricsEnabled(false)
+                            biometricsEnabled = false
+                        }
                     },
                     enabled = biometricAvailable
                 )
@@ -246,6 +254,19 @@ fun SecurityScreen(
         }
 
         Spacer(modifier = Modifier.height(32.dp))
+    }
+
+    if (askPinForBiometrics) {
+        AuthGateDialog(
+            walletViewModel = walletViewModel,
+            title = tr("Enable Biometrics"),
+            subtitle = tr("Enter PIN to Enable %s", tr("Biometrics")),
+            onAuthenticated = {
+                askPinForBiometrics = false
+                biometricsEnabled = walletViewModel.setBiometricsEnabled(true)
+            },
+            onCancel = { askPinForBiometrics = false }
+        )
     }
 
     // Auto-Lock Selection Dialog

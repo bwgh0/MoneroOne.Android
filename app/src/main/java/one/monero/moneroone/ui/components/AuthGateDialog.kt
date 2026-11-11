@@ -1,7 +1,6 @@
 package one.monero.moneroone.ui.components
 
 import one.monero.moneroone.core.locale.tr
-import android.content.Context
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
 import androidx.compose.foundation.layout.Arrangement
@@ -27,8 +26,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
-import androidx.core.content.ContextCompat
-import androidx.fragment.app.FragmentActivity
 import kotlinx.coroutines.launch
 import one.monero.moneroone.core.wallet.WalletViewModel
 import one.monero.moneroone.ui.theme.ErrorRed
@@ -61,38 +58,25 @@ fun AuthGateDialog(
     var error by remember { mutableStateOf<String?>(null) }
     var biometricAttempted by remember { mutableStateOf(false) }
 
-    val biometricAvailable = remember {
-        val manager = BiometricManager.from(context)
-        val supported = manager.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG) ==
-            BiometricManager.BIOMETRIC_SUCCESS
-        val enabled = context.getSharedPreferences("monero_wallet", Context.MODE_PRIVATE)
-            .getBoolean("biometrics_enabled", false)
-        supported && enabled
-    }
+    // Bound to the unlock key (BiometricUnlock): a fingerprint or face added since biometrics were turned on
+    // gets the PIN field only, and biometrics turn off.
+    var biometricAvailable by remember { mutableStateOf(boundBiometricOffered(context, walletViewModel.biometrics)) }
 
     fun promptBiometric() {
-        val activity = context as? FragmentActivity ?: return
-        val prompt = BiometricPrompt(
-            activity,
-            ContextCompat.getMainExecutor(context),
-            object : BiometricPrompt.AuthenticationCallback() {
-                override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
-                    onAuthenticated()
-                }
-                // Errors and failures fall through to the PIN field rather than
-                // cancelling: the user must still be able to send if the sensor fails.
-            }
-        )
-        prompt.authenticate(
+        val shown = showBoundBiometricPrompt(
+            context,
+            walletViewModel.biometrics,
             BiometricPrompt.PromptInfo.Builder()
                 .setTitle(title)
                 .setSubtitle(subtitle)
                 .setNegativeButtonText(tr("Use PIN"))
-                // Must match the class checked in biometricAvailable — the default
-                // otherwise admits Class 2 sensors we did not vet.
+                // Must match the class of the unlock key: strong biometrics only.
                 .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_STRONG)
                 .build()
-        )
+        ) { onAuthenticated() }
+        // Errors and failures in the prompt fall through to the PIN field: the user must still be able to
+        // send if the sensor fails.
+        if (!shown) biometricAvailable = false
     }
 
     LaunchedEffect(Unit) {

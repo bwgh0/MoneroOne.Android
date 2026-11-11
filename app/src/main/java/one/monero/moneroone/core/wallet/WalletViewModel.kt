@@ -161,6 +161,9 @@ class WalletViewModel(application: Application) : AndroidViewModel(application) 
     private val prefs: SharedPreferences =
         context.getSharedPreferences("monero_wallet", Context.MODE_PRIVATE)
 
+    /** Biometric unlock and send approval, bound to a Keystore key (BiometricUnlock). */
+    val biometrics = BiometricUnlock(prefs, KeystoreBiometricKeys)
+
     private val _walletState = MutableStateFlow(WalletState())
     val walletState: StateFlow<WalletState> = _walletState.asStateFlow()
 
@@ -1564,6 +1567,8 @@ class WalletViewModel(application: Application) : AndroidViewModel(application) 
                     Timber.e(e, "Remove All: could not remove the payment links")
                 }
                 resetFailedAttempts()
+                // The next first wallet sets biometrics up again, with a new key.
+                biometrics.disable()
 
                 // Widget cache holds the removed wallets' balance and recent tx hashes.
                 context.getSharedPreferences("monero_widget_data", Context.MODE_PRIVATE)
@@ -1951,7 +1956,11 @@ class WalletViewModel(application: Application) : AndroidViewModel(application) 
             Timber.d("verifyPin: PBKDF2 check took ${android.os.SystemClock.elapsedRealtime() - t0} ms")
 
             if (isValid) {
-                withContext(Dispatchers.IO) { resetFailedAttempts() }
+                withContext(Dispatchers.IO) {
+                    resetFailedAttempts()
+                    // A 1.1.0 user with biometrics on gets the bound key with this PIN.
+                    biometrics.pinVerified()
+                }
                 migratePinIfNeeded(enteredPin, storedHash)
                 _pin.value = enteredPin
                 _isLocked.value = false
@@ -1980,7 +1989,10 @@ class WalletViewModel(application: Application) : AndroidViewModel(application) 
             val isValid = verifyPinHash(enteredPin, storedHash)
 
             if (isValid) {
-                withContext(Dispatchers.IO) { resetFailedAttempts() }
+                withContext(Dispatchers.IO) {
+                    resetFailedAttempts()
+                    biometrics.pinVerified()
+                }
                 migratePinIfNeeded(enteredPin, storedHash)
             } else {
                 withContext(Dispatchers.IO) { recordFailedAttempt(atUnlock = false) }
@@ -2063,9 +2075,12 @@ class WalletViewModel(application: Application) : AndroidViewModel(application) 
     // Settings
     // =========================================================================
 
-    fun setBiometricsEnabled(enabled: Boolean) {
-        prefs.edit().putBoolean("biometrics_enabled", enabled).apply()
-    }
+    /**
+     * Turn biometrics on (makes the bound key) or off. On only right after the PIN was entered: onboarding's
+     * new PIN, or the PIN check in Settings. False when the key could not be made (biometrics stay off).
+     */
+    fun setBiometricsEnabled(enabled: Boolean): Boolean =
+        if (enabled) biometrics.enable() else { biometrics.disable(); true }
 
     fun setAutoLockTimeout(seconds: Int) {
         prefs.edit().putInt("auto_lock_timeout", seconds).apply()
