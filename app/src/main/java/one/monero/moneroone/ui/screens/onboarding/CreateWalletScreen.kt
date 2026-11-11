@@ -459,11 +459,13 @@ private fun SeedWordChip(
 }
 
 @Composable
-private fun SeedConfirmation(
+internal fun SeedConfirmation(
     seed: List<String>,
     onConfirmed: () -> Unit
 ) {
-    var confirmChecked by rememberSaveable { mutableStateOf(false) }
+    // Confirms these words only: other words (a restarted flow) start unchecked. The key is compared in
+    // memory; saved state keeps only the flag, never the words.
+    var confirmChecked by rememberSaveable(seed) { mutableStateOf(false) }
 
     Column(
         modifier = Modifier.fillMaxWidth(),
