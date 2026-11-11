@@ -17,12 +17,40 @@ class WalletSecrets(private val prefs: SharedPreferences) {
     private fun seedKey(id: String) = "wallet.$id.seed_words"
     private fun seedTypeKey(id: String) = "wallet.$id.seed_type"
     private fun pinHashKey(id: String) = "wallet.$id.pin_hash"
+    private fun displaySeedKey(id: String) = "wallet.$id.display_seed_words"
+    private fun displaySeedTypeKey(id: String) = "wallet.$id.display_seed_type"
 
-    fun saveSeed(id: String, words: List<String>, type: SeedType) {
-        prefs.edit()
+    /**
+     * [words] open the wallet (for a wallet with a passphrase, the seed
+     * SeedPassphraseDerivation gives). [display]: for a wallet with a
+     * passphrase, the words the user wrote down and their type (iOS
+     * `displaySeed`). One edit, so the two slots never disagree; a save with
+     * no [display] removes an old one. The passphrase is never stored.
+     */
+    fun saveSeed(id: String, words: List<String>, type: SeedType, display: Pair<List<String>, SeedType>? = null) {
+        val edit = prefs.edit()
             .putString(seedKey(id), words.joinToString(" "))
             .putString(seedTypeKey(id), type.name)
-            .apply()
+        if (display != null) {
+            // Commit-guard exception, approved by the user 2026-11-11: the
+            // written-down words of a passphrase wallet go in the same
+            // encrypted store as the seed above, so Backup Seed shows the
+            // words the user wrote. They open the wallet only with the
+            // passphrase, and the passphrase is never stored.
+            edit.putString(displaySeedKey(id), display.first.joinToString(" ")) // approved exception, see above
+                .putString(displaySeedTypeKey(id), display.second.name) // approved exception, see above
+        } else {
+            edit.remove(displaySeedKey(id)).remove(displaySeedTypeKey(id))
+        }
+        edit.apply()
+    }
+
+    /** The words the user wrote down, for a wallet with a passphrase (see [saveSeed]), or null. */
+    fun loadDisplaySeed(id: String): Pair<List<String>, SeedType>? {
+        val words = prefs.getString(displaySeedKey(id), null) ?: return null
+        val typeName = prefs.getString(displaySeedTypeKey(id), null) ?: return null
+        val type = runCatching { SeedType.valueOf(typeName) }.getOrNull() ?: return null
+        return words.split(" ") to type
     }
 
     fun loadSeed(id: String): Pair<List<String>, SeedType>? {
@@ -33,6 +61,24 @@ class WalletSecrets(private val prefs: SharedPreferences) {
     }
 
     fun hasSeed(id: String): Boolean = prefs.getString(seedKey(id), null) != null
+
+    /** What Backup Seed shows. [needsPassphrase]: the words open the wallet only with its passphrase. No toString: it holds seed words. */
+    class BackupSeed(val words: List<String>, val type: SeedType, val needsPassphrase: Boolean)
+
+    /**
+     * What Backup Seed shows for wallet [id] (iOS BackupView): for a wallet
+     * with a passphrase ([hasPassphrase]), the words the user wrote down.
+     * Without that slot, the stored seed, which opens the same wallet with no
+     * passphrase. Null when the wallet has no stored seed: the wallet cannot
+     * open, and the display words alone are never served.
+     */
+    fun backupSeed(id: String, hasPassphrase: Boolean): BackupSeed? {
+        val (words, type) = loadSeed(id) ?: return null
+        if (hasPassphrase) {
+            loadDisplaySeed(id)?.let { (display, displayType) -> return BackupSeed(display, displayType, needsPassphrase = true) }
+        }
+        return BackupSeed(words, type, needsPassphrase = false)
+    }
 
     fun savePinHash(id: String, hash: String) {
         prefs.edit().putString(pinHashKey(id), hash).apply()
@@ -45,6 +91,8 @@ class WalletSecrets(private val prefs: SharedPreferences) {
         prefs.edit()
             .remove(seedKey(id))
             .remove(seedTypeKey(id))
+            .remove(displaySeedKey(id))
+            .remove(displaySeedTypeKey(id))
             .remove(pinHashKey(id))
             .apply()
     }

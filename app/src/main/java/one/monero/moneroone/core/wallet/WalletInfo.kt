@@ -36,7 +36,15 @@ data class WalletInfo(
     val derivedWalletId: String? = null,
     val deviceWalletId: String? = null,
     /** Previous wallet files kept for recovery, including transaction keys absent from the seed. */
-    val retainedCacheIds: List<String> = emptyList()
+    val retainedCacheIds: List<String> = emptyList(),
+    /**
+     * The wallet was added with a seed passphrase (iOS `hasPassphrase`). Not
+     * a secret: the passphrase is never stored. The stored seed opens the
+     * wallet; the words the user wrote down sit in their own slot
+     * (WalletSecrets.loadDisplaySeed), and Backup Seed shows those with a
+     * note that the wallet also needs its passphrase.
+     */
+    val hasPassphrase: Boolean = false
 ) {
     val allCacheIds: Set<String>
         get() = (retainedCacheIds + listOfNotNull(derivedWalletId, deviceWalletId)).toSet()

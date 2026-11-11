@@ -894,17 +894,27 @@ class WalletViewModel(application: Application) : AndroidViewModel(application) 
     /**
      * Create a new wallet from a fresh seed. Returns true on success.
      * Rejects duplicate seeds by derived cache id.
+     *
+     * [passphrase]: null for none. With one, the wallet is the passphrase
+     * seed of [seed] (SeedPassphraseDerivation.create) and [seed] is kept as
+     * the words the user wrote down. The passphrase itself is never stored;
+     * the caller holds it in memory only. An empty or too long passphrase
+     * fails the add.
      */
     suspend fun createWallet(
         seed: List<String>,
         seedType: SeedType,
         flowId: String,
         name: String? = null,
-        emoji: String = "💰"
+        emoji: String = "💰",
+        passphrase: String? = null
     ): Boolean = addForScreen(flowId) { onOpened ->
+        val created = if (passphrase == null) null else
+            passphraseDerivation { SeedPassphraseDerivation.create(seed, passphrase) } ?: return@addForScreen false
         addWalletInternal(
-            seed = seed,
-            seedType = seedType,
+            seed = created?.walletWords ?: seed,
+            seedType = created?.walletType ?: seedType,
+            display = created?.let { it.displayWords to it.displayType },
             name = name,
             emoji = emoji,
             restoreHeight = MoneroKit.restoreHeightForNewWallet(),
@@ -980,6 +990,13 @@ class WalletViewModel(application: Application) : AndroidViewModel(application) 
     /**
      * Restore a wallet from an existing seed, for the screen [flowId] (see
      * [addOutcomes]). Returns true on success.
+     *
+     * [passphrase]: null for none. With one, the wallet is the one [seed]
+     * opens with it (SeedPassphraseDerivation.restore: the wallet2 seed
+     * offset for 25 words and a plain Polyseed, Polyseed decryption for an
+     * encrypted one, the BIP39 passphrase for 24 words), and [seed] is kept
+     * as the words the user wrote down. The passphrase itself is never
+     * stored; the caller holds it in memory only.
      */
     suspend fun restoreWallet(
         seed: List<String>,
@@ -987,9 +1004,22 @@ class WalletViewModel(application: Application) : AndroidViewModel(application) 
         flowId: String,
         restoreDateMillis: Long? = null,
         name: String? = null,
-        emoji: String = "💰"
+        emoji: String = "💰",
+        passphrase: String? = null
     ): Boolean = addForScreen(flowId) { onOpened ->
-        restoreNormalized(seed, restoreHeight, restoreDateMillis, name, emoji, onOpened)
+        restoreNormalized(seed, restoreHeight, restoreDateMillis, name, emoji, passphrase, onOpened)
+    }
+
+    /**
+     * Runs a seed passphrase derivation off Main. A failure (empty, too long,
+     * words that do not decode) is shown as an invalid seed and gives null.
+     */
+    private suspend fun <T> passphraseDerivation(derive: () -> T): T? = try {
+        withContext(Dispatchers.Default) { derive() }
+    } catch (e: SeedPassphraseDerivation.FailedException) {
+        Timber.w("Passphrase derivation failed: ${e.failure}")
+        _walletState.update { it.copy(isInitializing = false, error = InvalidSeedException().message) }
+        null
     }
 
     private suspend fun restoreNormalized(
@@ -998,6 +1028,7 @@ class WalletViewModel(application: Application) : AndroidViewModel(application) 
         restoreDateMillis: Long?,
         name: String?,
         emoji: String,
+        passphrase: String?,
         onOpened: () -> Unit
     ): Boolean {
         // Locale.ROOT: the app ships Turkish, where lowercase() turns "I" into a dotless "ı".
@@ -1007,6 +1038,24 @@ class WalletViewModel(application: Application) : AndroidViewModel(application) 
                 it.copy(error = "Invalid seed word count: ${typed.size}. Only 16 (Polyseed), 24 (BIP39) or 25 (Monero legacy) words supported.")
             }
             return false
+        }
+        if (passphrase != null) {
+            // The derivation runs the same validator on the typed words and
+            // stores the same list-word forms as the path below.
+            val restored = passphraseDerivation { SeedPassphraseDerivation.restore(typed, passphrase) } ?: return false
+            val birthdayUnix = restored.polyseedBirthdayUnix
+            return addWalletInternal(
+                seed = restored.words,
+                seedType = restored.seedType,
+                display = restored.displayWords to restored.displayType,
+                name = name,
+                emoji = emoji,
+                // A Polyseed's birthday starts the scan, as below; the 25 words
+                // of a plain Polyseed with a passphrase carry none of their own.
+                restoreHeight = if (birthdayUnix != null) Polyseed.restoreHeight(birthdayUnix) else restoreHeight?.toLongOrNull() ?: 0L,
+                restoreDateMillis = if (birthdayUnix != null) birthdayUnix * 1000 else restoreDateMillis ?: 0L,
+                onOpened = onOpened
+            )
         }
         // Defense in depth: the entry screen enables Continue only for a valid
         // phrase; check again with the same validator before anything is
@@ -1043,10 +1092,15 @@ class WalletViewModel(application: Application) : AndroidViewModel(application) 
      * [onOpened] runs once the new wallet's file is open and derives from
      * [seed], while the kit's first node contact still runs (see
      * [AddWalletStart]). The add returns when the whole start is done.
+     *
+     * [seed] opens the wallet. [display]: for a wallet with a passphrase, the
+     * words the user wrote down and their type (iOS displayMnemonic); the
+     * wallet then gets [WalletInfo.hasPassphrase].
      */
     private suspend fun addWalletInternal(
         seed: List<String>,
         seedType: SeedType,
+        display: Pair<List<String>, SeedType>? = null,
         name: String?,
         emoji: String,
         restoreHeight: Long,
@@ -1057,6 +1111,7 @@ class WalletViewModel(application: Application) : AndroidViewModel(application) 
         var persisted: WalletInfo? = null
         try {
             _walletState.update { it.copy(isInitializing = true, error = null) }
+            if (display != null && (display.first.isEmpty() || display.first.any { it.isBlank() })) throw InvalidSeedException()
 
             // Duplicate-seed rejection against EVERY row's base derivation —
             // stored id equality alone misses migrated (legacy UUID id) and
@@ -1096,12 +1151,13 @@ class WalletViewModel(application: Application) : AndroidViewModel(application) 
                 createdAt = System.currentTimeMillis(),
                 restoreHeight = restoreHeight,
                 restoreDateMillis = restoreDateMillis,
-                derivedWalletId = derived
+                derivedWalletId = derived,
+                hasPassphrase = display != null
             )
             Timber.d("addWallet: id=${info.id} cacheId=$derived name=${info.name} height=$restoreHeight")
 
             // Secrets first, then store (a row without a seed is cleaned at launch).
-            secrets.saveSeed(info.id, seed, seedType)
+            secrets.saveSeed(info.id, seed, seedType, display)
             // One app-wide PIN: 2nd+ wallets inherit the existing hash.
             existingPinHash()?.let { secrets.savePinHash(info.id, it) }
 
@@ -2068,19 +2124,37 @@ class WalletViewModel(application: Application) : AndroidViewModel(application) 
             Timber.w("getSeedPhrase: wallet mismatch (expected $expectedWalletId, active ${active?.id})")
             return null
         }
-        return secrets.loadSeed(active.id)?.first
+        return backupSeedOf(active)?.words
     }
 
     fun getSeedType(expectedWalletId: String): SeedType? {
         val active = _activeWallet.value
         if (active == null || active.id != expectedWalletId) return null
-        return secrets.loadSeed(active.id)?.second
+        return backupSeedOf(active)?.type
     }
 
-    /** The 25 legacy words of a BIP39 or Polyseed wallet (the same keys). Derives keys: call off Main. */
+    /**
+     * True when the words [getSeedPhrase] serves for this wallet open it only
+     * with its passphrase: Backup Seed then adds "This wallet also needs its
+     * passphrase." (iOS BackupView needsPassphrase).
+     */
+    fun seedNeedsPassphrase(expectedWalletId: String): Boolean {
+        val active = _activeWallet.value
+        if (active == null || active.id != expectedWalletId) return false
+        return backupSeedOf(active)?.needsPassphrase == true
+    }
+
+    private fun backupSeedOf(wallet: WalletInfo): WalletSecrets.BackupSeed? = secrets.backupSeed(wallet.id, wallet.hasPassphrase)
+
+    /**
+     * The 25 legacy words of a BIP39 or Polyseed wallet (the same keys). Derives keys: call off Main.
+     * Null for words that need a passphrase: another form of the same words would
+     * open a different wallet (iOS shows no alternate formats then).
+     */
     fun getElectrumSeedPhrase(expectedWalletId: String): List<String>? {
         val active = _activeWallet.value ?: return null
         if (active.id != expectedWalletId) return null
+        if (seedNeedsPassphrase(expectedWalletId)) return null
         val (words, type) = secrets.loadSeed(active.id) ?: return null
         return when (type) {
             SeedType.BIP39_24 -> CakeWalletStyleConverter.getLegacySeedFromBip39(words, "")
