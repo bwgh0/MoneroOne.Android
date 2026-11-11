@@ -7,6 +7,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import io.horizontalsystems.hdwalletkit.Mnemonic
 import io.horizontalsystems.monerokit.Balance
+import io.horizontalsystems.monerokit.BroadcastsInFlight
 import io.horizontalsystems.monerokit.CakeWalletStyleConverter
 import io.horizontalsystems.monerokit.MoneroKit
 import io.horizontalsystems.monerokit.PreparedTransactionLostException
@@ -277,7 +278,11 @@ class WalletViewModel(application: Application) : AndroidViewModel(application) 
         scope = viewModelScope,
         measure = { node, login, tls -> NodeBenchmark.checkLogin(node, login, tls) },
         customTls = { CustomNodeTls(prefs).all() },
-        onChange = { failed -> _walletState.update { it.copy(nodeLoginFailed = failed) } }
+        onChange = { failed ->
+            _walletState.update { it.copy(nodeLoginFailed = failed) }
+            // The node rejects the login: a failed start on it is not tried again (it would fail the same way).
+            if (failed) WalletManager.kit?.cancelStartRetry()
+        }
     )
 
     init {
@@ -1700,9 +1705,8 @@ class WalletViewModel(application: Application) : AndroidViewModel(application) 
                     // Read only while reaching the node: a getter on the open wallet, under the kit's read lock.
                     val bytes = if (state is SyncState.Connecting && !state.waiting) kit.bytesReceived else null
                     if (bytes != null) Timber.d("SyncState: reaching the node, %d bytes from it", bytes)
-                    if (stall.check(state, online, bytes, android.os.SystemClock.elapsedRealtime())) {
-                        onConnectStall(kit)
-                    }
+                    val now = android.os.SystemClock.elapsedRealtime()
+                    if (stall.check(state, online, bytes, now) && onConnectStall(kit)) stall.rearm(now)
                 }
             },
             viewModelScope.launch {
@@ -1740,13 +1744,27 @@ class WalletViewModel(application: Application) : AndroidViewModel(application) 
     /**
      * [kit] has stayed in Connecting past ConnectStall's time limit: its node does not answer. Show the
      * node error and fail over, as for a start that failed. A later answer from the kit replaces the error.
+     * With no failover (a node the user picked, or every default tried), the session restarts on the same
+     * node and route, so the next request dials a new connection: a stalled stream otherwise waits out
+     * wallet2's 3.5 min RPC timeout. True when the stall check counts again, for a next restart.
      */
-    private fun onConnectStall(kit: MoneroKit) {
-        if (observedKit !== kit) return
+    private fun onConnectStall(kit: MoneroKit): Boolean {
+        if (observedKit !== kit) return false
         val error = ConnectStall.error()
         Timber.w("SyncState: still connecting after the time limit, no answer from the node")
         _walletState.update { it.copy(syncState = error) }
-        maybeFailover(error)
+        val failover = maybeFailover(error)
+        return when (ConnectStall.recovery(failover, TorNetwork.current.waitsForTor, BroadcastsInFlight.count.value)) {
+            ConnectStall.Recovery.FAILOVER -> false
+            ConnectStall.Recovery.WAIT -> {
+                Timber.d("SyncState: no restart now (a send in flight, or Tor not ready), at the next stall")
+                true
+            }
+            ConnectStall.Recovery.RESTART -> {
+                WalletManager.recycleConnection("no answer from the node")
+                true
+            }
+        }
     }
 
     private fun persistCachedBalance(balance: Balance) {
@@ -2190,19 +2208,20 @@ class WalletViewModel(application: Application) : AndroidViewModel(application) 
     // node can never self-heal, so when a connection fails and auto-select is on,
     // advance to the next default node. Bounded to one full pass over the list;
     // a successful sync (or a manual node change) resets the budget.
-    private fun maybeFailover(state: SyncState.NotSynced) {
-        if (state.error is MoneroKit.SyncError.NotStarted) return
+    /** True when the wallet moves to another node (a failover is queued or runs). */
+    private fun maybeFailover(state: SyncState.NotSynced): Boolean {
+        if (state.error is MoneroKit.SyncError.NotStarted) return false
         // Built-in Tor is not ready: no node can answer, and that is not the node's fault.
-        if (TorNetwork.current.waitsForTor) return
+        if (TorNetwork.current.waitsForTor) return false
         // A seed/cache problem is not a node problem: rotating the global node
         // setting cannot fix it and silently changes every wallet's node.
-        if (isWalletLevelStartError(state.error)) return
-        if (_wallets.value.isEmpty() || _activeWallet.value == null) return
-        if (!prefs.getBoolean("auto_select_node", true)) return
+        if (isWalletLevelStartError(state.error)) return false
+        if (_wallets.value.isEmpty() || _activeWallet.value == null) return false
+        if (!prefs.getBoolean("auto_select_node", true)) return false
         // Clearnet defaults only, as on iOS: an onion node is never picked for the user.
         val candidates = DefaultNodes.URIS
-        if (failoverAttempts >= candidates.size) return
-        if (failoverJob?.isActive == true) return
+        if (failoverAttempts >= candidates.size) return false
+        if (failoverJob?.isActive == true) return true
 
         failoverJob = viewModelScope.launch {
             delay(FAILOVER_RETRY_DELAY_MS)
@@ -2213,6 +2232,7 @@ class WalletViewModel(application: Application) : AndroidViewModel(application) 
             prefs.edit().putString("selected_node", next).apply()
             changeNode(resetFailover = false)
         }
+        return true
     }
 
     fun refreshSync() {
