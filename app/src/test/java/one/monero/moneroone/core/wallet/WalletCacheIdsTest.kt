@@ -203,6 +203,14 @@ class WalletCacheIdsTest {
         assertEquals("abc123", WalletCacheIds.cacheBaseName("abc123.address.txt"))
     }
 
+    // A full wipe finds the copies of a wallet-file password change that did not finish by these names.
+    @Test
+    fun `cacheBaseName strips the rekey backup folder names`() {
+        assertEquals("abc123", WalletCacheIds.cacheBaseName("abc123.rekey-backup"))
+        assertEquals("abc123", WalletCacheIds.cacheBaseName("abc123.rekey-backup.partial"))
+        assertEquals("abc123.partial", WalletCacheIds.cacheBaseName("abc123.partial"))
+    }
+
     // --- Shape matching ------------------------------------------------------
 
     @Test

@@ -390,7 +390,7 @@ class WalletViewModel(application: Application) : AndroidViewModel(application) 
         val rebuilt = withContext(Dispatchers.IO) {
             val root = Helper.getWalletRoot(context)
             WalletRecovery.rebuild(info, words, reserved) { id ->
-                listOf("", ".keys", ".address.txt", ".unportable").any { suffix ->
+                listOf("", ".keys", ".address.txt", ".unportable", ".rekey-backup").any { suffix ->
                     File(root, id + suffix).exists()
                 }
             }
@@ -407,8 +407,9 @@ class WalletViewModel(application: Application) : AndroidViewModel(application) 
 
     /**
      * Delete every file wallet2 writes for one cache id. MoneroKit.deleteWallet
-     * covers the cache, `.keys` and `.address.txt`; wallet2 also drops a
-     * `<id>.unportable` marker next to the cache on store().
+     * covers the cache, `.keys`, `.address.txt` and the kit's `.rekey-backup`
+     * copies; wallet2 also drops a `<id>.unportable` marker next to the cache
+     * on store().
      */
     private fun deleteWalletFiles(cacheId: String) {
         MoneroKit.deleteWallet(context, cacheId)
