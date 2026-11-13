@@ -2393,14 +2393,19 @@ class WalletViewModel(application: Application) : AndroidViewModel(application) 
      */
     fun resetSync() {
         failoverAttempts = 0
+        // The wallet of the tap: the reset waits for the lock, and a wallet tapped meanwhile is not the one to reset.
+        val walletId = _activeWallet.value?.id ?: return
         viewModelScope.launch {
-            walletMutationMutex.withLock { resetSyncLocked() }
+            walletMutationMutex.withLock { resetSyncLocked(walletId) }
         }
     }
 
-    private suspend fun resetSyncLocked() {
+    private suspend fun resetSyncLocked(walletId: String) {
         try {
-            val active = _activeWallet.value ?: return
+            val active = _activeWallet.value?.takeIf { it.id == walletId } ?: run {
+                Timber.d("resetSync: the wallet changed before the reset ran; nothing reset")
+                return
+            }
             // The rescan finds every payment again: the next synced look takes them as seen.
             MoneyArrivesStore.get(context).resetBaseline(active.id)
             val seedData = secrets.loadSeed(active.id) ?: run {
