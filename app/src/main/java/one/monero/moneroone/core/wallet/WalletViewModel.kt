@@ -1694,7 +1694,14 @@ class WalletViewModel(application: Application) : AndroidViewModel(application) 
                     .edit()
                     .clear()
                     .apply()
-                withContext(Dispatchers.IO) { WalletWidget.updateAll(context) }
+                // A redraw that throws must not skip the rest of the wipe: the reset below still runs.
+                try {
+                    withContext(Dispatchers.IO) { WalletWidget.updateAll(context) }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Timber.e(e, "Remove All: could not redraw the widgets")
+                }
 
                 // OpenAlias pins record which names were paid.
                 OpenAliasPinStore.create(context).clearAll()
