@@ -1,6 +1,8 @@
 package one.monero.moneroone.widget
 
 import android.content.Context
+import android.content.SharedPreferences
+import io.horizontalsystems.monerokit.model.TransactionInfo
 import kotlinx.serialization.json.Json
 
 object WidgetDataStore {
@@ -93,6 +95,69 @@ object WidgetDataStore {
     fun getTransactions(context: Context): String =
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .getString(KEY_TRANSACTIONS, "") ?: ""
+
+    /**
+     * The Wallet widget's rows from a wallet's transactions: the newest 4. A failed send is left out: a row
+     * has no status, so the widget would list it as "Sent" (AT3).
+     */
+    fun transactionRows(transactions: List<TransactionInfo>): String =
+        transactions
+            .filterNot { it.isFailed }
+            .sortedByDescending { it.timestamp }
+            .take(4)
+            .joinToString(";") { tx ->
+                val dir = if (tx.direction == TransactionInfo.Direction.Direction_In) "in" else "out"
+                "$dir|${tx.amount}|${tx.timestamp}"
+            }
+
+    /**
+     * The Wallet widget turns to another wallet (a switch, an add, a delete of the active one): that wallet's
+     * saved balance (0 for a new wallet), no rows and [syncStatus], in one write. The wallet's kit writes the
+     * real values when it reports. An empty wallet never reports, so without this the widget kept the
+     * balance and the rows of the wallet before (AR2).
+     */
+    fun showWallet(context: Context, balance: Long, unlockedBalance: Long, syncStatus: String) =
+        showWallet(context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE), balance, unlockedBalance, syncStatus)
+
+    internal fun showWallet(prefs: SharedPreferences, balance: Long, unlockedBalance: Long, syncStatus: String) {
+        prefs.edit()
+            .putLong(KEY_BALANCE, balance)
+            .putLong(KEY_UNLOCKED_BALANCE, unlockedBalance)
+            .putLong(KEY_BALANCE_UPDATED_AT, System.currentTimeMillis())
+            .putString(KEY_TRANSACTIONS, "")
+            .putString(KEY_SYNC_STATUS, syncStatus)
+            .apply()
+    }
+
+    /** No wallet is left (the last one was deleted): the widget's wallet values go, as after Remove All. */
+    fun showNoWallet(context: Context) = showNoWallet(context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE))
+
+    internal fun showNoWallet(prefs: SharedPreferences) {
+        prefs.edit()
+            .remove(KEY_BALANCE)
+            .remove(KEY_UNLOCKED_BALANCE)
+            .remove(KEY_BALANCE_UPDATED_AT)
+            .remove(KEY_TRANSACTIONS)
+            .remove(KEY_SYNC_STATUS)
+            .apply()
+    }
+
+    /**
+     * The balance of a synced wallet, written only when the widget holds another one: a wallet that was
+     * spent to zero reports no balance change, so the saved balance would stay (AR2). True when it wrote.
+     */
+    fun saveBalanceIfChanged(context: Context, balance: Long, unlockedBalance: Long): Boolean =
+        saveBalanceIfChanged(context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE), balance, unlockedBalance)
+
+    internal fun saveBalanceIfChanged(prefs: SharedPreferences, balance: Long, unlockedBalance: Long): Boolean {
+        if (prefs.getLong(KEY_BALANCE, 0L) == balance && prefs.getLong(KEY_UNLOCKED_BALANCE, 0L) == unlockedBalance) return false
+        prefs.edit()
+            .putLong(KEY_BALANCE, balance)
+            .putLong(KEY_UNLOCKED_BALANCE, unlockedBalance)
+            .putLong(KEY_BALANCE_UPDATED_AT, System.currentTimeMillis())
+            .apply()
+        return true
+    }
 
     // Price widget charts: every range's samples, in their own prefs file so the frequent
     // balance writes do not carry them (iOS widgetPriceCharts.json).

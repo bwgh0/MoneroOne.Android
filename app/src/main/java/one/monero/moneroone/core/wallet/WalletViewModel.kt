@@ -1170,6 +1170,9 @@ class WalletViewModel(application: Application) : AndroidViewModel(application) 
             persisted = info
 
             cancelKitObservers()
+            // The widget turns to the new wallet: nothing of the wallet before stays on it.
+            WidgetDataStore.showWallet(context, 0L, 0L, "connecting")
+            redrawWidgets()
 
             val kit = WalletManager.initialize(
                 context = context,
@@ -1271,7 +1274,12 @@ class WalletViewModel(application: Application) : AndroidViewModel(application) 
             refreshHasWallet()
             if (prev != null) {
                 paintCachedState(prev)
+                WidgetDataStore.showWallet(context, prev.cachedBalance ?: 0L, prev.cachedUnlockedBalance ?: 0L, "connecting")
+                redrawWidgets()
                 openActiveWallet()
+            } else {
+                WidgetDataStore.showNoWallet(context)
+                redrawWidgets()
             }
         } catch (e: Exception) {
             Timber.e(e, "rollbackFailedAdd failed")
@@ -1360,9 +1368,8 @@ class WalletViewModel(application: Application) : AndroidViewModel(application) 
         _walletSessionId.value += 1
         switchGeneration += 1
 
-        // Widget shows the new active wallet's cached data immediately.
-        WidgetDataStore.saveBalance(context, target.cachedBalance ?: 0L, target.cachedUnlockedBalance ?: 0L)
-        WidgetDataStore.saveSyncStatus(context, "connecting")
+        // Widget shows the new active wallet's cached data immediately, and no rows of the wallet just left.
+        WidgetDataStore.showWallet(context, target.cachedBalance ?: 0L, target.cachedUnlockedBalance ?: 0L, "connecting")
 
         if (coalesced) {
             Timber.d("switchWallet: coalesced onto the in-flight switch -> ${target.id}")
@@ -1559,6 +1566,9 @@ class WalletViewModel(application: Application) : AndroidViewModel(application) 
                 )
             }
             _walletSessionId.value += 1
+            // The widget must not keep the deleted wallet's balance and rows.
+            WidgetDataStore.showWallet(context, next.cachedBalance ?: 0L, next.cachedUnlockedBalance ?: 0L, "connecting")
+            redrawWidgets()
             refreshHasWallet()
             openActiveWallet()
         } else {
@@ -1569,6 +1579,8 @@ class WalletViewModel(application: Application) : AndroidViewModel(application) 
             _isLocked.value = false
             _walletSessionId.value += 1
             _walletState.value = WalletState(hasWallet = false)
+            WidgetDataStore.showNoWallet(context)
+            redrawWidgets()
         }
     }
 
@@ -1733,7 +1745,10 @@ class WalletViewModel(application: Application) : AndroidViewModel(application) 
                             failoverAttempts = 0
                             // Balance is authoritative once synced (covers the
                             // drained-wallet edge the drop(1) below can hide).
-                            _walletState.update { it.copy(balance = kit.balance) }
+                            val syncedBalance = kit.balance
+                            _walletState.update { it.copy(balance = syncedBalance) }
+                            // The widget has the same edge.
+                            if (WidgetDataStore.saveBalanceIfChanged(context, syncedBalance.all, syncedBalance.unlocked)) redrawWidgets()
                             snapshotActiveWalletCache()
                             // wallet2 grows its subaddress table when funds reach an index near its end.
                             _activeWallet.value?.let { active ->
@@ -1790,14 +1805,7 @@ class WalletViewModel(application: Application) : AndroidViewModel(application) 
                     _walletState.update { it.copy(transactions = transactions) }
                     requestReceiveReconciliation()
                     // Update transactions widget (store last 4 for the iOS-style large layout)
-                    val txString = transactions
-                        .sortedByDescending { it.timestamp }
-                        .take(4)
-                        .joinToString(";") { tx ->
-                            val dir = if (tx.direction == TransactionInfo.Direction.Direction_In) "in" else "out"
-                            "$dir|${tx.amount}|${tx.timestamp}"
-                        }
-                    WidgetDataStore.saveTransactions(context, txString)
+                    WidgetDataStore.saveTransactions(context, WidgetDataStore.transactionRows(transactions))
                     redrawWidgets()
                 }
             }
