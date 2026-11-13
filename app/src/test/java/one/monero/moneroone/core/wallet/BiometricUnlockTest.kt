@@ -180,6 +180,30 @@ class BiometricUnlockTest {
         assertNotNull(biometrics.promptCipher(deviceReady = true))
     }
 
+    /** UB2 runs before UA4: a key that can be made is made, and the switch stays on. Only a failed try turns it off. */
+    @Test
+    fun `upgrade when the key can be made - biometrics stay on at the first prompt and at the PIN after it`() {
+        upgradeFrom110WithBiometricsOn()
+        // The first launch of this version: the prompt makes the key (UB2).
+        assertNotNull(biometrics.promptCipher(deviceReady = true))
+        // The PIN after it finds the key: nothing to make, nothing to turn off.
+        biometrics.pinVerified()
+        assertTrue(biometrics.isEnabled)
+        assertEquals(1, keys.creates)
+        assertEquals("the switch was turned off", 0, keys.deletes)
+        assertNotNull(biometrics.promptCipher(deviceReady = true))
+    }
+
+    @Test
+    fun `upgrade when the PIN comes before any prompt - the PIN makes the key and biometrics stay on`() {
+        upgradeFrom110WithBiometricsOn()
+        biometrics.pinVerified()
+        assertTrue(biometrics.isEnabled)
+        assertEquals(1, keys.creates)
+        assertEquals("the switch was turned off", 0, keys.deletes)
+        assertNotNull(biometrics.promptCipher(deviceReady = true))
+    }
+
     /** UA4: the switch must not stay on with no prompt. */
     @Test
     fun `upgrade when the key cannot be made - the first right PIN turns the switch off`() {
