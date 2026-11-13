@@ -330,4 +330,43 @@ class SeedPassphraseAppTest {
         secrets.deleteWalletSecrets("w")
         assertTrue(prefs.all.keys.none { it.startsWith("wallet.w.") })
     }
+
+    /**
+     * H7: Remove All knows the ids of the rows that decode. A row that does
+     * not decode (a newer build's row, or damage) has no id here, and its
+     * seed stayed in the store. Remove All now removes every wallet's keys,
+     * and nothing else of the store.
+     */
+    @Test
+    fun `Remove All removes the seed of a wallet whose row is not known (H7)`() {
+        val prefs = FakeSharedPreferences()
+        val secrets = WalletSecrets(prefs)
+        secrets.saveSeed("known", bip39, SeedType.BIP39_24)
+        secrets.savePinHash("known", "hash")
+        secrets.saveSeed("unknown", trezorWords, SeedType.ELECTRUM_25, bip39 to SeedType.BIP39_24)
+        secrets.savePinHash("unknown", "hash")
+        // The other values of the same store: not a wallet's secrets.
+        val others = mapOf(
+            "node.node.example.com:18089.username" to "user",
+            "contacts.v1" to "[]",
+            "paymentlinks.sent.v1" to "[]",
+            "wallet_store.cached_addresses_checked" to "1",
+            WalletSecrets.LEGACY_SEED_WORDS to "legacy words",
+            WalletSecrets.LEGACY_PIN_HASH to "legacy hash"
+        )
+        prefs.edit().apply { others.forEach { (key, value) -> putString(key, value) } }.putInt("pin_fail_count", 2).apply()
+
+        // Remove All, as the app runs it: the rows it knows, then the sweep.
+        secrets.deleteWalletSecrets("known")
+        assertNotEquals("The old code left this seed", null, secrets.loadSeed("unknown"))
+        secrets.deleteAllWalletSecrets()
+
+        assertNull(secrets.loadSeed("unknown"))
+        assertNull(secrets.loadDisplaySeed("unknown"))
+        assertNull(secrets.pinHash("unknown"))
+        assertFalse(secrets.hasSeed("known"))
+        assertEquals(others.keys + "pin_fail_count", prefs.all.keys)
+        others.forEach { (key, value) -> assertEquals(value, prefs.getString(key, null)) }
+        assertEquals(2, prefs.getInt("pin_fail_count", 0))
+    }
 }

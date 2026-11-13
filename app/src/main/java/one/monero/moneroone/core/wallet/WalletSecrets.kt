@@ -114,6 +114,18 @@ class WalletSecrets(private val prefs: SharedPreferences) {
             .apply()
     }
 
+    /**
+     * Remove All: the secrets of every wallet, also of a wallet whose row no
+     * longer decodes (its id is not known, so [deleteWalletSecrets] cannot
+     * name its keys). Only `wallet.<id>.` keys go: the store's other values
+     * (node logins, contacts, payment links, PIN counters) have their own wipes.
+     */
+    fun deleteAllWalletSecrets() {
+        val edit = prefs.edit()
+        prefs.all.keys.filter { it.startsWith("wallet.") }.forEach { edit.remove(it) }
+        edit.apply()
+    }
+
     // --- Legacy single-wallet keys (pre-multiwallet), used by migration ------
 
     fun legacySeed(): Pair<List<String>, SeedType>? {

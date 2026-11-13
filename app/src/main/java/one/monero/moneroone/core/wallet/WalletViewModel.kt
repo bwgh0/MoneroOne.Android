@@ -1663,6 +1663,10 @@ class WalletViewModel(application: Application) : AndroidViewModel(application) 
                     (all.flatMap { it.allCacheIds } + diskIds).toSet().forEach { deleteWalletFiles(it) }
                 }
                 all.forEach { secrets.deleteWalletSecrets(it.id) }
+                // A row that does not decode has no id here: its seed goes with this sweep of every wallet's
+                // keys. A store that cannot list its keys must not stop the wipe.
+                runCatching { secrets.deleteAllWalletSecrets() }
+                    .onFailure { Timber.e(it, "Remove All: could not sweep the wallet secrets") }
                 prefs.edit().apply {
                     all.forEach {
                         remove("wallet.${it.id}.selected_address_index")
