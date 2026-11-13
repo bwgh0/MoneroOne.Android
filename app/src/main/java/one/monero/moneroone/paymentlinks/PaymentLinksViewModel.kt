@@ -1,6 +1,7 @@
 package one.monero.moneroone.paymentlinks
 
 import android.app.Application
+import android.content.Context
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import io.horizontalsystems.monerokit.SignedTransaction
@@ -20,6 +21,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.dropWhile
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -720,11 +722,19 @@ class PaymentLinksViewModel(application: Application) : AndroidViewModel(applica
      * cache stays, so wallet2 can mark a settle that left the pool failed.
      */
     private suspend fun closeChecked(id: String, opened: EnvelopeWallet?) {
-        opened?.close() ?: return
+        opened?.close(closeStartsMain()) ?: return
         withContext(Dispatchers.IO) {
             if (id !in store.liveEnvelopeIds()) EnvelopeFiles.delete(context, id)
         }
     }
+
+    /**
+     * False only after the app's exit with background sync off. WalletViewModel.onCleared stops the main
+     * wallet then: a close that started it again let it sync with no screen (H5). viewModelScope ends
+     * only with this view model, so each close with the app on screen starts the main wallet again.
+     */
+    private fun closeStartsMain(): Boolean = viewModelScope.isActive ||
+        context.getSharedPreferences("monero_wallet", Context.MODE_PRIVATE).getBoolean("background_sync_enabled", false)
 
     fun stopRefresh() {
         refreshWanted = false
@@ -763,7 +773,8 @@ class PaymentLinksViewModel(application: Application) : AndroidViewModel(applica
         val open = envelope
         envelope = null
         if (open != null) {
-            kotlinx.coroutines.CoroutineScope(Dispatchers.Main + NonCancellable).launch { open.close() }
+            val resume = closeStartsMain()
+            kotlinx.coroutines.CoroutineScope(Dispatchers.Main + NonCancellable).launch { open.close(resume) }
         }
     }
 

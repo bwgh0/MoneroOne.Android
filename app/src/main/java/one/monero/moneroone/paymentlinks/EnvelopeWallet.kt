@@ -171,8 +171,11 @@ class EnvelopeWallet private constructor(
 
     private fun outgoingHashes(): Set<String> = outgoing().mapNotNull { it.hash }.toSet()
 
-    /** Stops and closes the envelope kit, then starts the main wallet's kit again. */
-    suspend fun close() {
+    /**
+     * Stops and closes the envelope kit, then starts the main wallet's kit again. [resume] is false only
+     * for a close after the app's exit with background sync off: the main wallet stays stopped then.
+     */
+    suspend fun close(resume: Boolean = true) {
         if (closed) return
         closed = true
         scanMark?.cancel()
@@ -193,7 +196,7 @@ class EnvelopeWallet private constructor(
                     }
                 }
                 if (current === this@EnvelopeWallet) current = null
-                resumeMain(pausedMain)
+                if (resume) resumeMain(pausedMain)
             }
         }
     }
