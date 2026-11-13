@@ -1,5 +1,7 @@
 package one.monero.moneroone.core.service
 
+import one.monero.moneroone.core.wallet.WalletInfo
+
 /**
  * Android 15+ gives a dataSync foreground service 6 hours after the app was last in the
  * foreground. At the limit the system calls onTimeout, and the service must stop within
@@ -62,4 +64,16 @@ internal class PendingStarts {
         }
         return false
     }
+}
+
+/**
+ * The wallet the sync notification names. The name comes from the wallet store and the sync state
+ * from the running kit. A wallet switch writes the next wallet to the store at the tap, while the kit
+ * of the wallet just left reports until its stop ends: the notification names a wallet only when the
+ * running kit is that wallet's.
+ */
+internal object SyncNotificationWallet {
+    /** [active] when the running kit ([kitWalletId], its cache id) is its own, else null: the text without a name. */
+    fun named(active: WalletInfo?, kitWalletId: String?): WalletInfo? =
+        active?.takeIf { kitWalletId != null && it.derivedWalletId == kitWalletId }
 }

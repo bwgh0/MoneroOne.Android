@@ -235,8 +235,8 @@ class WalletSyncService : Service() {
             .setSilent(true)
             .addAction(0, tr("Stop"), stopPending)
 
-        // Identify which wallet is syncing (multi-wallet).
-        val activeWallet = WalletStore.activeWalletInfo(this)
+        // Identify which wallet is syncing (multi-wallet): only the wallet whose kit gives [syncState].
+        val activeWallet = SyncNotificationWallet.named(WalletStore.activeWalletInfo(this), WalletManager.currentWalletId)
         val walletLabel = activeWallet?.let { "${it.emoji} ${it.name}" }
 
         when (syncState) {

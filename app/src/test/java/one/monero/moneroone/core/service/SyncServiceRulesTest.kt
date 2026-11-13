@@ -2,6 +2,7 @@ package one.monero.moneroone.core.service
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -86,5 +87,28 @@ class SyncServiceRulesTest {
         assertFalse(starts.any())
         starts.sent()
         assertTrue(starts.any())
+    }
+
+    // AB3: the notification's wallet name and its sync state come from the same wallet.
+
+    private fun wallet(id: String) = one.monero.moneroone.core.wallet.WalletInfo(id = id, name = id, derivedWalletId = "cache-$id")
+
+    @Test
+    fun aSwitchInFlightShowsNoNameOverTheStateOfTheWalletJustLeft() {
+        // The store already holds B; the kit of A still runs and reports.
+        assertNull(SyncNotificationWallet.named(wallet("B"), kitWalletId = "cache-A"))
+    }
+
+    @Test
+    fun noKitShowsNoName() {
+        // Between the stop of A's kit and the build of B's, the holder keeps A's last state.
+        assertNull(SyncNotificationWallet.named(wallet("B"), kitWalletId = null))
+        assertNull(SyncNotificationWallet.named(wallet("B").copy(derivedWalletId = null), kitWalletId = null))
+    }
+
+    @Test
+    fun theRunningWalletIsNamed() {
+        assertEquals("B", SyncNotificationWallet.named(wallet("B"), kitWalletId = "cache-B")?.name)
+        assertNull(SyncNotificationWallet.named(null, kitWalletId = "cache-B"))
     }
 }
