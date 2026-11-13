@@ -696,6 +696,9 @@ class WalletViewModel(application: Application) : AndroidViewModel(application) 
             setupKitObservers(kit)
             // A rebuilt cache (Reset Sync, heal) gets the user's subaddresses back before refresh starts.
             kit.requiredSubaddressCount = requiredSubaddressCount(info)
+            // Checked against the wallet file when it opened before: a keys file that a power cut left
+            // empty is made again from the seed only when the seed gives this address (PL1).
+            kit.knownPrimaryAddress = info.cachedPrimaryAddress
 
             // Until the wallet file is open, the kit derives the addresses from the seed.
             publishAddresses(info, kit)
