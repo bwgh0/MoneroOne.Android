@@ -376,8 +376,7 @@ fun SyncSettingsScreen(
                         val dateMillis = datePickerState.selectedDateMillis ?: return@TextButton
                         pendingHeight = null
                         showDatePicker = false
-                        walletViewModel.setRestoreHeight(newHeight, dateMillis)
-                        walletViewModel.resetSync()
+                        walletViewModel.resetSync(newHeight, dateMillis)
                     }) {
                         Text(tr("Update"))
                     }

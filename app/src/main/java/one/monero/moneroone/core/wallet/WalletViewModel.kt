@@ -155,6 +155,26 @@ internal object SavedBalance {
     fun of(kitBalance: Balance, walletFileOpened: Boolean): Balance? = kitBalance.takeIf { walletFileOpened }
 }
 
+/**
+ * A reset of a wallet's sync data, as the tap asked for it. The reset waits for the wallet lock, so it
+ * keeps the wallet of the tap and, from Sync Settings, the restore point to scan from. The wallet's row
+ * gets that restore point only when the reset runs. Written at the tap, it stayed on a wallet whose
+ * reset was dropped: the wallet showed the new date and block, and never rescanned.
+ */
+internal data class SyncReset(
+    val walletId: String,
+    val restoreHeight: Long? = null,
+    val restoreDateMillis: Long? = null
+) {
+    /** The wallet to reset: the open wallet, while it is still the wallet of the tap. Null: nothing is reset. */
+    fun target(open: WalletInfo?): WalletInfo? = open?.takeIf { it.id == walletId }
+
+    /** [row] with this reset's restore point. Reset Sync Data has none: the row keeps its own. */
+    fun rowToScan(row: WalletInfo): WalletInfo =
+        if (restoreHeight == null || row.id != walletId) row
+        else row.copy(restoreHeight = restoreHeight, restoreDateMillis = restoreDateMillis ?: row.restoreDateMillis)
+}
+
 class DuplicateWalletException(val existingName: String) :
     Exception("This wallet is already added as \"$existingName\"")
 
@@ -2209,17 +2229,6 @@ class WalletViewModel(application: Application) : AndroidViewModel(application) 
         prefs.edit().putInt("auto_lock_timeout", seconds).apply()
     }
 
-    /** Per-wallet restore height (persisted on the active WalletInfo). */
-    fun setRestoreHeight(height: Long, restoreDateMillis: Long? = null) {
-        val active = _activeWallet.value ?: return
-        mergeWalletUpdate(active.id) {
-            it.copy(
-                restoreHeight = height,
-                restoreDateMillis = restoreDateMillis ?: it.restoreDateMillis
-            )
-        }
-    }
-
     /** Per-wallet selected receive-address index. */
     fun selectedAddressIndex(): Int {
         val active = _activeWallet.value ?: return 0
@@ -2390,19 +2399,20 @@ class WalletViewModel(application: Application) : AndroidViewModel(application) 
     /**
      * Reset sync under a fresh cache id after verifying its seed. Keep the old
      * files (including spend and transaction keys) until explicit wallet removal.
+     * Sync Settings passes the restore point to scan from ([SyncReset]).
      */
-    fun resetSync() {
+    fun resetSync(restoreHeight: Long? = null, restoreDateMillis: Long? = null) {
         failoverAttempts = 0
         // The wallet of the tap: the reset waits for the lock, and a wallet tapped meanwhile is not the one to reset.
-        val walletId = _activeWallet.value?.id ?: return
+        val reset = SyncReset(_activeWallet.value?.id ?: return, restoreHeight, restoreDateMillis)
         viewModelScope.launch {
-            walletMutationMutex.withLock { resetSyncLocked(walletId) }
+            walletMutationMutex.withLock { resetSyncLocked(reset) }
         }
     }
 
-    private suspend fun resetSyncLocked(walletId: String) {
+    private suspend fun resetSyncLocked(reset: SyncReset) {
         try {
-            val active = _activeWallet.value?.takeIf { it.id == walletId } ?: run {
+            val active = reset.target(_activeWallet.value) ?: run {
                 Timber.d("resetSync: the wallet changed before the reset ran; nothing reset")
                 return
             }
@@ -2421,6 +2431,8 @@ class WalletViewModel(application: Application) : AndroidViewModel(application) 
             cancelKitObservers()
             WalletManager.stopAndRelease()
             retainFilesForRebuild(active, seedData.first)
+            // The row gets the new restore point with its new files, so the row and the scan agree.
+            mergeWalletUpdate(active.id, reset::rowToScan)
             _walletState.update {
                 it.copy(
                     balance = Balance(0, 0),
