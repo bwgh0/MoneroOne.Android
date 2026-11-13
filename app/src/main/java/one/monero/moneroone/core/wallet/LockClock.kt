@@ -74,11 +74,45 @@ object AutoLockRule {
     }
 }
 
-/** Wrong PINs (android-findings M3): each counts toward the wipe, on the unlock screen and at in-app gates. */
+/** The two wrong-PIN counts. A right PIN sets both to 0; a fingerprint unlock changes neither. */
+data class PinFailCounts(
+    /** Every wrong PIN, on the unlock screen and at a gate inside the app: it sets the waits and the lock. */
+    val lockout: Int,
+    /** Wrong PINs on the unlock screen only: the count the wipe reads. */
+    val wipe: Int,
+)
+
+/**
+ * Wrong PINs (android-findings M3; audit 2, UB1). Each one adds to the waits. Only one on the unlock screen
+ * counts toward the wipe, as in 1.1.0: a user who opens the app by fingerprint and types wrong PINs at
+ * Backup Seed, Change PIN, the send approval or the Biometrics switch never loses the wallets for it.
+ */
 object PinFailureRule {
+    const val SHORT_WAIT_AT = 5
+    const val LONG_WAIT_AT = 10
+    const val WIPE_AT = 20
+    const val SHORT_WAIT_MS = 30_000L
+    const val LONG_WAIT_MS = 300_000L
+
+    /** The counts after one more wrong PIN. [atUnlock]: it was typed on the unlock screen. */
+    fun afterWrongPin(before: PinFailCounts, atUnlock: Boolean): PinFailCounts =
+        PinFailCounts(lockout = before.lockout + 1, wipe = before.wipe + if (atUnlock) 1 else 0)
+
+    /** The wait that follows the [lockoutCount]th wrong PIN, wherever it was typed. 0: none. */
+    fun waitMs(lockoutCount: Int): Long = when {
+        lockoutCount >= LONG_WAIT_AT -> LONG_WAIT_MS
+        lockoutCount >= SHORT_WAIT_AT -> SHORT_WAIT_MS
+        else -> 0L
+    }
+
     /**
-     * A wrong PIN at a gate inside the app (Backup Seed, Change PIN, send) that brings the wipe count to
-     * [lockAt] locks the app: the tries after it happen on the unlock screen, which warns before the wipe.
+     * A wrong PIN at a gate inside the app (Backup Seed, Change PIN, send) that is the [lockAt]th in a row or
+     * a later one locks the app, so the gates are no endless way to guess in an unlocked app: the next try
+     * needs the unlock screen, where wrong PINs count toward the wipe and the warning shows.
      */
-    fun locksApp(atUnlock: Boolean, wipeCount: Int, lockAt: Int): Boolean = !atUnlock && wipeCount >= lockAt
+    fun locksApp(atUnlock: Boolean, lockoutCount: Int, lockAt: Int = LONG_WAIT_AT): Boolean =
+        !atUnlock && lockoutCount >= lockAt
+
+    /** The unlock screen removes every wallet at this count. */
+    fun wipes(wipeCount: Int): Boolean = wipeCount >= WIPE_AT
 }

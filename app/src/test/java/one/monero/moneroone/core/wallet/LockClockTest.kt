@@ -68,12 +68,5 @@ class LockClockTest {
         assertNull("1.1.0 kept a wall-clock time only", LockClock.remainingMs(30_000, null, at(5)))
     }
 
-    @Test
-    fun `wrong PINs at in-app gates lock the app at the wipe warning`() {
-        assertFalse(PinFailureRule.locksApp(atUnlock = false, wipeCount = 9, lockAt = 10))
-        assertTrue(PinFailureRule.locksApp(atUnlock = false, wipeCount = 10, lockAt = 10))
-        assertTrue(PinFailureRule.locksApp(atUnlock = false, wipeCount = 15, lockAt = 10))
-        // On the unlock screen the app is locked already.
-        assertFalse(PinFailureRule.locksApp(atUnlock = true, wipeCount = 15, lockAt = 10))
-    }
+    // The wrong-PIN counts and the lock at the 10th: PinFailureRuleTest.
 }

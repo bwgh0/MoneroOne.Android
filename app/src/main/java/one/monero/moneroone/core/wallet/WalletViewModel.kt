@@ -1841,14 +1841,10 @@ class WalletViewModel(application: Application) : AndroidViewModel(application) 
     private companion object {
         const val FAILOVER_RETRY_DELAY_MS = 5_000L
 
-        // PIN rate limiting thresholds
-        const val RATE_LIMIT_TIER1_ATTEMPTS = 5   // 30s lockout
-        const val RATE_LIMIT_TIER2_ATTEMPTS = 10  // 5min lockout
-        const val RATE_LIMIT_WIPE_ATTEMPTS = 20   // wallet wipe
-        const val RATE_LIMIT_TIER1_DELAY_MS = 30_000L
-        const val RATE_LIMIT_TIER2_DELAY_MS = 300_000L
+        // PIN rate limiting thresholds: PinFailureRule (30 s wait from 5, 5 min from 10, wipe at 20).
+        const val RATE_LIMIT_WIPE_ATTEMPTS = PinFailureRule.WIPE_AT
 
-        // Failed attempts toward the wipe (see getUnlockFailedAttempts).
+        // Failed attempts on the unlock screen only (see getUnlockFailedAttempts).
         const val UNLOCK_FAIL_COUNT_KEY = "pin_unlock_fail_count"
 
         // When the last failure started the lockout, on the boot clock (LockClock).
@@ -1882,28 +1878,33 @@ class WalletViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     /**
-     * Failed attempts toward the wipe. Every wrong PIN counts, on the unlock screen and at a PIN gate inside
-     * the app (Backup Seed, Change PIN, send) alike (android-findings M3), so the gates are no unthrottled way
-     * to guess. A gate failure that reaches [RATE_LIMIT_TIER2_ATTEMPTS] locks the app, so the tries after it
-     * happen on the unlock screen, which warns before the wipe. Builds before this key had one count; they
-     * start from it.
+     * Failed attempts on the unlock screen only: the count the wipe reads, as in 1.1.0 (audit 2, UB1). A PIN
+     * gate inside the unlocked app (Backup Seed, Change PIN, send, the Biometrics switch) shares the waits of
+     * [getFailedAttempts] but never moves this count, so a user who opens the app by fingerprint and types
+     * wrong PINs at a gate is never wiped for it. From the 10th wrong PIN in a row a gate failure locks the
+     * app (android-findings M3, [PinFailureRule.locksApp]), so the gates are no endless way to guess. Builds
+     * before this key had one count; they start from it.
      */
     private fun getUnlockFailedAttempts(): Int =
         if (encryptedPrefs.contains(UNLOCK_FAIL_COUNT_KEY)) encryptedPrefs.getInt(UNLOCK_FAIL_COUNT_KEY, 0)
         else getFailedAttempts()
 
-    /** [atUnlock]: the failure was on the unlock screen; one at a gate inside the app may lock the app. */
+    /**
+     * [atUnlock]: the failure was on the unlock screen, so it counts toward the wipe too; one at a gate
+     * inside the app may lock the app.
+     */
     private fun recordFailedAttempt(atUnlock: Boolean) {
-        val count = getFailedAttempts() + 1
-        val unlockCount = getUnlockFailedAttempts() + 1
+        val before = PinFailCounts(lockout = getFailedAttempts(), wipe = getUnlockFailedAttempts())
+        val after = PinFailureRule.afterWrongPin(before, atUnlock)
+        val unlockCount = after.wipe
         val editor = encryptedPrefs.edit()
-            .putInt("pin_fail_count", count)
+            .putInt("pin_fail_count", after.lockout)
             .putInt(UNLOCK_FAIL_COUNT_KEY, unlockCount)
             .remove(PIN_LOCKOUT_SERVED_KEY)
             .remove(LEGACY_PIN_FAIL_TIMESTAMP_KEY)
         LockClock.write(editor, PIN_FAIL_STAMP_KEY, LockClock.now(getApplication())).apply()
         _pinAttemptsRemaining.value = (RATE_LIMIT_WIPE_ATTEMPTS - unlockCount).coerceAtLeast(0)
-        if (PinFailureRule.locksApp(atUnlock, unlockCount, lockAt = RATE_LIMIT_TIER2_ATTEMPTS)) {
+        if (PinFailureRule.locksApp(atUnlock, after.lockout)) {
             Timber.w("Too many wrong entries at an in-app gate: the app locks")
             _isLocked.value = true
         }
@@ -1929,7 +1930,7 @@ class WalletViewModel(application: Application) : AndroidViewModel(application) 
     // The counters live in EncryptedSharedPreferences (Keystore-backed
     // decrypts): read them off Main so the keypad never waits on them.
     suspend fun shouldWipeWallet(): Boolean = withContext(Dispatchers.IO) {
-        getUnlockFailedAttempts() >= RATE_LIMIT_WIPE_ATTEMPTS
+        PinFailureRule.wipes(getUnlockFailedAttempts())
     }
 
     suspend fun getRemainingLockoutMs(): Long = withContext(Dispatchers.IO) { remainingLockoutMs() }
@@ -1940,11 +1941,8 @@ class WalletViewModel(application: Application) : AndroidViewModel(application) 
      */
     private fun remainingLockoutMs(): Long {
         val attempts = getFailedAttempts()
-        val delayMs = when {
-            attempts >= RATE_LIMIT_TIER2_ATTEMPTS -> RATE_LIMIT_TIER2_DELAY_MS
-            attempts >= RATE_LIMIT_TIER1_ATTEMPTS -> RATE_LIMIT_TIER1_DELAY_MS
-            else -> return 0L
-        }
+        val delayMs = PinFailureRule.waitMs(attempts)
+        if (delayMs == 0L) return 0L
         if (encryptedPrefs.getInt(PIN_LOCKOUT_SERVED_KEY, -1) == attempts) return 0L
         val now = LockClock.now(getApplication())
         val remaining = LockClock.remainingMs(delayMs, LockClock.read(encryptedPrefs, PIN_FAIL_STAMP_KEY), now)
@@ -2051,8 +2049,9 @@ class WalletViewModel(application: Application) : AndroidViewModel(application) 
     /**
      * PIN check for re-authorising a sensitive action (broadcasting a
      * transaction, showing the seed, changing the PIN) without unlocking or
-     * re-initialising the wallet. Shares the unlock rate limiter and the wipe
-     * count, so this cannot be used as an unthrottled PIN oracle (see
+     * re-initialising the wallet. Shares the unlock rate limiter, and locks the
+     * app from the 10th wrong PIN in a row, so this cannot be used as an
+     * unthrottled PIN oracle. It never moves the wipe count (see
      * getUnlockFailedAttempts). Returns false without a check while a lockout runs.
      */
     suspend fun verifyPinForAction(enteredPin: String): Boolean {
