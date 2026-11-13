@@ -327,6 +327,12 @@ class PaymentLinksViewModel(application: Application) : AndroidViewModel(applica
                 val open = envelope ?: break
                 val current = _session.value ?: break
                 if (current.id != id || current.phase == EnvelopeSession.Phase.SWEEPING) continue
+                // The route watch closed the envelope (built-in Tor stopped or moved): its stopped kit keeps its
+                // last numbers, and a claim on it fails. End the session; Retry opens the envelope on the new route.
+                if (open.isClosed) {
+                    _session.value = EnvelopeSession(id, EnvelopeSession.Phase.ERROR)
+                    break
+                }
                 if (open.syncState.value is SyncState.Synced) {
                     val seen = open.snapshot()
                     val last = current.snapshot
@@ -406,6 +412,11 @@ class PaymentLinksViewModel(application: Application) : AndroidViewModel(applica
         if (current.phase != EnvelopeSession.Phase.LIVE || sweeping) return
         val id = current.id
         if (open.id != id) return
+        // The route watch closed it before the live loop saw it: nothing is saved or sent. Retry opens it again.
+        if (open.isClosed) {
+            _session.value = EnvelopeSession(id, EnvelopeSession.Phase.ERROR)
+            return
+        }
         val amount = current.snapshot?.unlocked ?: 0L
         // Saved before the broadcast, so a sweep the app loses mid-flight is found later by its hash.
         val now = System.currentTimeMillis()

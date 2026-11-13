@@ -65,6 +65,9 @@ class EnvelopeWallet private constructor(
     @Volatile
     private var closed = false
 
+    /** True once [close] began (also the route watch's close in [startKit]): the kit is stopped and sends nothing. */
+    val isClosed: Boolean get() = closed
+
     /** Records the scan's start once it begins ([startKit]); cancelled on [close]. */
     private var scanMark: Job? = null
 
