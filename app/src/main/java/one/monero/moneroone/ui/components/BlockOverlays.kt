@@ -26,9 +26,9 @@ import java.util.WeakHashMap
  *
  * - Android 12 and later: the system hides those overlays while this window holds the guard
  *   (Window.setHideOverlayWindows, permission HIDE_OVERLAY_WINDOWS).
- * - Every version: a touch that passes through an overlay is dropped (View.filterTouchesWhenObscured),
- *   and the Send buttons also drop a touch while an overlay covers any part of the window
- *   ([touchObscured]).
+ * - Every version: a touch that passes through an overlay is dropped (View.filterTouchesWhenObscured).
+ * - Android 11 and older: the Send buttons also drop a touch while an overlay covers any part of the
+ *   window ([touchObscured]).
  *
  * Android 11 and older cannot hide overlays, so a screen filter app (a blue-light filter) makes Send and
  * Receive drop every touch. A dropped touch shows a short message that another app covers the screen
@@ -94,13 +94,25 @@ internal class WindowHolds<K : Any>(private val on: (K) -> Unit, private val off
 }
 
 /**
- * True for a touch that reached the window while an overlay covered it at the touch point or anywhere
- * else: a Send button drops it. FLAG_WINDOW_IS_PARTIALLY_OBSCURED is public from Android 10; older
- * versions never set it.
+ * True for a touch a Send button drops.
+ *
+ * - Android 12 and later: a touch that a window of another app covers at its own point. The system hides
+ *   app overlays there, so a window that covers another part of the screen is no overlay: a
+ *   picture-in-picture video or call, a pop-up window, a toast, a phone maker's edge handle. Those set
+ *   FLAG_WINDOW_IS_PARTIALLY_OBSCURED on every touch and must not stop Send (audit 2, UB3).
+ * - Android 11 and older: also a touch while an overlay covers any other part of the window, because
+ *   nothing hides overlays there. FLAG_WINDOW_IS_PARTIALLY_OBSCURED is public from Android 10; older
+ *   versions never set it.
  */
 @SuppressLint("InlinedApi")
-internal fun touchObscured(flags: Int): Boolean =
-    (flags and (MotionEvent.FLAG_WINDOW_IS_OBSCURED or MotionEvent.FLAG_WINDOW_IS_PARTIALLY_OBSCURED)) != 0
+internal fun touchObscured(flags: Int, sdk: Int = Build.VERSION.SDK_INT): Boolean {
+    val covered = if (sdk >= Build.VERSION_CODES.S) {
+        MotionEvent.FLAG_WINDOW_IS_OBSCURED
+    } else {
+        MotionEvent.FLAG_WINDOW_IS_OBSCURED or MotionEvent.FLAG_WINDOW_IS_PARTIALLY_OBSCURED
+    }
+    return (flags and covered) != 0
+}
 
 /**
  * One message per dropped touch burst: a long Toast shows for about 3.5 s, and a toast on Android 11 and
@@ -119,8 +131,8 @@ internal class DroppedTouchNotice(private val intervalMs: Long = 4_000L) {
 }
 
 /**
- * For a Send button: drops a touch while an overlay covers any part of the window ([touchObscured]) and
- * shows the message ([OverlayGuard.touchDropped]).
+ * For a Send button: drops a touch that another app's window covers ([touchObscured]: at the touch point,
+ * and on Android 11 and older anywhere on the window) and shows the message ([OverlayGuard.touchDropped]).
  */
 @OptIn(ExperimentalComposeUiApi::class)
 fun Modifier.dropObscuredTouches(): Modifier = composed {

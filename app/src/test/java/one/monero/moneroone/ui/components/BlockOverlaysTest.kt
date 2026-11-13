@@ -9,12 +9,37 @@ import org.junit.Test
 /** Overlays on Send and Receive (android-findings M1). */
 class BlockOverlaysTest {
 
+    private val atPoint = MotionEvent.FLAG_WINDOW_IS_OBSCURED
+    private val elsewhere = MotionEvent.FLAG_WINDOW_IS_PARTIALLY_OBSCURED
+
     @Test
-    fun `a Send button drops a touch an overlay covered in whole or in part`() {
-        assertFalse(touchObscured(0))
-        assertTrue(touchObscured(MotionEvent.FLAG_WINDOW_IS_OBSCURED))
-        assertTrue(touchObscured(MotionEvent.FLAG_WINDOW_IS_PARTIALLY_OBSCURED))
-        assertTrue(touchObscured(MotionEvent.FLAG_WINDOW_IS_OBSCURED or MotionEvent.FLAG_WINDOW_IS_PARTIALLY_OBSCURED))
+    fun `Android 12 and later - a Send button drops only a touch covered at its own point`() {
+        // The system hides app overlays there (setHideOverlayWindows). What stays on screen is a window of
+        // another app that is no overlay: picture-in-picture, a pop-up window, a toast, an edge handle. It
+        // must not stop Send unless it covers the button's touch point (audit 2, UB3).
+        for (sdk in 31..36) {
+            assertFalse("API $sdk", touchObscured(0, sdk))
+            assertFalse("API $sdk: a window elsewhere on screen", touchObscured(elsewhere, sdk))
+            assertTrue("API $sdk: covered at the touch point", touchObscured(atPoint, sdk))
+            assertTrue("API $sdk", touchObscured(atPoint or elsewhere, sdk))
+        }
+    }
+
+    @Test
+    fun `Android 11 and older - a Send button drops a touch an overlay covered in whole or in part`() {
+        // No way to hide overlays there: one over the address row could show a fake address.
+        for (sdk in 27..30) {
+            assertFalse("API $sdk", touchObscured(0, sdk))
+            assertTrue("API $sdk", touchObscured(atPoint, sdk))
+            assertTrue("API $sdk", touchObscured(elsewhere, sdk))
+            assertTrue("API $sdk", touchObscured(atPoint or elsewhere, sdk))
+        }
+    }
+
+    @Test
+    fun `other touch flags never count as covered`() {
+        val others = (atPoint or elsewhere).inv()
+        for (sdk in listOf(27, 30, 31, 36)) assertFalse("API $sdk", touchObscured(others, sdk))
     }
 
     @Test
