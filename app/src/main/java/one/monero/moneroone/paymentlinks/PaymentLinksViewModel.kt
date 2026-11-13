@@ -26,6 +26,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import one.monero.moneroone.core.locale.tr
+import one.monero.moneroone.core.network.TorNetwork
 import one.monero.moneroone.core.wallet.SendGate
 import one.monero.moneroone.core.wallet.WalletManager
 import timber.log.Timber
@@ -292,6 +293,9 @@ class PaymentLinksViewModel(application: Application) : AndroidViewModel(applica
                 estimatesClaim = store.sent(id) == null
                 _session.value = EnvelopeSession(id, EnvelopeSession.Phase.CHECKING)
                 val first = try {
+                    // A link opened as the app starts: built-in Tor gets a moment to come up, and the sheet
+                    // shows the check meanwhile (as on iOS). Without Tor the open fails: it never goes direct.
+                    TorNetwork.awaitRoute(SESSION_TOR_WAIT_MS)
                     openChecked(id, link) { envelope = it }
                 } catch (e: CancellationException) {
                     throw e
@@ -783,5 +787,7 @@ class PaymentLinksViewModel(application: Application) : AndroidViewModel(applica
         /** How often the Wallet tab looks at open links while it shows. */
         const val WALLET_TAB_LOOK_EVERY_MS = 10 * 60_000L
         private const val FUNDING_TXID_WAIT_MS = 60_000L
+        /** How long a check the user watches waits for built-in Tor before its envelope opens (iOS: 20 s). */
+        private const val SESSION_TOR_WAIT_MS = 20_000L
     }
 }

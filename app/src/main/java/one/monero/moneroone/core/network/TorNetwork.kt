@@ -7,9 +7,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withTimeoutOrNull
 import one.monero.moneroone.core.util.NetworkMonitor
 import okhttp3.ConnectionPool
 import okhttp3.OkHttpClient
@@ -72,10 +70,7 @@ object TorNetwork {
      * For background work: waits up to [timeoutMs] for the route to be usable. False means built-in Tor
      * has not bootstrapped in time: skip this run, never send it another way.
      */
-    suspend fun awaitRoute(timeoutMs: Long): Boolean {
-        if (!configState.value.waitsForTor) return true
-        return withTimeoutOrNull(timeoutMs) { configState.first { !it.waitsForTor } } != null
-    }
+    suspend fun awaitRoute(timeoutMs: Long): Boolean = config.awaitUsable(timeoutMs)
 
     /** The app came to the front: try again a built-in Tor start that failed before tor ran. */
     fun foregrounded() {

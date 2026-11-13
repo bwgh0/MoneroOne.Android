@@ -2,6 +2,11 @@ package one.monero.moneroone.core.network
 
 import java.io.IOException
 import java.net.Proxy
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -47,6 +52,26 @@ class TorConfigTest {
         assertEquals(ready.walletProxy, ready.kitProxy)
         assertEquals(Proxy.Type.SOCKS, ready.javaProxy().type())
         assertEquals(java.net.InetSocketAddress("127.0.0.1", 43121), ready.javaProxy().address())
+    }
+    // DI3: a payment link opened while built-in Tor bootstraps failed its first check at once.
+    @Test fun aWaitForBuiltInTorEndsWhenTorIsReadyAndGivesItsRoute() = runBlocking<Unit> {
+        val config = MutableStateFlow(TorConfig(true))
+        launch {
+            delay(50)
+            config.value = config.value.copy(builtInPort = 43121)
+        }
+        assertTrue(config.awaitUsable(10_000))
+        assertEquals("127.0.0.1:43121", config.value.walletProxy)
+    }
+    @Test fun torThatIsNotReadyInTimeNeverBecomesDirect() = runBlocking<Unit> {
+        val config = MutableStateFlow(TorConfig(true))
+        assertFalse(config.awaitUsable(50))
+        assertThrows(IOException::class.java) { config.value.walletProxy }
+    }
+    @Test fun aRouteThatDoesNotWaitForTorIsUsableAtOnce() = runBlocking<Unit> {
+        listOf(TorConfig(), TorConfig(true, mode = TorMode.Custom), TorConfig(true, builtInPort = 43121)).forEach {
+            assertTrue(withTimeout(2_000) { MutableStateFlow(it).awaitUsable(60_000) })
+        }
     }
     @Test fun builtInTorIgnoresTheSavedCustomAddress() {
         // A custom proxy kept from before must not stand in for built-in Tor.

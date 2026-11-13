@@ -4,6 +4,9 @@ import java.io.IOException
 import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.Proxy
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
 
 const val DEFAULT_TOR_PROXY = "127.0.0.1:9050"
 
@@ -92,6 +95,15 @@ data class TorConfig(
 
     /** Built-in Tor must run for this setting. */
     val runsBuiltInTor: Boolean get() = enabled && mode == TorMode.BuiltIn
+}
+
+/**
+ * Waits up to [timeoutMs] while built-in Tor bootstraps. False: it still is not ready. The route then has
+ * no proxy and every connection on it fails; nothing may go another way.
+ */
+suspend fun StateFlow<TorConfig>.awaitUsable(timeoutMs: Long): Boolean {
+    if (!value.waitsForTor) return true
+    return withTimeoutOrNull(timeoutMs) { first { !it.waitsForTor } } != null
 }
 
 /**
