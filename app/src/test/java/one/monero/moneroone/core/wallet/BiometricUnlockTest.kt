@@ -166,16 +166,37 @@ class BiometricUnlockTest {
         assertNull(biometrics.promptCipher(deviceReady = false))
         assertFalse(upgradeStepDone)
         assertEquals(0, keys.creates)
-        // This user unlocks with the PIN.
+        // This user unlocks with the PIN. No key can be made, so the switch goes off (UA4).
         biometrics.pinVerified()
         assertTrue(upgradeStepDone)
+        assertFalse(biometrics.isEnabled)
         // A fingerprint added after that gets the PIN pad, not a new key.
         keys.createWorks = true
         val createsBefore = keys.creates
         assertNull(biometrics.promptCipher(deviceReady = true))
         assertEquals(createsBefore, keys.creates)
-        // The next right PIN makes the key for the user's fingerprint.
+        // The user turns biometrics on again in Settings, with the PIN: the key is for the user's fingerprint.
+        assertTrue(biometrics.enable())
+        assertNotNull(biometrics.promptCipher(deviceReady = true))
+    }
+
+    /** UA4: the switch must not stay on with no prompt. */
+    @Test
+    fun `upgrade when the key cannot be made - the first right PIN turns the switch off`() {
+        upgradeFrom110WithBiometricsOn()
+        keys.createWorks = false
+        assertNull(biometrics.promptCipher(deviceReady = true))
+        assertTrue("the PIN has one more try", biometrics.isEnabled)
         biometrics.pinVerified()
+        assertFalse("the switch stayed on with no prompt", biometrics.isEnabled)
+        assertTrue(upgradeStepDone)
+        // Off is off: a later right PIN makes no key. Settings turns them on again, with the PIN.
+        keys.createWorks = true
+        val createsBefore = keys.creates
+        biometrics.pinVerified()
+        assertEquals(createsBefore, keys.creates)
+        assertNull(biometrics.promptCipher(deviceReady = true))
+        assertTrue(biometrics.enable())
         assertNotNull(biometrics.promptCipher(deviceReady = true))
     }
 

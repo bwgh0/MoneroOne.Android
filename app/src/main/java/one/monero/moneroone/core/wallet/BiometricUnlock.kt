@@ -105,12 +105,16 @@ class BiometricUnlock(private val prefs: SharedPreferences, private val keys: Bi
      * The right PIN was entered (unlock or an in-app PIN check). Biometrics on with no key (an upgrade from
      * 1.1.0 on a phone that could not take the upgrade step) get their key now, for the biometrics enrolled
      * now. From here on the PIN makes the key, so the upgrade step is over, also when no key could be made.
+     * No key means no prompt, so the switch then goes off with it (audit 2, UA4): Settings turns it on again.
      */
     fun pinVerified() {
         if (isEnabled && keys.cipher() == BiometricKeys.KeyCipher.Missing) {
             prefs.edit().putBoolean(KEY_UPGRADE_DONE_KEY, true).commit()
             Timber.d("Biometrics: making the Keystore entry after the unlock (upgrade)")
-            if (!keys.create()) Timber.w("Biometrics: no Keystore entry made after the unlock")
+            if (!keys.create()) {
+                Timber.w("Biometrics: no Keystore entry made after the unlock; biometrics turned off")
+                disable()
+            }
         }
     }
 
