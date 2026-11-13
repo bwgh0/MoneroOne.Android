@@ -20,6 +20,7 @@ class BiometricUnlockTest {
         var creates = 0
         var deletes = 0
         var createWorks = true
+        var beforeCreate: () -> Unit = {}
 
         override fun cipher(): BiometricKeys.KeyCipher = when (state) {
             "ready" -> BiometricKeys.KeyCipher.Ready(liveCipher())
@@ -28,6 +29,7 @@ class BiometricUnlockTest {
         }
 
         override fun create(): Boolean {
+            beforeCreate()
             creates++
             if (createWorks) state = "ready"
             return createWorks
@@ -46,6 +48,8 @@ class BiometricUnlockTest {
     private fun upgradeFrom110WithBiometricsOn() {
         prefs.edit().putBoolean(BiometricUnlock.ENABLED_KEY, true).apply()
     }
+
+    private val upgradeStepDone: Boolean get() = prefs.getBoolean(BiometricUnlock.KEY_UPGRADE_DONE_KEY, false)
 
     @Test
     fun `off by default and no prompt`() {
@@ -82,28 +86,112 @@ class BiometricUnlockTest {
         assertNull(biometrics.promptCipher(deviceReady = true))
     }
 
+    // --- The update from 1.1.0 with Biometrics on (audit 2, UB2) ---
+
     @Test
-    fun `upgrade from 1_1_0 - no prompt until the PIN, then the key is made`() {
+    fun `upgrade from 1_1_0 - the first prompt makes the key for the enrolled biometrics`() {
         upgradeFrom110WithBiometricsOn()
-        // First unlock after the update: the PIN pad, nobody locked out.
-        assertNull(biometrics.promptCipher(deviceReady = true))
+        var flagSavedBeforeTheKey = false
+        keys.beforeCreate = { flagSavedBeforeTheKey = upgradeStepDone }
+        // First unlock after the update: the fingerprint still opens the app (and approves a send).
+        val cipher = biometrics.promptCipher(deviceReady = true)
+        assertNotNull("switch on + no key + no flag gives a prompt", cipher)
+        assertTrue(biometrics.confirms(cipher))
         assertTrue("biometrics stay on", biometrics.isEnabled)
-        assertEquals(0, keys.deletes)
-        // The PIN that unlocks makes the key; the next unlock prompts.
-        biometrics.pinVerified()
         assertEquals(1, keys.creates)
+        assertTrue(upgradeStepDone)
+        assertTrue("the flag is saved before the key is made", flagSavedBeforeTheKey)
+        // The next prompts use that key.
         assertNotNull(biometrics.promptCipher(deviceReady = true))
-        // A later PIN entry does not make it again.
         biometrics.pinVerified()
         assertEquals(1, keys.creates)
     }
 
     @Test
-    fun `upgrade on a phone whose Keystore refuses the key keeps the PIN working`() {
+    fun `upgrade step done and no key - the PIN only`() {
+        upgradeFrom110WithBiometricsOn()
+        prefs.edit().putBoolean(BiometricUnlock.KEY_UPGRADE_DONE_KEY, true).apply()
+        assertNull("switch on + no key + flag gives the PIN only", biometrics.promptCipher(deviceReady = true))
+        assertNull(biometrics.promptCipher(deviceReady = true))
+        assertEquals("no key is made at a prompt once the step ran", 0, keys.creates)
+        // The right PIN still makes the key, as before.
+        biometrics.pinVerified()
+        assertEquals(1, keys.creates)
+        assertNotNull(biometrics.promptCipher(deviceReady = true))
+    }
+
+    @Test
+    fun `upgrade step done and the key killed by a new enrollment - the PIN only`() {
+        upgradeFrom110WithBiometricsOn()
+        assertNotNull(biometrics.promptCipher(deviceReady = true))
+        // A thief who knows the screen lock adds a finger.
+        keys.state = "invalidated"
+        assertNull(biometrics.promptCipher(deviceReady = true))
+        assertFalse("biometrics turn off", biometrics.isEnabled)
+        assertNull(biometrics.promptCipher(deviceReady = true))
+        assertEquals("the step never makes a second key", 1, keys.creates)
+        // Even with the switch on again and no key (which the app never writes), the step stays done.
+        prefs.edit().putBoolean(BiometricUnlock.ENABLED_KEY, true).apply()
+        assertNull(biometrics.promptCipher(deviceReady = true))
+        assertEquals(1, keys.creates)
+    }
+
+    @Test
+    fun `upgrade step runs one time even when the Keystore refuses the key`() {
         upgradeFrom110WithBiometricsOn()
         keys.createWorks = false
-        biometrics.pinVerified()
         assertNull(biometrics.promptCipher(deviceReady = true))
+        assertTrue(upgradeStepDone)
+        keys.createWorks = true
+        assertNull("no second try at a prompt", biometrics.promptCipher(deviceReady = true))
+        assertEquals(1, keys.creates)
+        // The PIN keeps working and makes the key.
+        biometrics.pinVerified()
+        assertNotNull(biometrics.promptCipher(deviceReady = true))
+    }
+
+    @Test
+    fun `upgrade step makes no key when its flag cannot be saved`() {
+        upgradeFrom110WithBiometricsOn()
+        prefs.commitWorks = false
+        assertNull(biometrics.promptCipher(deviceReady = true))
+        assertEquals(0, keys.creates)
+        assertFalse(upgradeStepDone)
+    }
+
+    @Test
+    fun `upgrade on a phone with no biometric enrolled - the first right PIN ends the step`() {
+        upgradeFrom110WithBiometricsOn()
+        keys.createWorks = false // the Keystore makes no biometric key with nothing enrolled
+        assertNull(biometrics.promptCipher(deviceReady = false))
+        assertFalse(upgradeStepDone)
+        assertEquals(0, keys.creates)
+        // This user unlocks with the PIN.
+        biometrics.pinVerified()
+        assertTrue(upgradeStepDone)
+        // A fingerprint added after that gets the PIN pad, not a new key.
+        keys.createWorks = true
+        val createsBefore = keys.creates
+        assertNull(biometrics.promptCipher(deviceReady = true))
+        assertEquals(createsBefore, keys.creates)
+        // The next right PIN makes the key for the user's fingerprint.
+        biometrics.pinVerified()
+        assertNotNull(biometrics.promptCipher(deviceReady = true))
+    }
+
+    @Test
+    fun `a fresh install never takes the upgrade step`() {
+        // Biometrics off (the default): no prompt, no key.
+        assertNull(biometrics.promptCipher(deviceReady = true))
+        assertEquals(0, keys.creates)
+        // Turned on with the PIN (onboarding or Settings): the step is marked done with the switch.
+        assertTrue(biometrics.enable())
+        assertTrue(upgradeStepDone)
+        assertEquals(1, keys.creates)
+        // A key that goes missing later gives the PIN only.
+        keys.state = "missing"
+        assertNull(biometrics.promptCipher(deviceReady = true))
+        assertEquals(1, keys.creates)
     }
 
     @Test

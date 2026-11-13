@@ -7,6 +7,9 @@ class FakeSharedPreferences : SharedPreferences {
 
     private val data = mutableMapOf<String, Any?>()
 
+    /** False: commit() saves nothing and returns false (a write that failed). */
+    var commitWorks = true
+
     override fun getAll(): MutableMap<String, *> = data.toMutableMap()
 
     @Suppress("UNCHECKED_CAST")
@@ -52,6 +55,7 @@ class FakeSharedPreferences : SharedPreferences {
         override fun clear() = apply { clearAll = true }
 
         override fun commit(): Boolean {
+            if (!commitWorks) return false
             apply()
             return true
         }

@@ -21,8 +21,10 @@ import javax.crypto.SecretKey
  * turns them on again in Settings, with the PIN. A thief who knows the phone's screen lock and enrolls a
  * finger gets the PIN pad.
  *
- * Upgrade from 1.1.0 (the switch on, no key yet): the PIN pad shows once, and the PIN that unlocks makes the
- * key ([pinVerified]). Biometrics then work as before. Nobody is locked out: the PIN always works.
+ * Upgrade from 1.1.0 (the switch on, no key yet): the first prompt after the update makes the key for the
+ * biometrics enrolled then, one time ([cipherAfterUpgrade]; audit 2, UB2). A 1.1.0 user who opens the app and
+ * sends by biometric, and no longer knows the PIN, would otherwise be locked out by the update. After that
+ * one time, only a right PIN makes a key ([pinVerified], [enable]).
  */
 class BiometricUnlock(private val prefs: SharedPreferences, private val keys: BiometricKeys) {
 
@@ -43,9 +45,27 @@ class BiometricUnlock(private val prefs: SharedPreferences, private val keys: Bi
                 disable()
                 null
             }
-            // 1.1.0 had no key: the PIN pad shows, and the PIN that unlocks makes it.
-            BiometricKeys.KeyCipher.Missing -> null
+            // 1.1.0 had no key: the first prompt after the update makes it, one time. Else the PIN pad.
+            BiometricKeys.KeyCipher.Missing -> cipherAfterUpgrade()
         }
+    }
+
+    /**
+     * The one-time step after the update from 1.1.0, which left the switch on with no key: make the key for
+     * the biometrics enrolled now. This trusts the enrolled biometrics once more, as 1.1.0 did at every
+     * unlock. The flag is saved first, with commit(): the step can never run a second time, so a key that is
+     * missing later (and a finger that a thief enrolls later) gets the PIN pad. A switch that this version
+     * turns on carries the flag ([enable]), so a fresh install never comes here.
+     */
+    private fun cipherAfterUpgrade(): Cipher? {
+        if (prefs.getBoolean(KEY_UPGRADE_DONE_KEY, false)) return null
+        if (!prefs.edit().putBoolean(KEY_UPGRADE_DONE_KEY, true).commit()) return null
+        Timber.d("Biometrics: making the Keystore entry for the enrolled biometrics (upgrade from 1.1.0)")
+        if (!keys.create()) {
+            Timber.w("Biometrics: no Keystore entry made at the upgrade")
+            return null
+        }
+        return (keys.cipher() as? BiometricKeys.KeyCipher.Ready)?.cipher
     }
 
     /**
@@ -70,7 +90,8 @@ class BiometricUnlock(private val prefs: SharedPreferences, private val keys: Bi
             disable()
             return false
         }
-        prefs.edit().putBoolean(ENABLED_KEY, true).apply()
+        // The flag goes in with the switch: a switch turned on here never takes the upgrade step.
+        prefs.edit().putBoolean(ENABLED_KEY, true).putBoolean(KEY_UPGRADE_DONE_KEY, true).apply()
         return true
     }
 
@@ -82,10 +103,12 @@ class BiometricUnlock(private val prefs: SharedPreferences, private val keys: Bi
 
     /**
      * The right PIN was entered (unlock or an in-app PIN check). Biometrics on with no key (an upgrade from
-     * 1.1.0) get their key now, for the biometrics enrolled now.
+     * 1.1.0 on a phone that could not take the upgrade step) get their key now, for the biometrics enrolled
+     * now. From here on the PIN makes the key, so the upgrade step is over, also when no key could be made.
      */
     fun pinVerified() {
         if (isEnabled && keys.cipher() == BiometricKeys.KeyCipher.Missing) {
+            prefs.edit().putBoolean(KEY_UPGRADE_DONE_KEY, true).commit()
             Timber.d("Biometrics: making the Keystore entry after the unlock (upgrade)")
             if (!keys.create()) Timber.w("Biometrics: no Keystore entry made after the unlock")
         }
@@ -93,6 +116,9 @@ class BiometricUnlock(private val prefs: SharedPreferences, private val keys: Bi
 
     companion object {
         const val ENABLED_KEY = "biometrics_enabled"
+
+        /** Set once the step after the update from 1.1.0 ran, or can never be needed ([cipherAfterUpgrade]). */
+        const val KEY_UPGRADE_DONE_KEY = "biometric_key_upgrade_done"
         private val CHALLENGE = "monero-one-biometric-unlock".toByteArray()
     }
 }

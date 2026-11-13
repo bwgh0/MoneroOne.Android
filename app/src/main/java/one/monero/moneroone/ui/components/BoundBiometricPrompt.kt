@@ -19,8 +19,9 @@ fun boundBiometricOffered(context: Context, biometrics: BiometricUnlock): Boolea
 /**
  * Shows the strong-biometric prompt with the unlock key's cipher (BiometricUnlock). [onSuccess] runs only
  * when that cipher works after the prompt. False when no prompt showed: biometrics are off, the key is
- * missing (an upgrade, the PIN makes it), or a new enrollment killed it (biometrics are now off). The
- * caller then offers the PIN only. Errors and failures in the prompt fall back to the PIN.
+ * missing (after the one-time upgrade step only the PIN makes it), or a new enrollment killed it
+ * (biometrics are now off). The caller then offers the PIN only. Errors and failures in the prompt fall
+ * back to the PIN.
  */
 fun showBoundBiometricPrompt(
     context: Context,

@@ -124,7 +124,7 @@ fun UnlockScreen(
     }
 
     // On, the phone ready, and a live bound key. A new fingerprint or face killed the key: biometrics are
-    // off now and the PIN unlocks. An upgrade from 1.1.0 has no key yet: the PIN unlocks and makes it.
+    // off now and the PIN unlocks. An upgrade from 1.1.0 has no key yet: this first check makes it, one time.
     var biometricAvailable by remember { mutableStateOf(boundBiometricOffered(context, walletViewModel.biometrics)) }
 
     fun onDigitPress(digit: String) {
