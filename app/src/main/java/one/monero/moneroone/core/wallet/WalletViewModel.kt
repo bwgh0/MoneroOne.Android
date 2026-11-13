@@ -145,6 +145,16 @@ internal object LivePrice {
         if (fetched != null && fetchedIn == selected) fetched else shown
 }
 
+/**
+ * The balance to save for a wallet. A kit's balance starts at 0 and gets its first real value when its
+ * wallet file opens. A kit that waits for built-in Tor, or whose start failed before the open, never
+ * opens the file: the save of that 0 showed a funded wallet as 0 XMR.
+ */
+internal object SavedBalance {
+    /** [kitBalance] once the kit's wallet file has opened; null before that: there is nothing to save. */
+    fun of(kitBalance: Balance, walletFileOpened: Boolean): Balance? = kitBalance.takeIf { walletFileOpened }
+}
+
 class DuplicateWalletException(val existingName: String) :
     Exception("This wallet is already added as \"$existingName\"")
 
@@ -1344,7 +1354,7 @@ class WalletViewModel(application: Application) : AndroidViewModel(application) 
 
         // ---- Phase 1: synchronous repaint under the new identity ----
         val oldKit = WalletManager.kit
-        val outgoingBalance = oldKit?.balance
+        val outgoingBalance = oldKit?.balanceToSave()
 
         // Cancel old collectors BEFORE anything async — the old wallet must
         // not republish into the new wallet's UI, even for a frame.
@@ -1452,6 +1462,12 @@ class WalletViewModel(application: Application) : AndroidViewModel(application) 
         return updated
     }
 
+    /** This kit's balance once its wallet file has opened ([SavedBalance]). The kit sets the address after the balance: read it first. */
+    private fun MoneroKit.balanceToSave(): Balance? {
+        val opened = checkedWalletFilePrimaryAddress != null
+        return SavedBalance.of(balance, opened)
+    }
+
     /**
      * Persist the live balance of the active wallet into the store. Its primary
      * address is cached only by [publishAddresses], after the key checks.
@@ -1460,7 +1476,7 @@ class WalletViewModel(application: Application) : AndroidViewModel(application) 
         val active = _activeWallet.value ?: return
         val kit = WalletManager.kit ?: return
         if (WalletManager.currentWalletId != active.derivedWalletId) return
-        val balance = kit.balance
+        val balance = kit.balanceToSave() ?: return
         // Merge ONLY the cached fields onto the freshest row.
         mergeWalletUpdate(active.id) {
             it.copy(
