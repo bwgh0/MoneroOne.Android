@@ -324,9 +324,14 @@ class ChartViewModel(application: Application) : AndroidViewModel(application) {
         val charts = WidgetPriceCharts.of(state.cache, state.tip(), state.rate, state.currency.code)
         // Written off the main thread one save at a time, in order, then the widgets redraw.
         viewModelScope.launch(widgetWrites) {
-            WidgetDataStore.savePrice(context, price.price, price.change24h, state.currency.code, state.currency.symbol)
-            WidgetDataStore.savePriceCharts(context, charts)
-            PriceWidget.updateAll(context)
+            // A failed save leaves the widget on its last values. It must not close the app.
+            try {
+                WidgetDataStore.savePrice(context, price.price, price.change24h, state.currency.code, state.currency.symbol)
+                WidgetDataStore.savePriceCharts(context, charts)
+                PriceWidget.updateAll(context)
+            } catch (e: Exception) {
+                Timber.w(e, "Widget save failed")
+            }
         }
     }
 
