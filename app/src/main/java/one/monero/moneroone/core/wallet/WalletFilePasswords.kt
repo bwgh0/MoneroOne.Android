@@ -21,9 +21,11 @@ import javax.crypto.spec.GCMParameterSpec
  * encrypted with AES-256-GCM under a non-exportable Android Keystore key, in the prefs file
  * "wallet_file_passwords". The kit re-keys a file from an older build to it when the file opens.
  *
- * Fails closed. A Keystore failure throws [WalletFilePasswordException.Unreadable]: nothing is written
+ * Fails closed. A Keystore failure throws [WalletFilePasswordException.Unreadable]: no entry is written
  * and the next open tries again. An entry that can never decrypt again (damaged, or its Keystore key is
  * gone) is set aside, never replaced: it moves to a "lost." name, and its file then has no password.
+ * A key that the Keystore keeps and cannot use counts as gone after [UNUSABLE_AFTER] failed reads in a row
+ * ([replaceUnusableKey]).
  * A wallet file with no entry gets a new password only when the file is new or still opens with the
  * empty password of older builds. Else the password is missing: [WalletFilePasswordException.Missing],
  * and the app rebuilds the wallet from its seed under a new cache id, keeping the old files. So a lost
@@ -41,6 +43,8 @@ class WalletFilePasswords internal constructor(
     /** Encrypts the entries. The real one is [KeystoreSealer]. */
     interface Sealer {
         fun hasKey(): Boolean
+
+        /** Makes the key. A key that is there is replaced: what it sealed never opens again. */
         fun createKey()
         fun seal(plain: ByteArray, aad: ByteArray): ByteArray
         fun open(sealed: ByteArray, aad: ByteArray): ByteArray
@@ -54,7 +58,17 @@ class WalletFilePasswords internal constructor(
     fun passwordFor(name: String, fileExists: Boolean, opensWithLegacyPassword: () -> Boolean): String {
         setAsideIfKeyLost()
         prefs.getString(key(name), null)?.let { stored ->
-            read(name, stored)?.let { return it }
+            val password = try {
+                read(name, stored)
+            } catch (e: WalletFilePasswordException.Unreadable) {
+                // The Keystore has the alias (see above) and did not open the entry with it.
+                if (!replaceUnusableKey()) throw e
+                return@let
+            }
+            if (password != null) {
+                if (prefs.contains(FAILED_READS)) prefs.edit().remove(FAILED_READS).apply()
+                return password
+            }
             // Damaged for good: the file of this entry now has no password (or still opens with the
             // empty one of older builds).
             setAside(listOf(key(name)))
@@ -121,6 +135,31 @@ class WalletFilePasswords internal constructor(
         if (lost.isNotEmpty()) setAside(lost)
     }
 
+    /**
+     * A read failed in the Keystore while the alias is there. True when the key counts as gone (UA2):
+     * [UNUSABLE_AFTER] reads in a row failed, and the key does not seal either. A new key then replaces it
+     * and every entry is set aside, as for a lost key. The new key comes first: a Keystore that makes no key
+     * now (the fault is not in this key) changes nothing, and an entry that stays reads as damaged later.
+     */
+    private fun replaceUnusableKey(): Boolean {
+        val failed = prefs.getInt(FAILED_READS, 0) + 1
+        prefs.edit().putInt(FAILED_READS, failed).apply()
+        if (failed < UNUSABLE_AFTER) return false
+        try {
+            sealer.seal(ByteArray(1), aad(""))
+            return false
+        } catch (_: Exception) {
+        }
+        try {
+            sealer.createKey()
+        } catch (_: Exception) {
+            return false
+        }
+        setAside(prefs.all.keys.filter { it.startsWith(PREFIX) })
+        prefs.edit().remove(FAILED_READS).apply()
+        return true
+    }
+
     /** Moves the entries [keys] to a "lost." name in one commit. A name already set aside keeps its first entry. */
     private fun setAside(keys: List<String>) {
         val editor = prefs.edit()
@@ -144,7 +183,14 @@ class WalletFilePasswords internal constructor(
                     check(prefs.all.keys.none { it.startsWith(PREFIX) }) { "the Keystore key is missing" }
                     sealer.createKey()
                 }
-                sealer.seal(secret, aad(name))
+                try {
+                    sealer.seal(secret, aad(name))
+                } catch (e: Exception) {
+                    // The key is there and does not seal. No entry needs it: a new key loses nothing (UA2).
+                    if (prefs.all.keys.any { it.startsWith(PREFIX) }) throw e
+                    sealer.createKey()
+                    sealer.seal(secret, aad(name))
+                }
             } catch (e: Exception) {
                 throw WalletFilePasswordException.Unreadable(e)
             }
@@ -174,6 +220,10 @@ class WalletFilePasswords internal constructor(
         private const val PREFS_NAME = "wallet_file_passwords"
         private const val PREFIX = "pw."
         private const val LOST_PREFIX = "lost."
+
+        /** How many reads in a row failed in the Keystore with the alias there. */
+        private const val FAILED_READS = "failed_reads"
+        private const val UNUSABLE_AFTER = 3
         private const val FORMAT = "v1:"
         private const val SECRET_BYTES = 32
 

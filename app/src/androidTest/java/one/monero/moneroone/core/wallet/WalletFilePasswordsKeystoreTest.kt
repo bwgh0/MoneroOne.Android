@@ -1,6 +1,8 @@
 package one.monero.moneroone.core.wallet
 
 import android.content.Context
+import android.security.keystore.KeyGenParameterSpec
+import android.security.keystore.KeyProperties
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import io.horizontalsystems.hdwalletkit.Mnemonic
@@ -24,6 +26,7 @@ import java.io.File
 import java.security.KeyStore
 import java.util.Base64
 import java.util.UUID
+import javax.crypto.KeyGenerator
 
 /**
  * On a device: the wallet-file passwords under a real Android Keystore key, and with real wallet2 files.
@@ -103,6 +106,59 @@ class WalletFilePasswordsKeystoreTest {
         assertEquals(entry, prefs.getString("lost.pw.cache-b", null))
         // The key is still there: a new wallet gets a password, and nothing else changed.
         assertNotEquals(password, store().passwordFor("cache-c", false) { false })
+    }
+
+    /**
+     * UA2: the real Keystore keeps the alias, and the key under it does no AES-GCM (here a CBC-only key,
+     * which the Keystore refuses for a seal and for an open). Three failed reads in a row, then the key is
+     * replaced, the entry is set aside and the wallet rebuilds, as for a lost key.
+     */
+    @Test
+    fun aKeystoreKeyThatIsThereAndUnusableIsReplacedAfterThreeFailedReads() {
+        store().passwordFor("cache-a", false) { false }
+        val entry = prefs.getString("pw.cache-a", null)
+        KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore").apply {
+            init(
+                KeyGenParameterSpec.Builder(alias, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
+                    .setBlockModes(KeyProperties.BLOCK_MODE_CBC)
+                    .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_PKCS7)
+                    .build()
+            )
+        }.generateKey()
+        assertTrue(KeyStore.getInstance("AndroidKeyStore").apply { load(null) }.containsAlias(alias))
+
+        repeat(2) {
+            try {
+                store().passwordFor("cache-a", true) { false }
+                fail("an entry under an unusable key was read or replaced")
+            } catch (_: WalletFilePasswordException.Unreadable) {
+            }
+        }
+        assertEquals("set aside before the third failed read", entry, prefs.getString("pw.cache-a", null))
+        try {
+            store().passwordFor("cache-a", true) { false }
+            fail("the third failed read did not treat the key as lost")
+        } catch (_: WalletFilePasswordException.Missing) {
+        }
+        assertNull(prefs.getString("pw.cache-a", null))
+        assertEquals(entry, prefs.getString("lost.pw.cache-a", null))
+        // The wallet rebuilt under a new cache id gets a password under the new key.
+        val rebuilt = store().passwordFor("cache-a-2", false) { false }
+        assertEquals(rebuilt, store().passwordFor("cache-a-2", true) { false })
+    }
+
+    /** UA2: a new key under the same alias replaces the old one, and an entry of the old key reads as damaged. */
+    @Test
+    fun anEntryOfAReplacedKeystoreKeyReadsAsDamaged() {
+        store().passwordFor("cache-a", false) { false }
+        val entry = prefs.getString("pw.cache-a", null)
+        KeystoreSealer(alias).createKey()
+        try {
+            store().passwordFor("cache-a", true) { false }
+            fail("an entry of the replaced key was read or replaced")
+        } catch (_: WalletFilePasswordException.Missing) {
+        }
+        assertEquals(entry, prefs.getString("lost.pw.cache-a", null))
     }
 
     @Test

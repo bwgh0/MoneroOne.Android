@@ -20,23 +20,31 @@ import javax.crypto.spec.GCMParameterSpec
  */
 class WalletFilePasswordsTest {
 
-    /** AES-256-GCM with a key in memory; [dropKey] stands for a Keystore key that is gone. */
+    /**
+     * AES-256-GCM with a key in memory; [dropKey] stands for a Keystore key that is gone, [keyUnusable] for
+     * one that the Keystore keeps and cannot use, [breakCreate] for a Keystore that makes no key.
+     */
     private class SoftSealer : WalletFilePasswords.Sealer {
         var key: SecretKey? = null
         var keysCreated = 0
         var breakOpen = false
         var breakHasKey = false
+        var keyUnusable = false
+        var breakCreate = false
 
         override fun hasKey(): Boolean {
             check(!breakHasKey) { "Keystore failure" }
             return key != null
         }
         override fun createKey() {
+            check(!breakCreate) { "Keystore failure" }
             key = KeyGenerator.getInstance("AES").apply { init(256) }.generateKey()
             keysCreated++
+            keyUnusable = false
         }
 
         override fun seal(plain: ByteArray, aad: ByteArray): ByteArray {
+            check(!keyUnusable) { "Keystore failure" }
             val iv = ByteArray(12).also { SecureRandom().nextBytes(it) }
             val cipher = Cipher.getInstance("AES/GCM/NoPadding")
             cipher.init(Cipher.ENCRYPT_MODE, key!!, GCMParameterSpec(128, iv))
@@ -45,7 +53,7 @@ class WalletFilePasswordsTest {
         }
 
         override fun open(sealed: ByteArray, aad: ByteArray): ByteArray {
-            check(!breakOpen) { "Keystore failure" }
+            check(!breakOpen && !keyUnusable) { "Keystore failure" }
             val cipher = Cipher.getInstance("AES/GCM/NoPadding")
             cipher.init(Cipher.DECRYPT_MODE, key!!, GCMParameterSpec(128, sealed, 0, 12))
             cipher.updateAAD(aad)
@@ -215,6 +223,96 @@ class WalletFilePasswordsTest {
         assertUnreadable { store.passwordFor("cache-a", true) { fail("a stored entry is never re-created"); true } }
         sealer.breakOpen = false
         assertEquals(64, store.passwordFor("cache-a", true) { false }.length)
+    }
+
+    /** UA2: the Keystore keeps the alias and cannot use the key. Three failed reads in a row, then as a lost key. */
+    @Test
+    fun aKeyThatIsThereAndUnusableIsTreatedAsLostAfterThreeFailedReads() {
+        store.passwordFor("cache-a", false, newFile)
+        store.passwordFor("cache-b", false, newFile)
+        val before = entries()
+        sealer.keyUnusable = true
+
+        // Each read is a new instance: the count outlives the process.
+        repeat(2) {
+            assertUnreadable { WalletFilePasswords(prefs, sealer).passwordFor("cache-a", true) { fail("a stored entry is never re-created"); true } }
+        }
+        assertEquals("an entry was set aside before the third failed read", before, entries())
+        assertEquals(1, sealer.keysCreated)
+
+        assertMissing { WalletFilePasswords(prefs, sealer).passwordFor("cache-a", true) { false } }
+        assertTrue("an entry of the unusable key is still read", entries().isEmpty())
+        assertEquals(before.mapKeys { "lost." + it.key }, prefs.all.filterKeys { it.startsWith("lost.") })
+        assertEquals("the unusable key was not replaced", 2, sealer.keysCreated)
+        assertMissing { store.passwordFor("cache-b", true) { false } }
+
+        // The rebuilt cache (a new id, no file yet) gets a password under the new key, and reads it again.
+        val rebuilt = store.passwordFor("cache-a-2", false, newFile)
+        assertEquals(rebuilt, WalletFilePasswords(prefs, sealer).passwordFor("cache-a-2", true) { false })
+        assertEquals(2, sealer.keysCreated)
+    }
+
+    @Test
+    fun aReadThatWorksStartsTheCountAgain() {
+        store.passwordFor("cache-a", false, newFile)
+        val before = entries()
+        repeat(2) {
+            sealer.keyUnusable = true
+            repeat(2) { assertUnreadable { store.passwordFor("cache-a", true) { false } } }
+            sealer.keyUnusable = false
+            assertEquals(64, store.passwordFor("cache-a", true) { false }.length)
+        }
+        assertEquals(before, entries())
+        assertEquals(1, sealer.keysCreated)
+        assertTrue("the count stayed in the prefs", prefs.all.keys.all { it.startsWith("pw.") })
+    }
+
+    @Test
+    fun aKeyThatStillSealsIsNeverTreatedAsLost() {
+        store.passwordFor("cache-a", false, newFile)
+        val before = entries()
+        sealer.breakOpen = true
+        repeat(5) { assertUnreadable { store.passwordFor("cache-a", true) { false } } }
+        assertEquals(before, entries())
+        assertEquals(1, sealer.keysCreated)
+        sealer.breakOpen = false
+        assertEquals(64, store.passwordFor("cache-a", true) { false }.length)
+    }
+
+    @Test
+    fun aKeystoreThatMakesNoKeySetsNothingAside() {
+        store.passwordFor("cache-a", false, newFile)
+        val before = entries()
+        sealer.keyUnusable = true
+        sealer.breakCreate = true
+        repeat(4) { assertUnreadable { store.passwordFor("cache-a", true) { false } } }
+        assertEquals(before, entries())
+        assertTrue(prefs.all.keys.none { it.startsWith("lost.") })
+        // The Keystore works again and the key is still unusable: the next read treats it as lost.
+        sealer.breakCreate = false
+        assertMissing { store.passwordFor("cache-a", true) { false } }
+        assertEquals(before.mapKeys { "lost." + it.key }, prefs.all.filterKeys { it.startsWith("lost.") })
+    }
+
+    /** UA2: "also after the user removes and adds the wallet". No entry needs the old key then. */
+    @Test
+    fun anUnusableKeyThatNoEntryNeedsIsReplacedAtOnce() {
+        store.passwordFor("cache-a", false, newFile)
+        store.delete("cache-a")
+        sealer.keyUnusable = true
+        val password = store.passwordFor("cache-a", false, newFile)
+        assertEquals(2, sealer.keysCreated)
+        assertEquals(password, WalletFilePasswords(prefs, sealer).passwordFor("cache-a", true) { false })
+    }
+
+    @Test
+    fun anUnusableKeyThatAnEntryNeedsIsNotReplacedByANewWallet() {
+        store.passwordFor("cache-a", false, newFile)
+        val before = entries()
+        sealer.keyUnusable = true
+        repeat(4) { assertUnreadable { store.passwordFor("cache-b", false, newFile) } }
+        assertEquals(before, entries())
+        assertEquals(1, sealer.keysCreated)
     }
 
     @Test
