@@ -71,12 +71,15 @@ const val TOR_PENDING_PROXY = "$TOR_LOOPBACK:9"
 /**
  * The app's connection route. [address] is the Custom proxy, kept while another mode is on.
  * [builtInPort] is built-in Tor's SOCKS port once it has bootstrapped, else null: it is not saved.
+ * [builtInStopped]: built-in Tor is on, and its tor stopped by itself. It gives no port again in this
+ * process, and its old port is free for any app. Not saved.
  */
 data class TorConfig(
     val enabled: Boolean = false,
     val address: String = DEFAULT_TOR_PROXY,
     val mode: TorMode = TorMode.BuiltIn,
     val builtInPort: Int? = null,
+    val builtInStopped: Boolean = false,
 ) {
     /** Null only with Tor off. Tor on without a usable proxy throws: it never becomes direct. */
     fun endpoint(): ProxyEndpoint? = when {
@@ -95,6 +98,13 @@ data class TorConfig(
 
     /** Built-in Tor must run for this setting. */
     val runsBuiltInTor: Boolean get() = enabled && mode == TorMode.BuiltIn
+
+    /**
+     * This route once built-in Tor reports its SOCKS [port] (null: not ready) and whether it [stopped] by
+     * itself. A tor that stopped has no port, whatever its last state said. Another setting takes neither.
+     */
+    fun withBuiltInTor(port: Int?, stopped: Boolean): TorConfig =
+        copy(builtInPort = port.takeIf { runsBuiltInTor && !stopped }, builtInStopped = stopped && runsBuiltInTor)
 }
 
 /**
@@ -110,13 +120,14 @@ suspend fun StateFlow<TorConfig>.awaitUsable(timeoutMs: Long): Boolean {
  * True when a wallet kit made with [kitProxy] must not start on [route] (the saved route now; null when it
  * cannot be read): its connections would leave on another route than the user's. Use Tor turned on after
  * a kit was made on the direct route is the case that leaks. A SOCKS kit while built-in Tor restarts is not
- * stale: it has no direct path, and Tor may come back on its port. Fails closed.
+ * stale: it has no direct path, and Tor may come back on its port. A SOCKS kit of a built-in Tor that
+ * stopped by itself is stale: tor never listens on that port again, and another app can. Fails closed.
  */
 fun kitRouteIsStale(kitProxy: String, route: TorConfig?): Boolean {
     if (route == null) return true
     val now = runCatching { route.kitProxy }.getOrNull() ?: return true
     if (now == kitProxy) return false
-    return !(route.waitsForTor && kitProxy.isNotEmpty())
+    return !(route.waitsForTor && !route.builtInStopped && kitProxy.isNotEmpty())
 }
 
 private fun nodeHost(uri: String): String = uri.substringAfterLast('@').substringBefore('/').substringBeforeLast(':')

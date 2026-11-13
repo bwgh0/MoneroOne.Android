@@ -234,11 +234,15 @@ class BuiltInTorMachineTest {
         val tor = machine()
         tor.start()
         tor.awaitState(State.Ready(PORT))
+        assertFalse(tor.stopped.value)
         engine.died!!("error")
         assertEquals(State.Failed, tor.state.value)
+        // DA3: the route learns that tor's port is free for good, so a wallet on it stops.
+        assertTrue(tor.stopped.value)
 
         tor.stop()
         assertEquals(State.Off, tor.state.value)
+        assertTrue(tor.stopped.value)
         tor.start()
         // Failed at once: never Starting, never a 2nd tor in this process.
         assertEquals(State.Failed, tor.state.value)
@@ -258,6 +262,7 @@ class BuiltInTorMachineTest {
         awaitTrue("network off") { !engine.networkOn }
         engine.died!!("stopping")
         assertEquals(State.Off, tor.state.value)
+        assertTrue(tor.stopped.value)
         tor.start()
         assertEquals(State.Failed, tor.state.value)
         Thread.sleep(50)
@@ -282,6 +287,8 @@ class BuiltInTorMachineTest {
         tor.start()
         tor.awaitState(State.Failed)
         assertEquals(1, engines.size)
+        // Failed, but no tor ran and stopped.
+        assertFalse(tor.stopped.value)
 
         nextEngine = { FakeEngine() }
         tor.retryIfStopped()
@@ -298,6 +305,8 @@ class BuiltInTorMachineTest {
         val tor = machine(stallMs = 100)
         tor.start()
         tor.awaitState(State.Failed)
+        // A slow tor still runs: it has not stopped.
+        assertFalse(tor.stopped.value)
         engine.progress = 100
         tor.awaitState(State.Ready(PORT))
     }

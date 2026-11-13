@@ -54,8 +54,14 @@ object WalletManager {
         }
         // Use Tor turned on (or the route moved) while a kit starts on the old route: it gives up now. Its
         // start also checks the route itself (MoneroKit.startAllowed); this aborts its node contact at once.
+        // Built-in Tor stopped by itself: a running kit would dial its old port at each retry, and another app
+        // can listen there. It stops here, also with no screen open (background sync). It never goes direct.
         scope.launch {
-            TorNetwork.config.collect { if (kitRouteStale()) abandonStart() }
+            TorNetwork.config.collect { route ->
+                if (!kitRouteStale()) return@collect
+                abandonStart()
+                if (route.builtInStopped) stop()
+            }
         }
     }
 

@@ -42,16 +42,20 @@ object TorNetwork {
         configState.value = TorConfig(enabled, prefs.getString("tor_proxy", DEFAULT_TOR_PROXY) ?: DEFAULT_TOR_PROXY, mode)
         appContext = context.applicationContext
         preferences = prefs
-        scope.launch { BuiltInTor.state.collect(::builtInTorChanged) }
+        scope.launch { BuiltInTor.state.collect { builtInTorChanged() } }
+        scope.launch { BuiltInTor.stopped.collect { builtInTorChanged() } }
         scope.launch { NetworkMonitor.networkReturns.collect { BuiltInTor.retryIfStopped() } }
         applyBuiltInTor()
     }
 
-    /** Built-in Tor bootstrapped, stopped or moved: the route follows its SOCKS port. */
-    @Synchronized private fun builtInTorChanged(state: BuiltInTor.State) {
-        val port = (state as? BuiltInTor.State.Ready)?.socksPort
+    /**
+     * Built-in Tor bootstrapped, stopped or moved: the route follows its SOCKS port. Once tor stopped by
+     * itself the route has no port and says so, and a wallet kit on the old port is stale ([kitRouteIsStale]).
+     */
+    @Synchronized private fun builtInTorChanged() {
+        val port = (BuiltInTor.state.value as? BuiltInTor.State.Ready)?.socksPort
         val config = configState.value
-        val next = config.copy(builtInPort = port.takeIf { config.runsBuiltInTor })
+        val next = config.withBuiltInTor(port, BuiltInTor.stopped.value)
         if (next == config) return
         configState.value = next
         cancelClients()
@@ -96,7 +100,7 @@ object TorNetwork {
             ?.putString("tor_mode", config.mode.saved)?.commit()
         // The port is Tor's, not the caller's: only a running, bootstrapped built-in Tor gives one.
         val port = (BuiltInTor.state.value as? BuiltInTor.State.Ready)?.socksPort
-        configState.value = config.copy(builtInPort = port.takeIf { config.runsBuiltInTor })
+        configState.value = config.withBuiltInTor(port, BuiltInTor.stopped.value)
         cancelClients()
         applyBuiltInTor()
     }

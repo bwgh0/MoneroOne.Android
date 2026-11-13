@@ -91,6 +91,9 @@ internal class BuiltInTorMachine(
     private var engine: TorEngine? = null
     /** Tor ran and stopped: it cannot run again in this process. */
     private var dead = false
+    private val stoppedFlow = MutableStateFlow(false)
+    /** Tor ran and stopped by itself ([dead]): its SOCKS port is free, and tor never listens on it again. */
+    val stopped: StateFlow<Boolean> = stoppedFlow.asStateFlow()
     /** The last start failed before tor ran: a retry may start it. */
     private var startFailed = false
     /** The SOCKS port tor was told to use. */
@@ -275,6 +278,7 @@ internal class BuiltInTorMachine(
     private fun died(reason: String) = synchronized(lock) {
         if (dead) return@synchronized
         dead = true
+        stoppedFlow.value = true
         Timber.w("BuiltInTor: tor stopped (%s), no node connects until the next launch", reason)
         if (wanted) stateFlow.value = BuiltInTor.State.Failed
         // Ends a bootstrap wait.

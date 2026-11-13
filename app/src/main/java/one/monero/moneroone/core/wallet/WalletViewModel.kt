@@ -347,6 +347,10 @@ class WalletViewModel(application: Application) : AndroidViewModel(application) 
                 reopenOnTorRoute()
             }
         }
+        // Built-in Tor stopped by itself: a wallet still on its old port opens again with no route, and waits.
+        viewModelScope.launch {
+            TorNetwork.config.map { it.builtInStopped }.distinctUntilChanged().collect { if (it) reopenOnTorRoute() }
+        }
         // The rating ask waits for the first send that went out. It only watches every send's result.
         val reviewPrompt = ReviewPromptGate(prefs)
         viewModelScope.launch { sendState.collect(reviewPrompt::sendStateChanged) }
@@ -743,15 +747,19 @@ class WalletViewModel(application: Application) : AndroidViewModel(application) 
     /**
      * The kit was opened on another route than the current one: before built-in Tor bootstrapped
      * (it waits, unstarted), or on a port Tor no longer uses. Open it again on Tor's route. Queued behind
-     * the open in progress, as a node change is.
+     * the open in progress, as a node change is. A Tor that stopped by itself has no route: the wallet
+     * opens again as before Tor bootstrapped (it waits, unstarted), so nothing dials Tor's old port.
      */
     private fun reopenOnTorRoute() {
         if (WalletManager.kit == null) return
         val route = TorNetwork.current
-        if (route.waitsForTor || !route.runsBuiltInTor && !WalletManager.kitWaitsForTor) return
+        if (route.waitsForTor && !route.builtInStopped || !route.runsBuiltInTor && !WalletManager.kitWaitsForTor) return
         val proxy = runCatching { route.kitProxy }.getOrNull() ?: return
         if (WalletManager.kitProxy == proxy || reopenRequested) return
-        Timber.d("Built-in Tor is ready: opening the wallet on its route")
+        Timber.d(
+            if (route.builtInStopped) "Built-in Tor stopped: the wallet leaves its old port"
+            else "Built-in Tor is ready: opening the wallet on its route"
+        )
         changeNode()
     }
 

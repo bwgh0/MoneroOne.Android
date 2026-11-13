@@ -59,6 +59,9 @@ object BuiltInTor {
 
     val state: StateFlow<State> = machine.state
 
+    /** Tor stopped by itself: it gives no SOCKS port again in this process, and its old port is free. */
+    val stopped: StateFlow<Boolean> = machine.stopped
+
     /** Turns Tor on: starts it the first time, else turns its network on. Never blocks. */
     fun start(context: Context) {
         appContext = context.applicationContext

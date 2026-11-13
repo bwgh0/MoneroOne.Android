@@ -150,6 +150,42 @@ class TorConfigTest {
         assertFalse(kitRouteIsStale("127.0.0.1:9150", TorConfig(true)))
         assertTrue("Tor came back on another port", kitRouteIsStale("127.0.0.1:9150", TorConfig(true, builtInPort = 9151)))
     }
+    // DA3: built-in Tor stopped by itself, and the wallet kept dialing its old port, where another app can listen.
+    @Test fun aSocksKitIsStaleOnceBuiltInTorStoppedForGood() {
+        val stopped = TorConfig(true, builtInPort = 9150).withBuiltInTor(port = null, stopped = true)
+        assertTrue(kitRouteIsStale("127.0.0.1:9150", stopped))
+        assertTrue("never direct", kitRouteIsStale("", stopped))
+        // The kit that replaces it waits on the closed port and is never started.
+        assertEquals(TOR_PENDING_PROXY, stopped.kitProxy)
+        assertFalse(kitRouteIsStale(TOR_PENDING_PROXY, stopped))
+    }
+    @Test fun aStoppedBuiltInTorGivesNoPortAndNoDirectRoute() {
+        // Also when tor's last state still names its port.
+        val stopped = TorConfig(true).withBuiltInTor(port = 9150, stopped = true)
+        assertNull(stopped.builtInPort)
+        assertTrue(stopped.builtInStopped)
+        assertTrue(stopped.waitsForTor)
+        assertThrows(IOException::class.java) { stopped.endpoint() }
+        assertThrows(IOException::class.java) { stopped.javaProxy() }
+        assertThrows(IOException::class.java) { stopped.walletProxy }
+    }
+    @Test fun aRunningBuiltInTorKeepsItsPortAndItsKit() {
+        val ready = TorConfig(true).withBuiltInTor(port = 9150, stopped = false)
+        assertEquals(TorConfig(true, builtInPort = 9150), ready)
+        assertFalse(kitRouteIsStale("127.0.0.1:9150", ready))
+        // Tor restarts (Use Tor off and on): it may come back on its port, so the kit stays.
+        assertFalse(kitRouteIsStale("127.0.0.1:9150", ready.withBuiltInTor(port = null, stopped = false)))
+    }
+    @Test fun aStoppedBuiltInTorChangesNeitherTheCustomProxyNorTheDirectRoute() {
+        val custom = TorConfig(true, mode = TorMode.Custom)
+        assertEquals(custom, custom.withBuiltInTor(port = 9150, stopped = true))
+        assertFalse(kitRouteIsStale(DEFAULT_TOR_PROXY, custom.withBuiltInTor(port = null, stopped = true)))
+        assertFalse(kitRouteIsStale(DEFAULT_TOR_PROXY, custom.copy(builtInStopped = true)))
+        assertTrue(kitRouteIsStale("127.0.0.1:9150", custom.copy(builtInStopped = true)))
+        val off = TorConfig()
+        assertEquals(off, off.withBuiltInTor(port = 9150, stopped = true))
+        assertFalse(kitRouteIsStale("", off.withBuiltInTor(port = null, stopped = true)))
+    }
     @Test fun aTorKitIsStaleOnceTorIsOff() {
         assertTrue(kitRouteIsStale("127.0.0.1:9150", TorConfig()))
         assertTrue(kitRouteIsStale(TOR_PENDING_PROXY, TorConfig()))
