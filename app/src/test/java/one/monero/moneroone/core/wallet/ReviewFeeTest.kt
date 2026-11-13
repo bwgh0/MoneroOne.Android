@@ -30,16 +30,87 @@ class ReviewFeeTest {
         assertEquals(listOf(amount to false), prepareCalls)
     }
 
+    // --- A typed amount never becomes All Funds from the balance on screen (audit 2, AS1) ---
+
     @Test
-    fun `an amount the estimate already puts over the balance builds nothing`() {
-        var prepared = false
+    fun `a typed amount equal to an old balance on screen is built as typed`() {
+        // The screen still shows 1 XMR; wallet2 already holds 5 XMR. A sweep would send 5 XMR less the fee.
+        val oneXmr = 1_000_000_000_000L
+        val fee = 30_720_000L
+        val prepareCalls = mutableListOf<Pair<Long, Boolean>>()
+        val result = ReviewFee.build(
+            address, amount = oneXmr, sweepAll = false, unlocked = oneXmr,
+            estimate = { _, _ -> fee },
+            prepare = { a, s -> prepareCalls += a to s; signed(if (s) 5 * oneXmr - fee else a, fee) }
+        )
+        val prepared = (result as ReviewFeeResult.Ready).prepared
+        assertFalse(prepared.sweepAll)
+        assertEquals(oneXmr, prepared.sentAmount)
+        assertEquals(oneXmr + fee, prepared.total)
+        assertEquals("wallet2 was asked for the typed amount only", listOf(oneXmr to false), prepareCalls)
+    }
+
+    @Test
+    fun `a typed amount within one fee of a stale-low balance builds the typed amount`() {
+        val staleUnlocked = 1_000_000_000_000L
+        val fee = 30_720_000L
+        // Every amount the Amount step lets through that the old check called over balance.
+        for (typed in listOf(staleUnlocked, staleUnlocked - 1, staleUnlocked - fee / 2, staleUnlocked - fee + 1)) {
+            val prepareCalls = mutableListOf<Pair<Long, Boolean>>()
+            val result = ReviewFee.build(
+                address, amount = typed, sweepAll = false, unlocked = staleUnlocked,
+                estimate = { _, _ -> fee },
+                // wallet2 holds 5 XMR: it can pay the typed amount.
+                prepare = { a, s -> prepareCalls += a to s; signed(if (s) 5 * staleUnlocked - fee else a, fee) }
+            )
+            val prepared = (result as ReviewFeeResult.Ready).prepared
+            assertFalse("typed $typed", prepared.sweepAll)
+            assertEquals("typed $typed", typed, prepared.sentAmount)
+            assertEquals("typed $typed", listOf(typed to false), prepareCalls)
+        }
+    }
+
+    @Test
+    fun `wallet2 decides that an amount and its fee are over the balance`() {
+        // The balance on screen is right here: wallet2 cannot pay the whole balance plus a fee.
+        val prepareCalls = mutableListOf<Pair<Long, Boolean>>()
         val result = ReviewFee.build(
             address, unlocked, sweepAll = false, unlocked = unlocked,
             estimate = { _, _ -> 30_720_000L },
-            prepare = { a, _ -> prepared = true; signed(a, 30_720_000L) }
+            prepare = { a, s ->
+                prepareCalls += a to s
+                throw IllegalStateException("Create Transaction failed: not enough money to transfer")
+            }
         )
         assertEquals(ReviewFeeResult.OverBalance(30_720_000L), result)
-        assertFalse(prepared)
+        assertEquals("no sweep is built without the user's tap", listOf(unlocked to false), prepareCalls)
+    }
+
+    @Test
+    fun `wallet2 short of an amount over the balance on screen is an error, not the All Funds offer`() {
+        // The balance fell below the amount since the Amount step: All Funds is offered only for an amount
+        // that fits the balance (iOS SendReviewFee.shouldSweep).
+        val message = "Create Transaction failed: not enough money to transfer, available only 1.000000000000"
+        val result = ReviewFee.build(
+            address, unlocked + 1, sweepAll = false, unlocked = unlocked,
+            estimate = { _, _ -> 30_720_000L },
+            prepare = { _, _ -> throw IllegalStateException(message) }
+        )
+        assertEquals(ReviewFeeResult.Failed(message), result)
+    }
+
+    @Test
+    fun `over balance offers All Funds and has nothing to send until the user picks it`() {
+        val state = ReviewFeeState(fee = 30_720_000L, overBalance = true)
+        assertTrue(state.offersAllFunds(sweepAll = false))
+        assertEquals(null, state.prepared)
+        // The estimate can fail (0): the offer still shows, or the review would be a dead end.
+        assertTrue(ReviewFeeState(fee = 0L, overBalance = true).offersAllFunds(sweepAll = false))
+        // Not while it builds, not over an error, and not once the user picked All Funds.
+        assertFalse(ReviewFeeState(loading = true).offersAllFunds(sweepAll = false))
+        assertFalse(ReviewFeeState(error = "x", overBalance = true).offersAllFunds(sweepAll = false))
+        assertFalse(state.offersAllFunds(sweepAll = true))
+        assertFalse(ReviewFeeState(fee = 5).offersAllFunds(sweepAll = false))
     }
 
     @Test

@@ -1683,12 +1683,9 @@ private fun ReviewPhase(
         }
         when (result) {
             is ReviewFeeResult.Ready -> onReviewFee(ReviewFeeState(fee = result.prepared.fee, prepared = result.prepared))
-            // Auto-upgrade to sweep-all if amount + fee > balance (this effect then builds the sweep). An amount
-            // the user did not type must never silently become the full balance — that upgrade requires an
-            // explicit tap instead.
-            is ReviewFeeResult.OverBalance ->
-                if (!amountPrefilledFromQR) onUpgradeToSweepAll()
-                else onReviewFee(ReviewFeeState(fee = result.fee, overBalance = true))
+            // wallet2 could not pay the amount and its fee. An amount never becomes the full balance by itself,
+            // typed or pre-filled: the review offers "Send all funds instead", and that tap builds the sweep.
+            is ReviewFeeResult.OverBalance -> onReviewFee(ReviewFeeState(fee = result.fee, overBalance = true))
             is ReviewFeeResult.Failed -> onReviewFee(ReviewFeeState(error = result.message ?: tr("Fee estimation failed")))
         }
     }
@@ -1703,7 +1700,7 @@ private fun ReviewPhase(
     val feeLoading = reviewFee.loading
     val feeError = reviewFee.error
     val estimatedFee = reviewFee.fee
-    val needsSweepAllChoice = amountPrefilledFromQR && !isSweepAll && feeReady && reviewFee.overBalance
+    val needsSweepAllChoice = reviewFee.offersAllFunds(isSweepAll)
     // An amount in the order Fiat Mode picks (iOS SendReviewStep.lines).
     fun lines(atomic: Long) = ReviewAmountLines.of(atomic, xmrPrice, currency, fiatMode)
     // What the built sweep sends: the balance it spends less its fee.
@@ -1960,7 +1957,7 @@ private fun ReviewPhase(
                 )
             }
 
-            // Pre-filled amount + fee no longer fits the balance
+            // The amount plus its fee does not fit the balance (wallet2 said so)
             if (needsSweepAllChoice) {
                 Spacer(modifier = Modifier.height(12.dp))
                 GlassCard(modifier = Modifier.fillMaxWidth()) {

@@ -32,7 +32,10 @@ sealed interface ReviewFeeResult {
     /** The transfer is built and signed: its fee is the real one. Send broadcasts [prepared]. */
     data class Ready(val prepared: PreparedSend) : ReviewFeeResult
 
-    /** The amount plus the fee is more than the unlocked balance. [fee]: wallet2's estimate. Nothing was built. */
+    /**
+     * wallet2 could not pay the amount plus the fee from the unlocked balance. [fee]: wallet2's estimate (0 when
+     * it had none). Nothing was built: the review offers All Funds, and builds it only at the user's tap.
+     */
     data class OverBalance(val fee: Long) : ReviewFeeResult
 
     /** The build failed with [message] (wallet2's error). Nothing was built. */
@@ -45,18 +48,29 @@ data class ReviewFeeState(
     val loading: Boolean = false,
     val error: String? = null,
     val prepared: PreparedSend? = null,
-    /** The amount plus the fee is more than the unlocked balance, so nothing was built. */
+    /** wallet2 could not pay the amount plus the fee from the unlocked balance, so nothing was built. */
     val overBalance: Boolean = false
 ) {
     val ready: Boolean get() = !loading && error == null && fee > 0
+
+    /**
+     * The review shows "Send all funds instead". Only that tap turns an amount into a sweep (audit 2, AS1). It
+     * does not wait for a fee estimate: with none (0) the review would have no way on.
+     */
+    fun offersAllFunds(sweepAll: Boolean): Boolean = !sweepAll && !loading && error == null && overBalance
 }
 
 object ReviewFee {
     /**
-     * Builds and signs the transfer the review shows, so its fee is the one the transfer pays. A transfer first
-     * checks wallet2's [estimate] against [unlocked]: the estimate counts one input, so an amount it already puts
-     * over the balance cannot go out, and nothing is built. Then [prepare] builds the transfer; when its real
-     * inputs put it over the balance, wallet2 says "not enough money" and the result is [ReviewFeeResult.OverBalance].
+     * Builds and signs the transfer the review shows, so its fee is the one the transfer pays. wallet2 decides
+     * whether the amount can go out: [prepare] always builds the amount the user asked for, and the result is
+     * [ReviewFeeResult.OverBalance] only when wallet2 says "not enough money" (iOS SendReviewStep, audit 2 AS1).
+     *
+     * [unlocked] is the balance on screen. It can be older than wallet2's (a sync that just ended), so it never
+     * stops a build and never turns an amount into a sweep: before, an amount typed within one fee of an old,
+     * lower balance was sent as All Funds of the real one. As on iOS it only limits the All Funds offer to an
+     * amount that fits it. [estimate] is wallet2's one-input fee estimate, shown with that offer.
+     *
      * A sweep is built at once. Blocking (both calls reach wallet2): call off Main.
      */
     fun build(
@@ -67,15 +81,12 @@ object ReviewFee {
         estimate: (amount: Long, sweepAll: Boolean) -> Long,
         prepare: (amount: Long, sweepAll: Boolean) -> SignedTransaction
     ): ReviewFeeResult {
-        var estimated = 0L
-        if (!sweepAll) {
-            estimated = estimate(amount, false)
-            if (estimated > 0 && amount + estimated > unlocked) return ReviewFeeResult.OverBalance(estimated)
-        }
         val signed = try {
             prepare(amount, sweepAll)
         } catch (e: Exception) {
-            if (!sweepAll && isNotEnoughMoney(e.message)) return ReviewFeeResult.OverBalance(estimated)
+            if (!sweepAll && amount <= unlocked && isNotEnoughMoney(e.message)) {
+                return ReviewFeeResult.OverBalance(estimate(amount, false))
+            }
             return ReviewFeeResult.Failed(e.message)
         }
         if (signed.fee <= 0) return ReviewFeeResult.Failed(null)
