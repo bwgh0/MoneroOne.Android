@@ -1578,6 +1578,9 @@ class WalletViewModel(application: Application) : AndroidViewModel(application) 
                 (removed.allCacheIds - otherIds).forEach { deleteWalletFiles(it) }
             }
         }
+        // The last shared QR image holds a receive address, maybe this wallet's. The file is not keyed by
+        // wallet, and each share makes it again. Before the secrets go: a cancel here leaves the row whole.
+        withContext(NonCancellable + Dispatchers.IO) { File(context.cacheDir, "shared").deleteRecursively() }
         secrets.deleteWalletSecrets(id)
         // Its last balance and its recent incoming transaction IDs (a plain preferences file).
         MoneyArrivesStore.get(context).forget(id)
