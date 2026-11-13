@@ -1,6 +1,7 @@
 package one.monero.moneroone.core.wallet
 
 import io.horizontalsystems.monerokit.BroadcastOutcomeUnknownException
+import io.horizontalsystems.monerokit.PartialBroadcastException
 import io.horizontalsystems.monerokit.TransactionRejectedException
 import java.util.UUID
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -16,8 +17,14 @@ sealed class SendState(open val flow: SendFlow? = null) {
     /**
      * [unconfirmed]: the broadcast failed with no answer from the node, so the payment may have gone out.
      * The screen must not call it failed for sure, nor offer the same send again.
+     * [partlySent]: a part of a payment of several transactions went out for sure before the failure.
      */
-    data class Error(override val flow: SendFlow, val message: String, val unconfirmed: Boolean = false) : SendState(flow)
+    data class Error(
+        override val flow: SendFlow,
+        val message: String,
+        val unconfirmed: Boolean = false,
+        val partlySent: Boolean = false
+    ) : SendState(flow)
 }
 
 /** UI dismissal never releases the broadcast gate or transfers a result to another screen. */
@@ -49,14 +56,20 @@ class SendCoordinator {
         }
     }
 
-    /** [txHash]: the first txid of the broadcast transaction; the Sent screen shows it. [unconfirmed]: see [SendState.Error]. */
+    /** [txHash]: the first txid of the broadcast transaction; the Sent screen shows it. [unconfirmed], [partlySent]: see [SendState.Error]. */
     @Synchronized
-    fun finish(operation: Operation, error: String? = null, txHash: String = "", unconfirmed: Boolean = false) {
+    fun finish(
+        operation: Operation,
+        error: String? = null,
+        txHash: String = "",
+        unconfirmed: Boolean = false,
+        partlySent: Boolean = false
+    ) {
         if (inFlight != operation) return
         inFlight = null
         if (mutableState.value is SendState.Sending && mutableState.value.flow == operation.flow) {
             mutableState.value = if (error == null) SendState.Success(operation.flow, txHash)
-            else SendState.Error(operation.flow, error, unconfirmed)
+            else SendState.Error(operation.flow, error, unconfirmed, partlySent)
         }
     }
 
@@ -78,4 +91,10 @@ object SendOutcome {
         is TransactionRejectedException -> "double spend" in e.message.orEmpty()
         else -> false
     }
+
+    /**
+     * True when the failed broadcast [e] sent a part of a payment of several transactions: that part is on
+     * the network for sure. The screen says so, since "it may have gone through" would be too weak.
+     */
+    fun partlySent(e: Throwable): Boolean = e is PartialBroadcastException
 }

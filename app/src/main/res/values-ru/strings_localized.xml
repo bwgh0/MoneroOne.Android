@@ -797,6 +797,7 @@
     <string name="l10n_pair_failed_2d331819" formatted="false">"Сопряжение не удалось"</string>
     <string name="l10n_pair_trezor_499e2a05" formatted="false">"Создать пару с Trezor"</string>
     <string name="l10n_pairing_wallet_9a93ac21" formatted="false">"Сопряжение кошелька…"</string>
+    <string name="l10n_part_of_this_payment_was_sent_check_your_transactions_b_f761ae5c" formatted="false">"Часть этого платежа отправлена. Проверьте свои транзакции, прежде чем отправлять снова."</string>
     <string name="l10n_passphrase_e7611f05" formatted="false">"Парольная фраза"</string>
     <string name="l10n_passphrases_don_t_match_93fc844c" formatted="false">"Парольные фразы не совпадают"</string>
     <string name="l10n_password_e7cf3ef4" formatted="false">"Пароль"</string>

@@ -797,6 +797,7 @@
     <string name="l10n_pair_failed_2d331819" formatted="false">"Parowanie nie powiodło się"</string>
     <string name="l10n_pair_trezor_499e2a05" formatted="false">"Sparuj Trezor"</string>
     <string name="l10n_pairing_wallet_9a93ac21" formatted="false">"Parowanie portfela…"</string>
+    <string name="l10n_part_of_this_payment_was_sent_check_your_transactions_b_f761ae5c" formatted="false">"Część tej płatności została wysłana. Sprawdź swoje transakcje, zanim wyślesz ponownie."</string>
     <string name="l10n_passphrase_e7611f05" formatted="false">"Fraza hasłowa"</string>
     <string name="l10n_passphrases_don_t_match_93fc844c" formatted="false">"Frazy hasłowe nie są zgodne"</string>
     <string name="l10n_password_e7cf3ef4" formatted="false">"Hasło"</string>

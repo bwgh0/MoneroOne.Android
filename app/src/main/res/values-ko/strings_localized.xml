@@ -797,6 +797,7 @@
     <string name="l10n_pair_failed_2d331819" formatted="false">"페어링 실패"</string>
     <string name="l10n_pair_trezor_499e2a05" formatted="false">"Trezor 페어링"</string>
     <string name="l10n_pairing_wallet_9a93ac21" formatted="false">"지갑 페어링 중…"</string>
+    <string name="l10n_part_of_this_payment_was_sent_check_your_transactions_b_f761ae5c" formatted="false">"이 결제의 일부가 전송되었습니다. 다시 보내기 전에 거래를 확인하세요."</string>
     <string name="l10n_passphrase_e7611f05" formatted="false">"암호 문구"</string>
     <string name="l10n_passphrases_don_t_match_93fc844c" formatted="false">"암호 문구가 일치하지 않음"</string>
     <string name="l10n_password_e7cf3ef4" formatted="false">"암호"</string>

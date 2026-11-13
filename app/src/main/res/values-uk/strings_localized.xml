@@ -797,6 +797,7 @@
     <string name="l10n_pair_failed_2d331819" formatted="false">"Не вдалося створити пару"</string>
     <string name="l10n_pair_trezor_499e2a05" formatted="false">"Створити пару з Trezor"</string>
     <string name="l10n_pairing_wallet_9a93ac21" formatted="false">"Створення пари з гаманцем…"</string>
+    <string name="l10n_part_of_this_payment_was_sent_check_your_transactions_b_f761ae5c" formatted="false">"Частину цього платежу надіслано. Перевірте свої транзакції, перш ніж надсилати знову."</string>
     <string name="l10n_passphrase_e7611f05" formatted="false">"Парольна фраза"</string>
     <string name="l10n_passphrases_don_t_match_93fc844c" formatted="false">"Парольні фрази не збігаються"</string>
     <string name="l10n_password_e7cf3ef4" formatted="false">"Пароль"</string>

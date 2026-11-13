@@ -2543,6 +2543,7 @@ class WalletViewModel(application: Application) : AndroidViewModel(application) 
         viewModelScope.launch {
             var error: String? = null
             var unconfirmed = false
+            var partlySent = false
             var txHash = ""
             // The txid of the signed transaction, kept for the Sent screen. The caller's check runs first:
             // when it throws, nothing is broadcast.
@@ -2581,10 +2582,11 @@ class WalletViewModel(application: Application) : AndroidViewModel(application) 
                 Timber.e(e, "Failed to send transaction")
                 error = e.message ?: "Transaction failed"
                 unconfirmed = SendOutcome.mayHaveGoneOut(e)
+                partlySent = SendOutcome.partlySent(e)
                 // The wallet syncs again now, so Activity shows the payment if it went out.
                 if (unconfirmed && flow.walletId == _activeWallet.value?.id) refreshSync()
             } finally {
-                sendCoordinator.finish(operation, error, txHash, unconfirmed)
+                sendCoordinator.finish(operation, error, txHash, unconfirmed, partlySent)
             }
         }
     }

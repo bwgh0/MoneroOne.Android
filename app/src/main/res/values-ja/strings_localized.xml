@@ -797,6 +797,7 @@
     <string name="l10n_pair_failed_2d331819" formatted="false">"ペアリングに失敗しました"</string>
     <string name="l10n_pair_trezor_499e2a05" formatted="false">"Trezorをペアリング"</string>
     <string name="l10n_pairing_wallet_9a93ac21" formatted="false">"ウォレットをペアリング中…"</string>
+    <string name="l10n_part_of_this_payment_was_sent_check_your_transactions_b_f761ae5c" formatted="false">"この支払いの一部は送信されました。もう一度送信する前に、トランザクションを確認してください。"</string>
     <string name="l10n_passphrase_e7611f05" formatted="false">"パスフレーズ"</string>
     <string name="l10n_passphrases_don_t_match_93fc844c" formatted="false">"パスフレーズが一致しません"</string>
     <string name="l10n_password_e7cf3ef4" formatted="false">"パスワード"</string>

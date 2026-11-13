@@ -797,6 +797,7 @@
     <string name="l10n_pair_failed_2d331819" formatted="false">"配对失败"</string>
     <string name="l10n_pair_trezor_499e2a05" formatted="false">"配对 Trezor"</string>
     <string name="l10n_pairing_wallet_9a93ac21" formatted="false">"正在配对钱包…"</string>
+    <string name="l10n_part_of_this_payment_was_sent_check_your_transactions_b_f761ae5c" formatted="false">"这笔付款的一部分已发送。再次发送前，请先查看你的交易。"</string>
     <string name="l10n_passphrase_e7611f05" formatted="false">"密码短语"</string>
     <string name="l10n_passphrases_don_t_match_93fc844c" formatted="false">"密码短语不一致"</string>
     <string name="l10n_password_e7cf3ef4" formatted="false">"密码"</string>

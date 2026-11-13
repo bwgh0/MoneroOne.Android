@@ -800,6 +800,7 @@ internal val localizedStrings: Map<String, Int> = mapOf(
     "Pair Failed" to R.string.l10n_pair_failed_2d331819,
     "Pair Trezor" to R.string.l10n_pair_trezor_499e2a05,
     "Pairing wallet…" to R.string.l10n_pairing_wallet_9a93ac21,
+    "Part of this payment was sent. Check your transactions before you send again." to R.string.l10n_part_of_this_payment_was_sent_check_your_transactions_b_f761ae5c,
     "Passphrase" to R.string.l10n_passphrase_e7611f05,
     "Passphrases don't match" to R.string.l10n_passphrases_don_t_match_93fc844c,
     "Password" to R.string.l10n_password_e7cf3ef4,

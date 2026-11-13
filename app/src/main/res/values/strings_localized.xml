@@ -797,6 +797,7 @@
     <string name="l10n_pair_failed_2d331819" formatted="false">"Pair Failed"</string>
     <string name="l10n_pair_trezor_499e2a05" formatted="false">"Pair Trezor"</string>
     <string name="l10n_pairing_wallet_9a93ac21" formatted="false">"Pairing wallet…"</string>
+    <string name="l10n_part_of_this_payment_was_sent_check_your_transactions_b_f761ae5c" formatted="false">"Part of this payment was sent. Check your transactions before you send again."</string>
     <string name="l10n_passphrase_e7611f05" formatted="false">"Passphrase"</string>
     <string name="l10n_passphrases_don_t_match_93fc844c" formatted="false">"Passphrases don\'t match"</string>
     <string name="l10n_password_e7cf3ef4" formatted="false">"Password"</string>

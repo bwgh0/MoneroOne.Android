@@ -1,6 +1,7 @@
 package one.monero.moneroone.core.wallet
 
 import io.horizontalsystems.monerokit.BroadcastOutcomeUnknownException
+import io.horizontalsystems.monerokit.PartialBroadcastException
 import io.horizontalsystems.monerokit.TransactionNotSentException
 import io.horizontalsystems.monerokit.TransactionRejectedException
 import one.monero.moneroone.core.locale.localizedStrings
@@ -110,6 +111,29 @@ class SendCoordinatorTest {
         assertFalse(SendOutcome.mayHaveGoneOut(TransactionNotSentException()))
         assertFalse(SendOutcome.mayHaveGoneOut(IllegalStateException("Send Transaction failed: daemon is busy. Please try again later.")))
         assertFalse(SendOutcome.mayHaveGoneOut(IllegalStateException("Create Transaction failed: not enough money")))
+    }
+
+    @Test
+    fun `a payment of several transactions that sent a part says so`() {
+        val partial = PartialBroadcastException("Send Transaction failed: no connection to daemon.")
+        assertTrue(SendOutcome.partlySent(partial))
+        // It keeps every rule of an unknown outcome: no "failed", no second send of the same payment.
+        assertTrue(SendOutcome.mayHaveGoneOut(partial))
+        assertFalse(SendOutcome.partlySent(BroadcastOutcomeUnknownException("Send Transaction failed: no connection to daemon.")))
+        assertFalse(SendOutcome.partlySent(TransactionRejectedException("Send Transaction failed: transaction <ab> was rejected by daemon with status: Failed. Reason: double spend")))
+        assertFalse(SendOutcome.partlySent(IllegalStateException("Send Transaction failed: daemon is busy. Please try again later.")))
+
+        val coordinator = SendCoordinator()
+        val flow = SendFlow("wallet-a")
+        val operation = coordinator.begin(flow, "wallet-a", true)!!
+        coordinator.finish(operation, partial.message, unconfirmed = true, partlySent = true)
+        assertEquals(SendState.Error(flow, partial.message!!, unconfirmed = true, partlySent = true), coordinator.state.value)
+    }
+
+    @Test
+    fun `the partly-sent screen text has translations`() {
+        // SendScreen's SendPhase.ERROR copy for a send that sent a part.
+        assertTrue("Part of this payment was sent. Check your transactions before you send again." in localizedStrings)
     }
 
     @Test

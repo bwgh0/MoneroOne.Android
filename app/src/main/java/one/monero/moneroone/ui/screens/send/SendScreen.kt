@@ -774,9 +774,13 @@ fun SendScreen(
                 SendPhase.ERROR -> {
                     // No answer from the node: the payment may have gone out. Never "failed", never the same send again.
                     val unconfirmed = !linkMode && linkFundingError == null && (sendState as? SendState.Error)?.unconfirmed == true
+                    // A part of a payment of several transactions went out for sure: say that, not "may have".
+                    val partlySent = unconfirmed && (sendState as? SendState.Error)?.partlySent == true
                     ErrorPhase(
                         title = if (unconfirmed) tr("Transaction Status Unknown") else tr("Transaction Failed"),
-                        message = if (unconfirmed) {
+                        message = if (partlySent) {
+                            tr("Part of this payment was sent. Check your transactions before you send again.")
+                        } else if (unconfirmed) {
                             tr("The node did not confirm this transaction. It may have gone through. Check Activity before you send it again.")
                         } else linkFundingError
                             ?: (sendState as? SendState.Error)?.message?.let { if (linkMode) linkFundingErrorText(it) else it }

@@ -797,6 +797,7 @@
     <string name="l10n_pair_failed_2d331819" formatted="false">"Kopplung fehlgeschlagen"</string>
     <string name="l10n_pair_trezor_499e2a05" formatted="false">"Trezor koppeln"</string>
     <string name="l10n_pairing_wallet_9a93ac21" formatted="false">"Wallet wird gekoppelt …"</string>
+    <string name="l10n_part_of_this_payment_was_sent_check_your_transactions_b_f761ae5c" formatted="false">"Ein Teil dieser Zahlung wurde gesendet. Prüfe deine Transaktionen, bevor du erneut sendest."</string>
     <string name="l10n_passphrase_e7611f05" formatted="false">"Passphrase"</string>
     <string name="l10n_passphrases_don_t_match_93fc844c" formatted="false">"Passphrasen stimmen nicht überein"</string>
     <string name="l10n_password_e7cf3ef4" formatted="false">"Passwort"</string>
