@@ -53,7 +53,8 @@ class EnvelopeWallet private constructor(
     /** Where this open's scan must start: the link's restore height, or lower for a rescan. */
     val restoreHeight: Long,
     private val kit: MoneroKit,
-    private val pausedMain: MoneroKit?
+    /** The main wallet's kit that this envelope stopped last, at the open or in [startKit]: [close] starts it again. */
+    @Volatile private var pausedMain: MoneroKit?
 ) {
     val syncState: StateFlow<SyncState> get() = kit.syncStateFlow
 
@@ -324,7 +325,12 @@ class EnvelopeWallet private constructor(
                 val state = kit.syncStateFlow.value
                 if (state is SyncState.Connecting && state.waiting) {
                     Timber.d("PaymentLinks: envelope waits for the kit slot; pausing the main kit again")
-                    pauseMain()
+                    // It can be a new kit (the wallet opened again on Tor's port meanwhile): the close must start that one.
+                    pauseMain()?.let { stopped ->
+                        pausedMain = stopped
+                        // A close that ran during this stop did not see that kit: start it here, unless the next envelope has it.
+                        if (closed) runtimeLock.withLock { if (current == null) resumeMain(stopped) }
+                    }
                 }
                 delay(SLOT_WAIT_MS)
             }
