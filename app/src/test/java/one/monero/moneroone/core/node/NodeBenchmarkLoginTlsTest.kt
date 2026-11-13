@@ -71,6 +71,24 @@ class NodeBenchmarkLoginTlsTest {
      * A fake monerod RPC with --rpc-login over TLS (a self-signed certificate that names no host). It counts
      * plain-text connections it gets. Every request gets 401 with a Digest challenge, except one that logs in as [USER].
      */
+    /** As [NodeBenchmark.measure] maps it: an exception is "no answer". An Error would end the app, so it is not caught. */
+    private fun probed(uri: String, credentials: NodeCredentials?): Long = try {
+        NodeBenchmark.probe(OkHttpClient(), uri, credentials, tls = true, plainRetry = false, trustPresented = true)
+    } catch (e: Exception) {
+        NodeBenchmark.UNREACHABLE
+    }
+
+    // DI1 (iOS: a saved node with port 180891 crashed Remote Node). A saved node is not checked again when
+    // it is read, so the check itself must refuse a bad port: no answer, and no connection to another port.
+    @Test fun aSavedNodeWithABadPortGetsNoAnswerAndNoConnection() {
+        val host = node.uri.substringBeforeLast(':')
+        listOf("180891", "65536", "0", "-1", "abc", "99999999999999999999").forEach { port ->
+            assertEquals(port, NodeBenchmark.UNREACHABLE, probed("$host:$port", null))
+        }
+        assertTrue("nothing reached the node", node.requests.isEmpty())
+        assertEquals("plain connections", 0, node.plain.get())
+    }
+
     private class FakeTlsNode : AutoCloseable {
         class Seen(val authorized: Boolean)
 
