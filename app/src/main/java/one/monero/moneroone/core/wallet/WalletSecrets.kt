@@ -8,9 +8,9 @@ import android.content.SharedPreferences
  * accounts (`one.monero.MoneroOne.wallet.<UUID>`).
  *
  * The PIN is one app-wide PIN UX-wise, but its hash is stored per wallet
- * (iOS parity); PIN change rewrites every wallet's entry two-pass
- * (see WalletViewModel.changePin). PIN rate-limit counters stay GLOBAL —
- * lockout is app-wide.
+ * (iOS parity); PIN change rewrites every wallet's entry in one write
+ * ([savePinHashes], see WalletViewModel.changePin). PIN rate-limit counters
+ * stay GLOBAL — lockout is app-wide.
  */
 class WalletSecrets(private val prefs: SharedPreferences) {
 
@@ -82,6 +82,23 @@ class WalletSecrets(private val prefs: SharedPreferences) {
 
     fun savePinHash(id: String, hash: String) {
         prefs.edit().putString(pinHashKey(id), hash).apply()
+    }
+
+    /**
+     * Change PIN: one hash for every wallet in [ids], in one write that is on disk when this returns. A
+     * process kill then leaves every wallet on the old PIN or every wallet on the new one (iOS IG4, IG5),
+     * never some on each. False when the write failed: the old entries are put back, nothing changed.
+     */
+    fun savePinHashes(ids: Collection<String>, hash: String): Boolean {
+        val before = ids.associateWith { pinHash(it) }
+        val edit = prefs.edit()
+        ids.forEach { edit.putString(pinHashKey(it), hash) }
+        if (edit.commit()) return true
+        // A commit that fails on disk still changes what this process reads.
+        val undo = prefs.edit()
+        before.forEach { (id, old) -> if (old != null) undo.putString(pinHashKey(id), old) else undo.remove(pinHashKey(id)) }
+        undo.apply()
+        return false
     }
 
     fun pinHash(id: String): String? = prefs.getString(pinHashKey(id), null)

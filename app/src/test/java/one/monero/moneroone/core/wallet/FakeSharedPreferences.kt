@@ -10,6 +10,12 @@ class FakeSharedPreferences : SharedPreferences {
     /** False: commit() saves nothing and returns false (a write that failed). */
     var commitWorks = true
 
+    /** True: a commit() that fails still changes what this process reads, as the real store does. */
+    var failedCommitChangesMemory = false
+
+    /** Runs after each write (one apply() or commit()): the store as a process kill at that point leaves it. */
+    var afterWrite: (() -> Unit)? = null
+
     override fun getAll(): MutableMap<String, *> = data.toMutableMap()
 
     @Suppress("UNCHECKED_CAST")
@@ -55,7 +61,10 @@ class FakeSharedPreferences : SharedPreferences {
         override fun clear() = apply { clearAll = true }
 
         override fun commit(): Boolean {
-            if (!commitWorks) return false
+            if (!commitWorks) {
+                if (failedCommitChangesMemory) apply()
+                return false
+            }
             apply()
             return true
         }
@@ -64,6 +73,7 @@ class FakeSharedPreferences : SharedPreferences {
             if (clearAll) data.clear()
             removals.forEach { data.remove(it) }
             pending.forEach { (k, v) -> if (v == null) data.remove(k) else data[k] = v }
+            afterWrite?.invoke()
         }
     }
 }

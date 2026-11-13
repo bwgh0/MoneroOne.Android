@@ -2080,7 +2080,10 @@ class WalletViewModel(application: Application) : AndroidViewModel(application) 
     /**
      * Change the app-wide PIN. Two-pass over all wallets (port of iOS
      * `reencryptAllWallets`): first verify every wallet's secret is readable,
-     * then write the new hash for every wallet — no partial state on failure.
+     * then write the new hash for every wallet in one write, so a failure or a
+     * process kill leaves every wallet on the old PIN or every wallet on the
+     * new one (iOS IG4, IG5). The seeds are not encrypted with the PIN and are
+     * not written here.
      */
     suspend fun changePin(oldPin: String, newPin: String): Boolean {
         if (!verifyPinForAction(oldPin)) return false
@@ -2098,10 +2101,14 @@ class WalletViewModel(application: Application) : AndroidViewModel(application) 
         // Pass 2: write the new hash everywhere, serialized against adds so
         // a wallet added mid-change cannot keep the old hash.
         val pinHash = hashPin(newPin)
-        walletMutationMutex.withLock {
+        val saved = walletMutationMutex.withLock {
             withContext(Dispatchers.IO) {
-                store.wallets().forEach { secrets.savePinHash(it.id, pinHash) }
+                secrets.savePinHashes(store.wallets().map { it.id }, pinHash)
             }
+        }
+        if (!saved) {
+            Timber.e("changePin failed: the write did not reach the store")
+            return false
         }
         _pin.value = newPin
         return true
