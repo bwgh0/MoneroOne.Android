@@ -115,7 +115,7 @@ class SeedPassphraseAppTest {
         assertEquals("a", clean("a\n"))
         assertEquals("a", clean("a\r\n"))
         assertEquals("a b", clean("a b"))
-        assertEquals("abc", clean("\ta b c"))
+        assertEquals("abc", clean("\ta\u2028b\u2029c"))
         // Each of the 65 Cc characters: U+0000 to U+001F, U+007F to U+009F.
         val controls = (0x00..0x1F) + (0x7F..0x9F)
         assertEquals(65, controls.size)
@@ -153,7 +153,7 @@ class SeedPassphraseAppTest {
     /** The last guard behind the field: no new wallet gets a passphrase that the user cannot type again. */
     @Test
     fun `create refuses a passphrase with a hidden character (DA7)`() {
-        for (hidden in listOf("a\n", "a\r\n", "\ta", "a b", "a ", "a\u0000", "a\u007F", "a\u0085")) {
+        for (hidden in listOf("a\n", "a\r\n", "\ta", "a\u2028b", "a\u2029", "a\u0000", "a\u007F", "a\u0085")) {
             val units = hidden.map { it.code }.toString()
             assertEquals(units, Failure.INVALID, failureOf { SeedPassphraseDerivation.create(bip39, hidden) })
             assertEquals(units, Failure.INVALID, failureOf { SeedPassphraseDerivation.create(en1, hidden) })

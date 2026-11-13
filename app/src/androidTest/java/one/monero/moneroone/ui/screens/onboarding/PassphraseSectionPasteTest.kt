@@ -93,7 +93,7 @@ class PassphraseSectionPasteTest {
         paste(label, "a\r\n")
         assertEquals("a", passphrase)
         clear()
-        paste(label, "a\tb c d\u0085e\u0000f\r")
+        paste(label, "a\tb\u2028c\u2029d\u0085e\u0000f\r")
         assertEquals("abcdef", passphrase)
         assertEquals("The field holds what the screen got", 6, shownIn(label).length)
         clear()
@@ -113,7 +113,7 @@ class PassphraseSectionPasteTest {
         assertEquals("a", passphrase)
         assertEquals("a", shownIn(label))
         clear()
-        paste(label, "a\tb c d\u0085e\u0000f\r\n")
+        paste(label, "a\tb\u2028c\u2029d\u0085e\u0000f\r\n")
         assertEquals("abcdef", passphrase)
         assertEquals("The field holds what the screen got", "abcdef", shownIn(label))
         clear()
@@ -143,13 +143,13 @@ class PassphraseSectionPasteTest {
         val label = tr("Passphrase")
 
         field(label).performTextInput("a\t")
-        field(label).performTextInput("b ")
+        field(label).performTextInput("b\u2029")
         field(label).performTextInput(" c")
         assertEquals("ab c", passphrase)
 
         rule.onNodeWithContentDescription(tr("Show passphrase")).performClick()
         field(label).performTextInput("\u001Bd")
-        field(label).performTextInput(" ")
+        field(label).performTextInput("\u2028")
         field(label).performTextInput(" e")
         assertEquals("ab cd e", passphrase)
         assertEquals("ab cd e", shownIn(label))

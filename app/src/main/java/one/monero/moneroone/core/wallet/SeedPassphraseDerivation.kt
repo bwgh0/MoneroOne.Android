@@ -89,7 +89,7 @@ object SeedPassphraseDerivation {
      * each entry through this (iOS withoutControlCharacters).
      */
     fun withoutControlCharacters(passphrase: String): String =
-        passphrase.filterNot { it.isISOControl() || it == ' ' || it == ' ' }
+        passphrase.filterNot { it.isISOControl() || it == '\u2028' || it == '\u2029' }
 
     /**
      * The wallet that [words] with [passphrase] open. [words] are cells or

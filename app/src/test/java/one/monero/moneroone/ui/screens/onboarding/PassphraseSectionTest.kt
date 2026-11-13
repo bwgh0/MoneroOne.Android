@@ -53,7 +53,7 @@ class PassphraseSectionTest {
         assertFalse(canUsePassphrase("a\tb", "a\tb"))
         assertFalse(canUsePassphrase("a\n", "a\n"))
         assertFalse(canUsePassphrase("a\r\n", "a\r\n"))
-        assertFalse(canUsePassphrase("a ", "a "))
+        assertFalse(canUsePassphrase("a\u2028", "a\u2028"))
         assertFalse(canUsePassphrase("a\u0085", "a\u0085"))
         // Spaces are part of a passphrase.
         assertTrue(canUsePassphrase("a b", "a b"))
