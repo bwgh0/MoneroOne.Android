@@ -6,6 +6,7 @@ import one.monero.moneroone.core.wallet.SendNames
 import one.monero.moneroone.ui.components.rememberSendNameLookup
 import one.monero.moneroone.ui.screens.send.ContactEditorSheet
 import androidx.compose.foundation.clickable
+import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -97,7 +98,12 @@ fun TransactionDetailScreen(walletViewModel: WalletViewModel, txId: String, onBa
         onCopyAll = { copy(fields) },
         // The browser is outside the app's Tor route: no explorer row with Use Tor on.
         onExplorer = if (TransactionHistoryLogic.offersExplorer(torRoute)) {
-            { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://xmrchain.net/tx/$txId"))) }
+            {
+                // A phone with no browser (or each one disabled) has no app for the link: the tap does nothing.
+                try {
+                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://xmrchain.net/tx/$txId")))
+                } catch (_: ActivityNotFoundException) {}
+            }
         } else null,
         keyLoading = keyLoading, keyUnavailable = keyUnavailable,
         onShowKey = {
