@@ -299,6 +299,16 @@ class Wallet2ApiCoverageTest {
         assertEquals(a.unlockedBalanceAll, sweep.amount + sweep.fee)
         a.disposePendingTransaction()
 
+        // --- Subaddress lookahead ---
+        // This build's wallet2 scans 20 subaddresses past the last known one (account 0 has 2 here). After
+        // the call a payment to subaddress 150 shows: wallet2 ran the right slot with the right values.
+        call("setSubaddressLookahead") { a.setSubaddressLookahead(5, 200) }
+        val farTx = rt.fund(a.getSubaddress(0, 150), XMR / 2)
+        rt.mine(1)
+        assertTrue(a.refresh())
+        a.refreshHistory()
+        assertTrue("no payment to subaddress 150 in the history", a.history.all.any { it.hash == farTx && it.addressIndex == 150 })
+
         // --- Offline, proxy, rescan, interrupt, password, store, re-open ---
         call("setOffline") { a.setOffline(true) }
         a.setOffline(false)
@@ -348,7 +358,7 @@ class Wallet2ApiCoverageTest {
         const val XMR = 1_000_000_000_000L
         const val VELVET_VIEW_KEY = "49774391fa5e8d249fc2c5b45dadef13534bf2483dede880dac88f061e809100"
 
-        /** Every JNI binding with a Kotlin or Java declaration (114 of the 122 in monerujo.cpp). */
+        /** Every JNI binding with a Kotlin or Java declaration (115 of the 123 in monerujo.cpp). */
         val EXPECTED = setOf(
             "refresh(coins)", "lookupTxt", "commit", "getAmount", "getDust", "getErrorString", "getFee", "getFirstTxIdJ",
             "getStatusJ(pending)", "getTxCount", "getTxIdsJ", "getCount(history)", "refreshJ", "addAccount", "addSubaddress",
@@ -368,7 +378,7 @@ class Wallet2ApiCoverageTest {
             "initLogger", "isMining", "logDebug", "logError", "logInfo", "logWarning", "moneroVersion", "openWalletJ",
             "queryWalletDeviceJ", "recoveryWalletJ", "resolveOpenAlias", "setDaemonAddressJ", "setLogLevel", "setProxy(manager)",
             "startMining", "stopMining", "verifyWalletPassword", "walletExists", "pbkdf2HmacSha256J", "abortJ",
-            "getBytesReceived", "abortDaemonRequests"
+            "getBytesReceived", "abortDaemonRequests", "setSubaddressLookahead"
         )
     }
 }

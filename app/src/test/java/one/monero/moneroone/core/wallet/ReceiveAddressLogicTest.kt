@@ -1,5 +1,6 @@
 package one.monero.moneroone.core.wallet
 
+import io.horizontalsystems.monerokit.WalletService
 import io.horizontalsystems.monerokit.data.Subaddress
 import io.horizontalsystems.monerokit.model.TransactionInfo
 import java.math.BigInteger
@@ -43,6 +44,11 @@ class ReceiveAddressLogicTest {
         assertNotNull(ReceiveAddressLogic.creationWarning(list))
         assertNull(ReceiveAddressLogic.creationWarning(rows(listOf(0, 149))))
         assertNotNull(ReceiveAddressLogic.creationWarning(rows(listOf(0, 150))))
+    }
+    // A restore from the seed scans the kit's lookahead minus 1 indices past the last used subaddress.
+    @Test fun `the limit on unused addresses in a row stays inside the lookahead the kit sets`() {
+        assertTrue(ReceiveAddressLogic.STOP_THRESHOLD < WalletService.LOOKAHEAD_SUBADDRESSES)
+        assertEquals(200, WalletService.LOOKAHEAD_SUBADDRESSES)
     }
     @Test fun `search finds a number with or without the hash, and names and addresses ignoring case and accents`() {
         val list = rows(listOf(0, 5, 12), labels = mapOf(12 to "☕ Café"))
