@@ -1052,11 +1052,17 @@ class WalletViewModel(application: Application) : AndroidViewModel(application) 
     /**
      * Runs a seed passphrase derivation off Main. A failure (empty, too long,
      * words that do not decode) is shown as an invalid seed and gives null.
+     * So is any other throw: the kit's native code throws a RuntimeException
+     * for an error on its side, and that must not leave the add and stop the app.
      */
     private suspend fun <T> passphraseDerivation(derive: () -> T): T? = try {
         withContext(Dispatchers.Default) { derive() }
-    } catch (e: SeedPassphraseDerivation.FailedException) {
-        Timber.w("Passphrase derivation failed: ${e.failure}")
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        // Never the message: only the kind of failure goes to the log.
+        val failure = (e as? SeedPassphraseDerivation.FailedException)?.failure ?: e.javaClass.simpleName
+        Timber.w("Passphrase derivation failed: $failure")
         _walletState.update { it.copy(isInitializing = false, error = InvalidSeedException().message) }
         null
     }
