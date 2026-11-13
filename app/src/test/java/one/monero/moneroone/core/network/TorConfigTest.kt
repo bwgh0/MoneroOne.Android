@@ -159,6 +159,22 @@ class TorConfigTest {
         assertEquals(TOR_PENDING_PROXY, stopped.kitProxy)
         assertFalse(kitRouteIsStale(TOR_PENDING_PROXY, stopped))
     }
+    // R-B1: a payment link's kit is made with walletProxy. It closes once that proxy is stale, and only then.
+    @Test fun aKitMadeWithTheWalletProxyIsStaleOnlyOnceTheRouteLeavesIt() {
+        val tor = TorConfig(true, builtInPort = 9150)
+        for (route in listOf(TorConfig(), tor, TorConfig(true, mode = TorMode.Custom))) {
+            assertFalse("$route", kitRouteIsStale(route.walletProxy, route))
+        }
+        // Built-in Tor restarts: no direct path, and Tor may come back on the same port.
+        assertFalse(kitRouteIsStale(tor.walletProxy, tor.withBuiltInTor(port = null, stopped = false)))
+        // Tor stopped by itself: its old port is free for any app.
+        assertTrue(kitRouteIsStale(tor.walletProxy, tor.withBuiltInTor(port = null, stopped = true)))
+        // Use Tor turned on, or off, while the kit runs.
+        assertTrue(kitRouteIsStale(TorConfig().walletProxy, TorConfig(true)))
+        assertTrue(kitRouteIsStale(tor.walletProxy, TorConfig()))
+        // While built-in Tor waits there is no wallet proxy: no such kit is made then.
+        assertTrue(runCatching { TorConfig(true).walletProxy }.isFailure)
+    }
     @Test fun aStoppedBuiltInTorGivesNoPortAndNoDirectRoute() {
         // Also when tor's last state still names its port.
         val stopped = TorConfig(true).withBuiltInTor(port = 9150, stopped = true)

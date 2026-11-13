@@ -16,6 +16,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -25,6 +26,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import one.monero.moneroone.core.network.TorNetwork
 import one.monero.moneroone.core.network.isOnionNode
+import one.monero.moneroone.core.network.kitRouteIsStale
 import one.monero.moneroone.core.node.NodeCredentialStore
 import one.monero.moneroone.core.wallet.DefaultNodes
 import one.monero.moneroone.core.wallet.WalletFilePasswordException
@@ -53,6 +55,8 @@ class EnvelopeWallet private constructor(
     /** Where this open's scan must start: the link's restore height, or lower for a rescan. */
     val restoreHeight: Long,
     private val kit: MoneroKit,
+    /** The proxy this kit was made with ("" is direct). The kit is stale once the route leaves it ([kitRouteIsStale]). */
+    private val proxy: String,
     /** The main wallet's kit that this envelope stopped last, at the open or in [startKit]: [close] starts it again. */
     @Volatile private var pausedMain: MoneroKit?
 ) {
@@ -64,6 +68,8 @@ class EnvelopeWallet private constructor(
     /** Records the scan's start once it begins ([startKit]); cancelled on [close]. */
     private var scanMark: Job? = null
 
+    /** Closes this envelope once the route leaves its proxy ([startKit]); cancelled on [close]. */
+    private var routeWatch: Job? = null
 
     /**
      * Waits for the first full sync (or a failure). Returns what the envelope
@@ -71,7 +77,9 @@ class EnvelopeWallet private constructor(
      */
     suspend fun awaitSnapshot(timeoutMs: Long = SYNC_TIMEOUT_MS): EnvelopeSnapshot? {
         val state = withTimeoutOrNull(timeoutMs) {
-            kit.syncStateFlow.first { it is SyncState.Synced || it is SyncState.NotSynced && it.error !is MoneroKit.SyncError.NotStarted }
+            // A route that left this kit's proxy ends the wait at once: the envelope closes then ([startKit]).
+            kit.syncStateFlow.combine(TorNetwork.config) { sync, route -> sync.takeUnless { kitRouteIsStale(proxy, route) } }
+                .first { it == null || it is SyncState.Synced || it is SyncState.NotSynced && it.error !is MoneroKit.SyncError.NotStarted }
         }
         if (state !is SyncState.Synced) {
             // The kit keeps only the message of what failed: log it, with the state, for the bug report.
@@ -168,6 +176,7 @@ class EnvelopeWallet private constructor(
         if (closed) return
         closed = true
         scanMark?.cancel()
+        routeWatch?.cancel()
         withContext(NonCancellable) {
             runtimeLock.withLock {
                 withContext(Dispatchers.IO) {
@@ -276,8 +285,11 @@ class EnvelopeWallet private constructor(
                         requireVerifiedTls = DefaultNodes.requiresVerifiedTls(app, NodeCredentialStore.splitInline(node).first)
                     )
                 }
+                // As for the main wallet's kit: each start and each try again gives up once the route is no
+                // longer the one this kit was made for. It never goes another way.
+                kit.startAllowed = { !kitRouteIsStale(proxy, runCatching { TorNetwork.route }.getOrNull()) }
                 val paused = pauseMain()
-                val envelope = EnvelopeWallet(app, link.id, restoreHeight, kit, paused)
+                val envelope = EnvelopeWallet(app, link.id, restoreHeight, kit, proxy, paused)
                 current = envelope
                 envelope.startKit()
                 envelope
@@ -316,6 +328,13 @@ class EnvelopeWallet private constructor(
         scanMark = scope.launch {
             kit.syncStateFlow.first { it is SyncState.Syncing || it is SyncState.Synced }
             if (!closed) withContext(Dispatchers.IO) { EnvelopeFiles.markScanned(app, id, restoreHeight) }
+        }
+        // Built-in Tor stopped by itself, or the route moved, while this envelope is open: the running kit
+        // would dial its old proxy (tor's old port, where another app can listen) until it closes. Close it now.
+        routeWatch = scope.launch {
+            TorNetwork.config.first { kitRouteIsStale(proxy, it) }
+            Timber.w("PaymentLinks: the route left the envelope's proxy: closing the envelope")
+            close()
         }
         // A resume can start the main kit again between its stop and this start; then this kit waits for
         // the running slot. Stopping the main kit hands the slot over (KitManager promotes the waiting kit).
