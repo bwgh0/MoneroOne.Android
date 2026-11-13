@@ -334,8 +334,8 @@ class SeedPassphraseAppTest {
     /**
      * H7: Remove All knows the ids of the rows that decode. A row that does
      * not decode (a newer build's row, or damage) has no id here, and its
-     * seed stayed in the store. Remove All now removes every wallet's keys,
-     * and nothing else of the store.
+     * seed stayed in the store. Remove All now removes every wallet's keys
+     * and the legacy single-wallet keys (R-C6), and nothing else of the store.
      */
     @Test
     fun `Remove All removes the seed of a wallet whose row is not known (H7)`() {
@@ -350,11 +350,15 @@ class SeedPassphraseAppTest {
             "node.node.example.com:18089.username" to "user",
             "contacts.v1" to "[]",
             "paymentlinks.sent.v1" to "[]",
-            "wallet_store.cached_addresses_checked" to "1",
+            "wallet_store.cached_addresses_checked" to "1"
+        )
+        prefs.edit().apply { others.forEach { (key, value) -> putString(key, value) } }.putInt("pin_fail_count", 2).apply()
+        // R-C6: the legacy single-wallet keys of an incomplete set that the migration kept (no seed type here).
+        val legacy = mapOf(
             WalletSecrets.LEGACY_SEED_WORDS to "legacy words",
             WalletSecrets.LEGACY_PIN_HASH to "legacy hash"
         )
-        prefs.edit().apply { others.forEach { (key, value) -> putString(key, value) } }.putInt("pin_fail_count", 2).apply()
+        prefs.edit().apply { legacy.forEach { (key, value) -> putString(key, value) } }.apply()
 
         // Remove All, as the app runs it: the rows it knows, then the sweep.
         secrets.deleteWalletSecrets("known")
@@ -365,6 +369,9 @@ class SeedPassphraseAppTest {
         assertNull(secrets.loadDisplaySeed("unknown"))
         assertNull(secrets.pinHash("unknown"))
         assertFalse(secrets.hasSeed("known"))
+        assertNull(prefs.getString(WalletSecrets.LEGACY_SEED_WORDS, null))
+        assertNull(prefs.getString(WalletSecrets.LEGACY_SEED_TYPE, null))
+        assertNull(prefs.getString(WalletSecrets.LEGACY_PIN_HASH, null))
         assertEquals(others.keys + "pin_fail_count", prefs.all.keys)
         others.forEach { (key, value) -> assertEquals(value, prefs.getString(key, null)) }
         assertEquals(2, prefs.getInt("pin_fail_count", 0))

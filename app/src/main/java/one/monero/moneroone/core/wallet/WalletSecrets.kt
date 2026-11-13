@@ -117,10 +117,14 @@ class WalletSecrets(private val prefs: SharedPreferences) {
     /**
      * Remove All: the secrets of every wallet, also of a wallet whose row no
      * longer decodes (its id is not known, so [deleteWalletSecrets] cannot
-     * name its keys). Only `wallet.<id>.` keys go: the store's other values
-     * (node logins, contacts, payment links, PIN counters) have their own wipes.
+     * name its keys), and the legacy single-wallet keys ([wipeLegacySecrets]):
+     * the migration keeps an incomplete legacy set, which can hold a seed.
+     * Only these keys go: the store's other values (node logins, contacts,
+     * payment links, PIN counters) have their own wipes.
      */
     fun deleteAllWalletSecrets() {
+        // First, in its own write: a store that cannot list its keys below must not keep them.
+        wipeLegacySecrets()
         val edit = prefs.edit()
         prefs.all.keys.filter { it.startsWith("wallet.") }.forEach { edit.remove(it) }
         edit.apply()
