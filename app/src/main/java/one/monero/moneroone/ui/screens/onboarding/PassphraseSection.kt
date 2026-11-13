@@ -137,16 +137,19 @@ internal fun passphraseError(passphrase: String, confirmation: String?): String?
 
 /**
  * Create's Continue: without a passphrase, always. With one: typed twice the
- * same, under the cap (iOS canContinueSeedType).
+ * same, under the cap (iOS canContinueSeedType), and with no character that
+ * nobody can see (the field drops them; this is the guard behind it).
  */
 internal fun canUsePassphrase(passphrase: String, confirmation: String?): Boolean =
     passphrase.isNotEmpty() && !SeedPassphraseDerivation.isTooLong(passphrase) &&
+        passphrase == SeedPassphraseDerivation.withoutControlCharacters(passphrase) &&
         (confirmation == null || confirmation == passphrase)
 
 /**
  * One passphrase field: the shared 54 field, hidden by default. A password
  * keyboard: no suggestions, no autocorrect and nothing learned, so the typed
- * bytes stay as typed.
+ * bytes stay as typed. A paste can carry a line break or a tab that nobody
+ * sees in the field: those never go up (iOS PassphraseField).
  */
 @Composable
 private fun PassphraseField(
@@ -160,7 +163,7 @@ private fun PassphraseField(
 ) {
     MoneroTextField(
         value = value,
-        onValueChange = onValueChange,
+        onValueChange = { onValueChange(SeedPassphraseDerivation.withoutControlCharacters(it)) },
         modifier = Modifier
             .fillMaxWidth()
             .semantics { contentDescription = label },

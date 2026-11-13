@@ -101,6 +101,74 @@ class SeedPassphraseAppTest {
         assertEquals(Failure.INVALID, failureOf { SeedPassphraseDerivation.create(trezorWords, "password") })
     }
 
+    // --- Characters that nobody can see (DA7) ---------------------------------
+
+    /**
+     * What the passphrase field passes on (the iOS vectors of
+     * testAPassphraseLosesOnlyTheCharactersNobodyCanSee): no control
+     * character (Unicode category Cc), no U+2028, no U+2029. Every other
+     * character stays, and nothing is trimmed.
+     */
+    @Test
+    fun `a passphrase loses only the characters nobody can see (DA7)`() {
+        val clean = SeedPassphraseDerivation::withoutControlCharacters
+        assertEquals("a", clean("a\n"))
+        assertEquals("a", clean("a\r\n"))
+        assertEquals("a b", clean("a b"))
+        assertEquals("abc", clean("\ta b c"))
+        // Each of the 65 Cc characters: U+0000 to U+001F, U+007F to U+009F.
+        val controls = (0x00..0x1F) + (0x7F..0x9F)
+        assertEquals(65, controls.size)
+        for (control in controls) {
+            assertEquals("U+%04X".format(control), "ab", clean("a${control.toChar()}b"))
+        }
+
+        val kept = listOf(
+            "correct horse", " a ", "a  b", "a b　c", "café 密碼", "é",
+            "👩‍💻", "a​b", "﻿a", "~!@#\$%^&*()_+{}|:\"<>?`-=[]\\;',./", ""
+        )
+        for (passphrase in kept) {
+            assertEquals(passphrase.map { it.code }, clean(passphrase).map { it.code })
+        }
+    }
+
+    /**
+     * The whole of Unicode: the function drops a code point when, and only
+     * when, its general category is Cc or it is U+2028 or U+2029. This is the
+     * rule iOS states (generalCategory == .control, plus the two separators).
+     */
+    @Test
+    fun `the dropped set is Unicode category Cc plus the two separators (DA7)`() {
+        var dropped = 0
+        for (codePoint in 0..Character.MAX_CODE_POINT) {
+            val text = String(Character.toChars(codePoint))
+            val hidden = Character.getType(codePoint) == Character.CONTROL.toInt() || codePoint == 0x2028 || codePoint == 0x2029
+            val cleaned = SeedPassphraseDerivation.withoutControlCharacters("a${text}b")
+            assertEquals("U+%04X".format(codePoint), if (hidden) "ab" else "a${text}b", cleaned)
+            if (hidden) dropped++
+        }
+        assertEquals(67, dropped)
+    }
+
+    /** The last guard behind the field: no new wallet gets a passphrase that the user cannot type again. */
+    @Test
+    fun `create refuses a passphrase with a hidden character (DA7)`() {
+        for (hidden in listOf("a\n", "a\r\n", "\ta", "a b", "a ", "a\u0000", "a\u007F", "a\u0085")) {
+            val units = hidden.map { it.code }.toString()
+            assertEquals(units, Failure.INVALID, failureOf { SeedPassphraseDerivation.create(bip39, hidden) })
+            assertEquals(units, Failure.INVALID, failureOf { SeedPassphraseDerivation.create(en1, hidden) })
+        }
+        assertNull(failureOf { SeedPassphraseDerivation.create(bip39, " correct horse ") })
+    }
+
+    /** Restore refuses nothing here: another wallet could have made such a passphrase, and it must still open its wallet. */
+    @Test
+    fun `restore takes a passphrase with a hidden character (DA7)`() {
+        val plain = SeedPassphraseDerivation.restore(bip39, "ab")
+        val withTab = SeedPassphraseDerivation.restore(bip39, "a\tb")
+        assertNotEquals("The tab is part of the passphrase", plain.words, withTab.words)
+    }
+
     // --- Must-not-break items -------------------------------------------------
 
     @Test

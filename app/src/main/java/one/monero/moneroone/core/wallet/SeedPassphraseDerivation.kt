@@ -81,6 +81,17 @@ object SeedPassphraseDerivation {
     fun isTooLong(passphrase: String): Boolean = SeedPassphrase.isTooLong(passphrase)
 
     /**
+     * [passphrase] without the characters that nobody can see or type again:
+     * the control characters (Unicode category Cc: U+0000 to U+001F and
+     * U+007F to U+009F, so line breaks and tabs) and the line and paragraph
+     * separators U+2028 and U+2029. A paste can carry them. Spaces and every
+     * other character stay; nothing is trimmed. The passphrase field passes
+     * each entry through this (iOS withoutControlCharacters).
+     */
+    fun withoutControlCharacters(passphrase: String): String =
+        passphrase.filterNot { it.isISOControl() || it == ' ' || it == ' ' }
+
+    /**
      * The wallet that [words] with [passphrase] open. [words] are cells or
      * stored words the validator accepts (Valid, or Encrypted for an
      * encrypted Polyseed). Slow (cn_slow_hash or PBKDF2): call off Main.
@@ -139,6 +150,9 @@ object SeedPassphraseDerivation {
      */
     fun create(words: List<String>, passphrase: String): Created {
         check(passphrase)
+        // The last guard behind the field. Only here: a restore must take
+        // each passphrase that another wallet could have made.
+        if (passphrase != withoutControlCharacters(passphrase)) fail()
         return when (words.size) {
             SeedFormat.POLYSEED.wordCount -> {
                 val plain = SeedPhraseValidator.validate(SeedFormat.POLYSEED, words) as? Verdict.Valid ?: fail()

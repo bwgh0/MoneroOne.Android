@@ -48,6 +48,20 @@ class PassphraseSectionTest {
     }
 
     @Test
+    fun `continue stays off for a passphrase with a character nobody can see (DA7)`() {
+        // The field drops these; this is the guard behind it.
+        assertFalse(canUsePassphrase("a\tb", "a\tb"))
+        assertFalse(canUsePassphrase("a\n", "a\n"))
+        assertFalse(canUsePassphrase("a\r\n", "a\r\n"))
+        assertFalse(canUsePassphrase("a ", "a "))
+        assertFalse(canUsePassphrase("a\u0085", "a\u0085"))
+        // Spaces are part of a passphrase.
+        assertTrue(canUsePassphrase("a b", "a b"))
+        assertTrue(canUsePassphrase(" a ", " a "))
+        assertTrue(canUsePassphrase("a b", "a b"))
+    }
+
+    @Test
     fun `create keeps the switch and both fields across a rebuild and wipes them at the end`() {
         // The flow's nav entry owns the store; a rotation or theme change keeps it.
         val store = ViewModelStore()
