@@ -6,6 +6,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import io.horizontalsystems.monerokit.SignedTransaction
 import io.horizontalsystems.monerokit.SyncState
+import io.horizontalsystems.monerokit.TransactionNotSentException
 import io.horizontalsystems.monerokit.TransactionRejectedException
 import io.horizontalsystems.monerokit.model.TransactionInfo
 import kotlinx.coroutines.CancellationException
@@ -458,6 +459,12 @@ class PaymentLinksViewModel(application: Application) : AndroidViewModel(applica
                 // The node refused it: nothing went out.
                 unsent?.invoke()
                 Timber.w(e, "PaymentLinks: sweep refused")
+                SweepOutcome.Failed(e.message ?: "")
+            } catch (e: TransactionNotSentException) {
+                // The envelope closed after the record's save and before the broadcast: nothing went out, so the
+                // saved txid must not make the link read Claimed.
+                unsent?.invoke()
+                Timber.w(e, "PaymentLinks: sweep not broadcast: the envelope was closing")
                 SweepOutcome.Failed(e.message ?: "")
             } catch (e: Exception) {
                 // The broadcast may have gone out (a timeout, a lost connection): the saved txid stays ours, and a
