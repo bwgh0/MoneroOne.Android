@@ -89,10 +89,24 @@ class NodeBenchmarkLoginTlsTest {
         assertEquals("plain connections", 0, node.plain.get())
     }
 
+    // DI2 (iOS: a reply with Content-Length 9223372036854775807 crashed the login check). The check reads the
+    // status and the challenge, never the body: a wrong length costs at most the answer.
+    @Test fun aReplyWithAHugeOrNegativeContentLengthDoesNotBreakTheLoginCheck() {
+        listOf("9223372036854775807", "99999999999999999999", "-1", "-9223372036854775808", "abc").forEach { length ->
+            node.contentLength = length
+            val refused = probed(node.uri, NodeCredentials("wrong", "pw"))
+            assertTrue("$length: $refused", refused == NodeBenchmark.UNAUTHORIZED || refused == NodeBenchmark.UNREACHABLE)
+            val accepted = probed(node.uri, NodeCredentials(FakeTlsNode.USER, "pw"))
+            assertTrue("$length: $accepted", accepted >= 0 || accepted == NodeBenchmark.UNREACHABLE)
+        }
+    }
+
     private class FakeTlsNode : AutoCloseable {
         class Seen(val authorized: Boolean)
 
         val plain = AtomicInteger()
+        /** When set: the Content-Length of each reply, as a broken or hostile node sends it. */
+        @Volatile var contentLength: String? = null
         val requests: MutableList<Seen> = Collections.synchronizedList(mutableListOf())
         private val context = SSLContext.getInstance("TLS").apply {
             val store = KeyStore.getInstance("PKCS12")
@@ -132,10 +146,10 @@ class NodeBenchmarkLoginTlsTest {
                 val authorization = head.firstOrNull { it.startsWith("Authorization:", ignoreCase = true) }
                 requests += Seen(authorization != null)
                 val reply = if (authorization?.contains("username=\"$USER\"") == true) {
-                    "HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\n{}"
+                    "HTTP/1.1 200 OK\r\nContent-Length: ${contentLength ?: "2"}\r\n\r\n{}"
                 } else {
                     "HTTP/1.1 401 Unauthorized\r\nWWW-Authenticate: Digest qop=\"auth\",algorithm=MD5," +
-                        "realm=\"monero-rpc\",nonce=\"abc123\",stale=false\r\nContent-Length: 0\r\n\r\n"
+                        "realm=\"monero-rpc\",nonce=\"abc123\",stale=false\r\nContent-Length: ${contentLength ?: "0"}\r\n\r\n"
                 }
                 output.write(reply.toByteArray(Charsets.ISO_8859_1))
                 output.flush()
