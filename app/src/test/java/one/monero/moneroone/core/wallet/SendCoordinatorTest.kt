@@ -115,11 +115,20 @@ class SendCoordinatorTest {
 
     @Test
     fun `a payment of several transactions that sent a part says so`() {
-        val partial = PartialBroadcastException("Send Transaction failed: no connection to daemon.")
+        // The kit throws it only when the node refused the rest (iOS R-IE8).
+        val partial = PartialBroadcastException("Send Transaction failed: transaction <cd> was rejected by daemon with status: Failed. Reason: fee too low")
         assertTrue(SendOutcome.partlySent(partial))
         // It keeps every rule of an unknown outcome: no "failed", no second send of the same payment.
         assertTrue(SendOutcome.mayHaveGoneOut(partial))
-        assertFalse(SendOutcome.partlySent(BroadcastOutcomeUnknownException("Send Transaction failed: no connection to daemon.")))
+        // A part went out and the reply for the rest was lost, or the rest hit a double spend: the kit throws a
+        // plain unknown outcome, so the screen shows the status-unknown text, still with no retry.
+        for (lost in listOf(
+            "Send Transaction failed: no connection to daemon.",
+            "Send Transaction failed: transaction <cd> was rejected by daemon with status: Failed. Reason: double spend"
+        )) {
+            assertFalse(SendOutcome.partlySent(BroadcastOutcomeUnknownException(lost)))
+            assertTrue(SendOutcome.mayHaveGoneOut(BroadcastOutcomeUnknownException(lost)))
+        }
         assertFalse(SendOutcome.partlySent(TransactionRejectedException("Send Transaction failed: transaction <ab> was rejected by daemon with status: Failed. Reason: double spend")))
         assertFalse(SendOutcome.partlySent(IllegalStateException("Send Transaction failed: daemon is busy. Please try again later.")))
 

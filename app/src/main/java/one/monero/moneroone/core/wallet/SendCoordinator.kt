@@ -93,8 +93,9 @@ object SendOutcome {
     }
 
     /**
-     * True when the failed broadcast [e] sent a part of a payment of several transactions: that part is on
-     * the network for sure. The screen says so, since "it may have gone through" would be too weak.
+     * True when the failed broadcast [e] sent a part of a payment of several transactions and the node refused
+     * the rest: that part is on the network for sure. The screen says so, since "it may have gone through"
+     * would be too weak. After a lost reply for the rest, the kit throws a plain unknown outcome (iOS R-IE8).
      */
     fun partlySent(e: Throwable): Boolean = e is PartialBroadcastException
 }
