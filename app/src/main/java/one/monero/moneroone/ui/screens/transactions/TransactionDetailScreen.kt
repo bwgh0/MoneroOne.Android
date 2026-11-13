@@ -30,6 +30,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import one.monero.moneroone.core.locale.tr
+import one.monero.moneroone.core.network.TorNetwork
 import one.monero.moneroone.core.util.SeedClipboard
 import one.monero.moneroone.core.wallet.*
 import one.monero.moneroone.data.util.MoneyFormat
@@ -63,6 +64,7 @@ fun TransactionDetailScreen(walletViewModel: WalletViewModel, txId: String, onBa
     var keyUnavailable by remember(wallet?.id, txId) { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val toThisWallet = sendName == SendName.ToThisWallet
+    val torRoute by TorNetwork.config.collectAsState()
     val fields = transaction?.let {
         TransactionHistoryLogic.details(it, rows,
             DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(it.timestamp * 1000)),
@@ -93,7 +95,10 @@ fun TransactionDetailScreen(walletViewModel: WalletViewModel, txId: String, onBa
         onAddToContacts = newContactDestination?.let { destination -> { addingContact = destination } },
         linkRow = link?.let { { PaymentLinkTransactionRow(it) } },
         onCopyAll = { copy(fields) },
-        onExplorer = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://xmrchain.net/tx/$txId"))) },
+        // The browser is outside the app's Tor route: no explorer row with Use Tor on.
+        onExplorer = if (TransactionHistoryLogic.offersExplorer(torRoute)) {
+            { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://xmrchain.net/tx/$txId"))) }
+        } else null,
         keyLoading = keyLoading, keyUnavailable = keyUnavailable,
         onShowKey = {
             val id = wallet?.id
@@ -117,7 +122,7 @@ fun TransactionDetailScreen(walletViewModel: WalletViewModel, txId: String, onBa
 @Composable
 internal fun TransactionDetailsContent(
     transaction: TransactionInfo?, fields: List<TransactionDetailField>, onBack: () -> Unit,
-    onCopy: (TransactionDetailField) -> Unit, onCopyAll: () -> Unit, onExplorer: () -> Unit,
+    onCopy: (TransactionDetailField) -> Unit, onCopyAll: () -> Unit, onExplorer: (() -> Unit)?,
     keyLoading: Boolean, keyUnavailable: Boolean, onShowKey: () -> Unit,
     title: String? = null, linkRow: (@Composable () -> Unit)? = null,
     onAddToContacts: (() -> Unit)? = null
@@ -200,7 +205,7 @@ internal fun TransactionDetailsContent(
                     Text(tr("Copy All Details"))
                 }
             }
-            TextButton(onClick = onExplorer, modifier = Modifier.fillMaxWidth()) {
+            if (onExplorer != null) TextButton(onClick = onExplorer, modifier = Modifier.fillMaxWidth()) {
                 Icon(Icons.AutoMirrored.Filled.OpenInNew, null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
                 Text(tr("View in Block Explorer"))

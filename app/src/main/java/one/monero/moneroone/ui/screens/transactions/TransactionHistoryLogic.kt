@@ -4,6 +4,7 @@ import one.monero.moneroone.core.contacts.Contact
 import one.monero.moneroone.core.contacts.Contacts
 import io.horizontalsystems.monerokit.model.TransactionInfo
 import one.monero.moneroone.core.locale.tr
+import one.monero.moneroone.core.network.TorConfig
 import one.monero.moneroone.core.wallet.ReceiveAddressLogic
 import one.monero.moneroone.core.wallet.ReceiveAddressRow
 import one.monero.moneroone.core.wallet.SendName
@@ -17,6 +18,13 @@ data class FiatTotals(val received: BigDecimal, val sent: BigDecimal)
 data class TransactionDetailField(val label: String, val value: String, val secret: Boolean = false)
 
 object TransactionHistoryLogic {
+    /**
+     * "View in Block Explorer" opens the browser, and the browser does not use the app's Tor route: the
+     * explorer would get the user's IP address together with the transaction ID. With Use Tor on (built-in
+     * Tor or a SOCKS proxy) the row is not offered. The Transaction ID row and its copy button stay.
+     */
+    fun offersExplorer(route: TorConfig): Boolean = !route.enabled
+
     /**
      * Lazy list keys for transaction rows, one per row and all different.
      * wallet2 can list one transaction more than once (an incoming one paid

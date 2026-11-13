@@ -2,6 +2,8 @@ package one.monero.moneroone.ui.screens.transactions
 
 import io.horizontalsystems.monerokit.model.TransactionInfo
 import io.horizontalsystems.monerokit.model.Transfer
+import one.monero.moneroone.core.network.TorConfig
+import one.monero.moneroone.core.network.TorMode
 import one.monero.moneroone.core.wallet.ReceiveAddressLogic
 import io.horizontalsystems.monerokit.data.Subaddress
 import java.math.BigInteger
@@ -116,4 +118,19 @@ class TransactionHistoryLogicTest {
         assertEquals(BigInteger.valueOf(8_010_000_000_000), TransactionHistoryLogic.totals(listOf(sent)).sent)
         assertEquals(0, TransactionHistoryLogic.fiatTotals(listOf(sent)) { 1.0 }!!.sent.compareTo(java.math.BigDecimal("8.01")))
     }
+
+    // DI6: the browser does not use the app's Tor route.
+    @Test fun `the block explorer is offered only with Tor off`() {
+        assertTrue(TransactionHistoryLogic.offersExplorer(TorConfig(enabled = false)))
+        // Built-in Tor: ready, and while it starts.
+        assertFalse(TransactionHistoryLogic.offersExplorer(TorConfig(enabled = true, mode = TorMode.BuiltIn, builtInPort = 9150)))
+        assertFalse(TransactionHistoryLogic.offersExplorer(TorConfig(enabled = true, mode = TorMode.BuiltIn)))
+        // The SOCKS setting (Orbot).
+        assertFalse(TransactionHistoryLogic.offersExplorer(TorConfig(enabled = true, mode = TorMode.Custom)))
+    }
+    @Test fun `a saved SOCKS address with Tor off still offers the block explorer`() =
+        assertTrue(TransactionHistoryLogic.offersExplorer(TorConfig(enabled = false, mode = TorMode.Custom, address = "localhost:9050")))
+    @Test fun `the transaction ID stays in the details with Tor on`() =
+        assertTrue(TransactionHistoryLogic.details(tx(), emptyList(), "date", null, null, null)
+            .any { it.label == "Transaction ID" && it.value == tx().hash })
 }
