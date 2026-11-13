@@ -1579,6 +1579,8 @@ class WalletViewModel(application: Application) : AndroidViewModel(application) 
             }
         }
         secrets.deleteWalletSecrets(id)
+        // Its last balance and its recent incoming transaction IDs (a plain preferences file).
+        MoneyArrivesStore.get(context).forget(id)
         store.removeWallet(id)
         // Its rows elsewhere go back to "Sent" and "Received".
         SendNameStore.get(context).removeWallet(id)
@@ -1709,6 +1711,12 @@ class WalletViewModel(application: Application) : AndroidViewModel(application) 
                 _isLocked.value = true
                 _walletSessionId.value += 1
                 _walletState.value = WalletState(hasWallet = false)
+
+                // Money arrives holds each wallet's last balance and recent incoming transaction IDs. After
+                // the reset: the Wallet screen saves them for the open wallet, and none is open now.
+                MoneyArrivesStore.get(context).wipe()
+                // The last shared QR image holds a receive address.
+                withContext(Dispatchers.IO) { File(context.cacheDir, "shared").deleteRecursively() }
             } catch (e: Exception) {
                 Timber.e(e, "Failed to remove wallets")
                 _walletState.update { it.copy(error = e.message) }

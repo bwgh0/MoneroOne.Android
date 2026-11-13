@@ -190,7 +190,7 @@ class HeroHold {
 }
 
 /** The per-wallet Money arrives state: the baseline, "made in this app" and "first payment shown". */
-class MoneyArrivesStore private constructor(private val prefs: SharedPreferences) {
+class MoneyArrivesStore internal constructor(private val prefs: SharedPreferences) {
 
     fun baseline(walletId: String): ArrivalBaseline? {
         if (!prefs.contains(heightKey(walletId))) return null
@@ -227,11 +227,17 @@ class MoneyArrivesStore private constructor(private val prefs: SharedPreferences
 
     fun firstPaymentShown(walletId: String): Boolean = prefs.getBoolean(firstKey(walletId), false)
 
+    /** A deleted wallet: its last balance and its recent incoming transaction IDs go with it. */
     fun forget(walletId: String) {
         prefs.edit()
             .remove(heightKey(walletId)).remove(recentKey(walletId)).remove(balanceKey(walletId))
             .remove(createdKey(walletId)).remove(firstKey(walletId))
             .apply()
+    }
+
+    /** Remove All: every wallet's values, also those of a wallet an older build deleted. */
+    fun wipe() {
+        prefs.edit().clear().apply()
     }
 
     private fun heightKey(id: String) = "height_$id"
