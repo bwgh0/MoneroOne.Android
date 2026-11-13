@@ -94,6 +94,9 @@ object WalletCacheIds {
         "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
     )
 
+    /** The kit's aside folder of a wallet whose keys file was empty: `<id>.empty-keys`, `<id>.empty-keys-2` and up. */
+    private val EMPTY_KEYS_ASIDE = Regex("""\.empty-keys(-\d+)?$""")
+
     /** True when [name] has the shape of a wallet cache id we manage. */
     fun isCacheIdShaped(name: String): Boolean =
         HEX_32.matches(name) || LEGACY_UUID.matches(name)
@@ -103,9 +106,12 @@ object WalletCacheIds {
      * Wallet files are `<id>`, `<id>.keys`, `<id>.address.txt`, plus the
      * `<id>.unportable` marker wallet2 drops next to the cache on store(),
      * and the kit's `<id>.rekey-backup` folder (the copies of a wallet-file
-     * password change that did not finish; `.partial` while it is copied).
+     * password change that did not finish; `.partial` while it is copied)
+     * and `<id>.empty-keys[-N]` folders (the files that a start set aside
+     * when the keys file was empty).
      */
     fun cacheBaseName(fileName: String): String = fileName
+        .replace(EMPTY_KEYS_ASIDE, "")
         .removeSuffix(".address.txt")
         .removeSuffix(".keys")
         .removeSuffix(".unportable")

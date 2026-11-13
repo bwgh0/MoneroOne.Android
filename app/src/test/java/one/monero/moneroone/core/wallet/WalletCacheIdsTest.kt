@@ -211,6 +211,19 @@ class WalletCacheIdsTest {
         assertEquals("abc123.partial", WalletCacheIds.cacheBaseName("abc123.partial"))
     }
 
+    // A full wipe finds the files that a start set aside for an empty keys file by these names.
+    @Test
+    fun `cacheBaseName strips the empty keys aside folder names`() {
+        val id = "0123456789abcdef0123456789abcdef"
+        assertEquals(id, WalletCacheIds.cacheBaseName("$id.empty-keys"))
+        assertEquals(id, WalletCacheIds.cacheBaseName("$id.empty-keys-2"))
+        assertEquals(id, WalletCacheIds.cacheBaseName("$id.empty-keys-100"))
+        assertTrue(WalletCacheIds.isCacheIdShaped(WalletCacheIds.cacheBaseName("$id.empty-keys-2")))
+        // Only the whole suffix goes.
+        assertEquals("$id.empty-keys-x", WalletCacheIds.cacheBaseName("$id.empty-keys-x"))
+        assertEquals("$id.empty-keys.partial", WalletCacheIds.cacheBaseName("$id.empty-keys.partial"))
+    }
+
     // --- Shape matching ------------------------------------------------------
 
     @Test
