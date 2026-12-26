@@ -121,6 +121,14 @@ object WhatsNewNotes {
         )
     )
 
+    /**
+     * Releases that ship with no notes of their own (hotfixes): they show the entry before them.
+     * Every other release needs an entry above. WhatsNewReleaseGateTest and scripts/release.sh
+     * refuse a version that is in neither list. One version per item, written as in `entries`.
+     */
+    val hotfixes: List<NotesVersion> = listOf(
+    )
+
     /** The newest entry at or below [app], or null when none is. */
     fun newest(app: NotesVersion?, entries: List<WhatsNewEntry> = this.entries): WhatsNewEntry? =
         app?.let { version -> entries.filter { it.version <= version }.maxByOrNull { it.version } }

@@ -42,6 +42,19 @@ if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
   exit 1
 fi
 
+# A release needs What's New notes, or a place on the hotfix list (both in NOTES, as
+# NotesVersion(major, minor[, patch])). WhatsNewReleaseGateTest checks the same in CI.
+NOTES=app/src/main/java/one/monero/moneroone/core/whatsnew/WhatsNew.kt
+IFS=. read -r MAJOR MINOR PATCH _ <<< "${VERSION%%-*}"
+WANT="${MAJOR}.${MINOR:-0}.${PATCH:-0}"
+LISTED=$(grep -oE 'NotesVersion\([0-9]+, [0-9]+(, [0-9]+)?\)' "$NOTES" \
+  | sed -E 's/NotesVersion\(([0-9]+), ([0-9]+)\)/\1.\2.0/; s/NotesVersion\(([0-9]+), ([0-9]+), ([0-9]+)\)/\1.\2.\3/' || true)
+if ! grep -qx "$WANT" <<< "$LISTED"; then
+  echo "Error: version $VERSION has no What's New entry in $NOTES"
+  echo "Add its notes to WhatsNewNotes.entries, or add it to WhatsNewNotes.hotfixes when it ships with none"
+  exit 1
+fi
+
 echo "Creating release: $TAG (version $VERSION, build $BUILD)"
 echo ""
 
