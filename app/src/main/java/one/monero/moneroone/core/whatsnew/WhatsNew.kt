@@ -6,20 +6,32 @@ import one.monero.moneroone.BuildConfig
 import one.monero.moneroone.core.wallet.WalletStore
 import java.io.File
 
-/** A notes version, major.minor. Compares as numbers: 1.10 is above 1.9. */
-data class NotesVersion(val major: Int, val minor: Int) : Comparable<NotesVersion> {
+/**
+ * A notes version, major.minor.patch. Compares as numbers: 1.10 is above 1.9, and 1.1.2 is
+ * above 1.1.
+ */
+data class NotesVersion(val major: Int, val minor: Int, val patch: Int = 0) : Comparable<NotesVersion> {
     override fun compareTo(other: NotesVersion): Int =
-        compareValuesBy(this, other, { it.major }, { it.minor })
+        compareValuesBy(this, other, { it.major }, { it.minor }, { it.patch })
 
-    override fun toString(): String = "$major.$minor"
+    /** "1.1" for 1.1.0, the form older builds stored in prefs; "1.1.2" with a patch. */
+    override fun toString(): String = if (patch == 0) "$major.$minor" else "$major.$minor.$patch"
 
     companion object {
-        /** "1.1", "1.1.0" or "1.10.2-beta" gives the major.minor; anything else gives null. */
+        /**
+         * "1.1", "1.1.0" and "1.1.0-beta" give 1.1.0; "1.1.2" gives 1.1.2; "1.10.2-beta" gives
+         * 1.10.2. Anything else gives null.
+         */
         fun parse(text: String): NotesVersion? {
             val parts = text.trim().split('.')
             val major = parts.getOrNull(0)?.toIntOrNull() ?: return null
-            val minor = parts.getOrNull(1)?.takeWhile { it.isDigit() }?.toIntOrNull() ?: return null
-            return NotesVersion(major, minor)
+            val minorPart = parts.getOrNull(1) ?: return null
+            val minorDigits = minorPart.takeWhile { it.isDigit() }
+            val minor = minorDigits.toIntOrNull() ?: return null
+            // A suffix on the minor ("1.1-beta") ends the version there.
+            val patch = if (minorDigits.length < minorPart.length) 0
+                else parts.getOrNull(2)?.takeWhile { it.isDigit() }?.toIntOrNull() ?: 0
+            return NotesVersion(major, minor, patch)
         }
     }
 }
@@ -38,7 +50,7 @@ data class WhatsNewEntry(
 )
 
 object WhatsNewNotes {
-    /** Oldest first. Add an entry for each big update (major.minor). */
+    /** Oldest first. Add an entry for each release with notes (major.minor.patch). */
     val entries: List<WhatsNewEntry> = listOf(
         WhatsNewEntry(
             version = NotesVersion(1, 1),
@@ -83,7 +95,7 @@ object WhatsNewNotes {
         )
     )
 
-    /** The newest entry at or below [app] (major.minor), or null when none is. */
+    /** The newest entry at or below [app], or null when none is. */
     fun newest(app: NotesVersion?, entries: List<WhatsNewEntry> = this.entries): WhatsNewEntry? =
         app?.let { version -> entries.filter { it.version <= version }.maxByOrNull { it.version } }
 }

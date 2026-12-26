@@ -25,8 +25,43 @@ class WhatsNewGateTest {
         assertTrue(NotesVersion(1, 10) > NotesVersion(1, 9))
         assertTrue(NotesVersion(2, 0) > NotesVersion(1, 10))
         assertEquals(NotesVersion(1, 1), NotesVersion.parse("1.1.0"))
-        assertEquals(NotesVersion(1, 10), NotesVersion.parse("1.10.2-beta"))
+        assertEquals(NotesVersion(1, 10, 2), NotesVersion.parse("1.10.2-beta"))
         assertNull(NotesVersion.parse("one"))
+    }
+
+    @Test
+    fun `versions have a patch number`() {
+        // Older builds stored "1.1"; it still reads as 1.1.0.
+        for (text in listOf("1.1", "1.1.0", "1.1.0-beta", "1.1-beta")) {
+            assertEquals(text, NotesVersion(1, 1, 0), NotesVersion.parse(text))
+        }
+        assertEquals(NotesVersion(1, 1, 2), NotesVersion.parse("1.1.2"))
+        assertTrue(NotesVersion(1, 1, 2) > NotesVersion(1, 1))
+        assertTrue(NotesVersion(1, 1, 10) > NotesVersion(1, 1, 9))
+        assertTrue(NotesVersion(1, 2) > NotesVersion(1, 1, 9))
+        assertEquals("1.1", NotesVersion(1, 1, 0).toString())
+        assertEquals("1.1.2", NotesVersion(1, 1, 2).toString())
+    }
+
+    @Test
+    fun `a person who saw the 1_1 notes sees the 1_1_2 notes once`() {
+        val v112 = NotesVersion(1, 1, 2)
+        val patchNotes = listOf(entry(v11), entry(v112))
+        assertEquals(v11, gate("1.1.1", patchNotes).entry?.version)
+        // An older build stored the seen 1.1 notes as "1.1".
+        prefs.edit().putString(WhatsNewGate.SEEN_KEY, "1.1").apply()
+
+        val gate = gate("1.1.2", patchNotes)
+        gate.launched(hadWalletFiles = true)
+        assertEquals(v112, gate.entry?.version)
+        assertTrue(gate.isPending)
+        assertTrue(gate.bannerOnHome(start, otherBannerShowing = false))
+        gate.markSeen()
+        assertEquals("1.1.2", prefs.getString(WhatsNewGate.SEEN_KEY, null))
+        assertFalse(gate("1.1.2", patchNotes).isPending)
+        assertFalse(gate("1.1.2", patchNotes).bannerOnHome(start + day, otherBannerShowing = false))
+        // A later hotfix with no notes of its own shows nothing new.
+        assertFalse(gate("1.1.3", patchNotes).isPending)
     }
 
     @Test
