@@ -916,7 +916,7 @@ private fun WidgetsStill() {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
                         text = formatFiatAmount(WIDGET_SCENE_PRICE, symbol),
-                        style = MaterialTheme.typography.titleLarge.copy(fontFamily = MonoFamily),
+                        style = MaterialTheme.typography.titleLarge.copy(fontFeatureSettings = "tnum"),
                         fontWeight = FontWeight.Bold,
                         maxLines = 1
                     )
