@@ -225,7 +225,7 @@ class WhatsNewGateTest {
             listOf(WhatsNewGlyph.TOR, WhatsNewGlyph.PASSPHRASE, WhatsNewGlyph.WIDGETS),
             shipped?.highlights?.map { it.glyph }
         )
-        assertEquals(4, shipped?.improvements?.size)
+        assertEquals(3, shipped?.improvements?.size)
         val texts = shipped!!.highlights.flatMap { listOf(it.title, it.text) } + shipped.improvements
         texts.forEach { assertTrue(it, it in localizedStrings) }
     }

@@ -121,7 +121,6 @@
     <string name="l10n_adjust_to_explore_the_balance_and_activity_at_each_time_fc6ccd58" formatted="false">"Ajustez pour explorer le solde et l’activité à chaque instant. Revenez à « Maintenant » pour afficher le portefeuille actuel."</string>
     <string name="l10n_after_a_payment_arrives_receive_shows_a_new_address_old_579be71c" formatted="false">"Après la réception d’un paiement, Recevoir affiche une nouvelle adresse. Les anciennes restent valides."</string>
     <string name="l10n_after_an_address_receives_a_payment_receive_shows_a_new_6052e0da" formatted="false">"Après un paiement reçu sur une adresse, l’écran Recevoir affiche une nouvelle adresse inutilisée. Les anciennes adresses restent valides."</string>
-    <string name="l10n_after_the_update_enter_your_pin_once_to_turn_fingerprin_130287b0" formatted="false">"Après la mise à jour, saisissez votre code PIN une fois pour réactiver le déverrouillage par empreinte."</string>
     <string name="l10n_alert_type_bd47a0b1" formatted="false">"Type d’alerte"</string>
     <string name="l10n_alert_when_price_goes_f6934c4d" formatted="false">"Alerter quand le prix passe"</string>
     <string name="l10n_alerts_are_checked_every_15_minutes_and_trigger_at_most_51785a43" formatted="false">"Les alertes sont vérifiées toutes les 15 minutes et déclenchées au plus une fois par heure."</string>

@@ -121,7 +121,6 @@
     <string name="l10n_adjust_to_explore_the_balance_and_activity_at_each_time_fc6ccd58" formatted="false">"调整即可查看每个时间点的余额和活动。返回“现在”可显示当前钱包。"</string>
     <string name="l10n_after_a_payment_arrives_receive_shows_a_new_address_old_579be71c" formatted="false">"收到付款后，“收款”会显示新地址。旧地址仍然可用。"</string>
     <string name="l10n_after_an_address_receives_a_payment_receive_shows_a_new_6052e0da" formatted="false">"某个地址收到付款后，“收款”会显示一个未使用过的新地址。旧地址仍然有效。"</string>
-    <string name="l10n_after_the_update_enter_your_pin_once_to_turn_fingerprin_130287b0" formatted="false">"更新后，输入一次你的 PIN 码，即可重新打开指纹解锁。"</string>
     <string name="l10n_alert_type_bd47a0b1" formatted="false">"提醒类型"</string>
     <string name="l10n_alert_when_price_goes_f6934c4d" formatted="false">"提醒条件"</string>
     <string name="l10n_alerts_are_checked_every_15_minutes_and_trigger_at_most_51785a43" formatted="false">"每 15 分钟检查一次提醒，每小时最多触发一次。"</string>

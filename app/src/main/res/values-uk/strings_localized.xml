@@ -121,7 +121,6 @@
     <string name="l10n_adjust_to_explore_the_balance_and_activity_at_each_time_fc6ccd58" formatted="false">"Змінюйте значення, щоб переглянути баланс і активність у будь-який момент. Поверніться до «Зараз», щоб побачити поточний гаманець."</string>
     <string name="l10n_after_a_payment_arrives_receive_shows_a_new_address_old_579be71c" formatted="false">"Після надходження платежу на екрані «Отримати» з’явиться нова адреса. Старі адреси й далі працюють."</string>
     <string name="l10n_after_an_address_receives_a_payment_receive_shows_a_new_6052e0da" formatted="false">"Коли на адресу надійде платіж, на екрані «Отримати» з’явиться нова невикористана адреса. Старі адреси й надалі працюють."</string>
-    <string name="l10n_after_the_update_enter_your_pin_once_to_turn_fingerprin_130287b0" formatted="false">"Після оновлення один раз введіть PIN-код, щоб знову ввімкнути розблокування відбитком пальця."</string>
     <string name="l10n_alert_type_bd47a0b1" formatted="false">"Тип сповіщення"</string>
     <string name="l10n_alert_when_price_goes_f6934c4d" formatted="false">"Сповістити, коли ціна буде"</string>
     <string name="l10n_alerts_are_checked_every_15_minutes_and_trigger_at_most_51785a43" formatted="false">"Сповіщення перевіряються кожні 15 хвилин і спрацьовують не частіше ніж раз на годину."</string>

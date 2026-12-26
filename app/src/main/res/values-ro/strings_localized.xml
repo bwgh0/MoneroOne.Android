@@ -121,7 +121,6 @@
     <string name="l10n_adjust_to_explore_the_balance_and_activity_at_each_time_fc6ccd58" formatted="false">"Ajustează pentru a explora soldul și activitatea în fiecare moment. Revino la „Acum” pentru a afișa portofelul curent."</string>
     <string name="l10n_after_a_payment_arrives_receive_shows_a_new_address_old_579be71c" formatted="false">"După ce sosește o plată, Primește afișează o adresă nouă. Cele vechi funcționează în continuare."</string>
     <string name="l10n_after_an_address_receives_a_payment_receive_shows_a_new_6052e0da" formatted="false">"După ce o adresă primește o plată, ecranul Primește afișează o adresă nouă, nefolosită. Adresele vechi funcționează în continuare."</string>
-    <string name="l10n_after_the_update_enter_your_pin_once_to_turn_fingerprin_130287b0" formatted="false">"După actualizare, introdu PIN-ul o dată ca să activezi din nou deblocarea cu amprenta."</string>
     <string name="l10n_alert_type_bd47a0b1" formatted="false">"Tip de alertă"</string>
     <string name="l10n_alert_when_price_goes_f6934c4d" formatted="false">"Alertă când prețul trece"</string>
     <string name="l10n_alerts_are_checked_every_15_minutes_and_trigger_at_most_51785a43" formatted="false">"Alertele sunt verificate la fiecare 15 minute și se declanșează cel mult o dată pe oră."</string>

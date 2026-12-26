@@ -121,7 +121,6 @@
     <string name="l10n_adjust_to_explore_the_balance_and_activity_at_each_time_fc6ccd58" formatted="false">"Ajusta para explorar el saldo y la actividad en cada momento. Vuelve a “Ahora” para ver la cartera actual."</string>
     <string name="l10n_after_a_payment_arrives_receive_shows_a_new_address_old_579be71c" formatted="false">"Cuando llega un pago, Recibir muestra una dirección nueva. Las anteriores siguen funcionando."</string>
     <string name="l10n_after_an_address_receives_a_payment_receive_shows_a_new_6052e0da" formatted="false">"Cuando una dirección recibe un pago, Recibir muestra una dirección nueva sin usar. Las direcciones anteriores siguen funcionando."</string>
-    <string name="l10n_after_the_update_enter_your_pin_once_to_turn_fingerprin_130287b0" formatted="false">"Después de la actualización, ingresa tu PIN una vez para volver a activar el desbloqueo con huella."</string>
     <string name="l10n_alert_type_bd47a0b1" formatted="false">"Tipo de alerta"</string>
     <string name="l10n_alert_when_price_goes_f6934c4d" formatted="false">"Avisar cuando el precio esté"</string>
     <string name="l10n_alerts_are_checked_every_15_minutes_and_trigger_at_most_51785a43" formatted="false">"Las alertas se comprueban cada 15 minutos y se activan como máximo una vez por hora."</string>

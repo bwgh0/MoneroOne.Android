@@ -124,7 +124,6 @@ internal val localizedStrings: Map<String, Int> = mapOf(
     "Adjust to explore the balance and activity at each time. Return to Now to show the current wallet." to R.string.l10n_adjust_to_explore_the_balance_and_activity_at_each_time_fc6ccd58,
     "After a payment arrives, Receive shows a new address. Old ones keep working." to R.string.l10n_after_a_payment_arrives_receive_shows_a_new_address_old_579be71c,
     "After an address receives a payment, Receive shows a new unused address. Old addresses keep working." to R.string.l10n_after_an_address_receives_a_payment_receive_shows_a_new_6052e0da,
-    "After the update, enter your PIN once to turn fingerprint unlock back on." to R.string.l10n_after_the_update_enter_your_pin_once_to_turn_fingerprin_130287b0,
     "Alert Type" to R.string.l10n_alert_type_bd47a0b1,
     "Alert when price goes" to R.string.l10n_alert_when_price_goes_f6934c4d,
     "Alerts are checked every 15 minutes and trigger at most once per hour." to R.string.l10n_alerts_are_checked_every_15_minutes_and_trigger_at_most_51785a43,

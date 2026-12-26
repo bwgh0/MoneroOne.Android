@@ -121,7 +121,6 @@
     <string name="l10n_adjust_to_explore_the_balance_and_activity_at_each_time_fc6ccd58" formatted="false">"Pas aan om het saldo en de activiteit op elk moment te bekijken. Ga terug naar ‘Nu’ om de huidige portemonnee te tonen."</string>
     <string name="l10n_after_a_payment_arrives_receive_shows_a_new_address_old_579be71c" formatted="false">"Na een ontvangen betaling toont Ontvang een nieuw adres. Oude adressen blijven werken."</string>
     <string name="l10n_after_an_address_receives_a_payment_receive_shows_a_new_6052e0da" formatted="false">"Nadat een adres een betaling heeft ontvangen, toont het scherm ‘Ontvang’ een nieuw, ongebruikt adres. Oude adressen blijven werken."</string>
-    <string name="l10n_after_the_update_enter_your_pin_once_to_turn_fingerprin_130287b0" formatted="false">"Voer na de update één keer je PIN in om ontgrendelen met vingerafdruk weer aan te zetten."</string>
     <string name="l10n_alert_type_bd47a0b1" formatted="false">"Soort melding"</string>
     <string name="l10n_alert_when_price_goes_f6934c4d" formatted="false">"Melding bij prijs"</string>
     <string name="l10n_alerts_are_checked_every_15_minutes_and_trigger_at_most_51785a43" formatted="false">"Meldingen worden elke 15 minuten gecontroleerd en maximaal eenmaal per uur geactiveerd."</string>

@@ -121,7 +121,6 @@
     <string name="l10n_adjust_to_explore_the_balance_and_activity_at_each_time_fc6ccd58" formatted="false">"조정하여 각 시점의 잔액과 활동을 살펴보세요. ‘지금’으로 돌아가면 현재 지갑이 표시됩니다."</string>
     <string name="l10n_after_a_payment_arrives_receive_shows_a_new_address_old_579be71c" formatted="false">"결제를 받으면 받기에 새 주소가 표시됩니다. 이전 주소도 계속 사용할 수 있습니다."</string>
     <string name="l10n_after_an_address_receives_a_payment_receive_shows_a_new_6052e0da" formatted="false">"주소로 결제를 받으면 받기 화면에 사용하지 않은 새 주소가 표시됩니다. 이전 주소도 계속 사용할 수 있습니다."</string>
-    <string name="l10n_after_the_update_enter_your_pin_once_to_turn_fingerprin_130287b0" formatted="false">"업데이트 후 PIN을 한 번 입력하면 지문 잠금 해제가 다시 켜집니다."</string>
     <string name="l10n_alert_type_bd47a0b1" formatted="false">"알림 유형"</string>
     <string name="l10n_alert_when_price_goes_f6934c4d" formatted="false">"알림 조건"</string>
     <string name="l10n_alerts_are_checked_every_15_minutes_and_trigger_at_most_51785a43" formatted="false">"알림은 15분마다 확인되며 최대 시간당 한 번 발생합니다."</string>

@@ -121,7 +121,6 @@
     <string name="l10n_adjust_to_explore_the_balance_and_activity_at_each_time_fc6ccd58" formatted="false">"Her andaki bakiyeyi ve etkinliği görmek için ayarlayın. Güncel cüzdanı göstermek için “Şimdi”ye dönün."</string>
     <string name="l10n_after_a_payment_arrives_receive_shows_a_new_address_old_579be71c" formatted="false">"Bir ödeme geldikten sonra Al ekranı yeni bir adres gösterir. Eski adresler çalışmaya devam eder."</string>
     <string name="l10n_after_an_address_receives_a_payment_receive_shows_a_new_6052e0da" formatted="false">"Bir adrese ödeme geldikten sonra Al ekranı kullanılmamış yeni bir adres gösterir. Eski adresler çalışmaya devam eder."</string>
-    <string name="l10n_after_the_update_enter_your_pin_once_to_turn_fingerprin_130287b0" formatted="false">"Güncellemeden sonra parmak izi ile kilit açmayı yeniden açmak için PIN’inizi bir kez girin."</string>
     <string name="l10n_alert_type_bd47a0b1" formatted="false">"Uyarı Türü"</string>
     <string name="l10n_alert_when_price_goes_f6934c4d" formatted="false">"Uyarı koşulu"</string>
     <string name="l10n_alerts_are_checked_every_15_minutes_and_trigger_at_most_51785a43" formatted="false">"Uyarılar 15 dakikada bir kontrol edilir ve en fazla saatte bir tetiklenir."</string>

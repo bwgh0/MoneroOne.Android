@@ -115,7 +115,6 @@ object WhatsNewNotes {
             improvements = listOf(
                 "Send tells you why part of your balance cannot be sent yet.",
                 "Updated to Monero 0.18.5.4.",
-                "After the update, enter your PIN once to turn fingerprint unlock back on.",
                 "General stability improvements and bug fixes."
             )
         )

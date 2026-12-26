@@ -2650,22 +2650,5 @@
     "uk": "Оновлено до Monero 0.18.5.4.",
     "zh-Hans": "已更新至 Monero 0.18.5.4。",
     "zh-Hant": "已更新至 Monero 0.18.5.4。"
-  },
-  "After the update, enter your PIN once to turn fingerprint unlock back on.": {
-    "de": "Gib nach dem Update einmal deine PIN ein, um das Entsperren per Fingerabdruck wieder zu aktivieren.",
-    "es": "Después de la actualización, ingresa tu PIN una vez para volver a activar el desbloqueo con huella.",
-    "fr": "Après la mise à jour, saisissez votre code PIN une fois pour réactiver le déverrouillage par empreinte.",
-    "it": "Dopo l’aggiornamento, inserisci il PIN una volta per riattivare lo sblocco con impronta digitale.",
-    "ja": "アップデート後に一度PINを入力すると、指紋でのロック解除がもう一度オンになります。",
-    "ko": "업데이트 후 PIN을 한 번 입력하면 지문 잠금 해제가 다시 켜집니다.",
-    "nl": "Voer na de update één keer je PIN in om ontgrendelen met vingerafdruk weer aan te zetten.",
-    "pl": "Po aktualizacji wprowadź PIN jeden raz, aby ponownie włączyć odblokowanie odciskiem palca.",
-    "pt-BR": "Depois da atualização, digite seu PIN uma vez para ativar de novo o desbloqueio por impressão digital.",
-    "ro": "După actualizare, introdu PIN-ul o dată ca să activezi din nou deblocarea cu amprenta.",
-    "ru": "После обновления один раз введите PIN-код, чтобы снова включить разблокировку отпечатком пальца.",
-    "tr": "Güncellemeden sonra parmak izi ile kilit açmayı yeniden açmak için PIN’inizi bir kez girin.",
-    "uk": "Після оновлення один раз введіть PIN-код, щоб знову ввімкнути розблокування відбитком пальця.",
-    "zh-Hans": "更新后，输入一次你的 PIN 码，即可重新打开指纹解锁。",
-    "zh-Hant": "更新後，輸入一次你的 PIN 碼，即可重新開啟指紋解鎖。"
   }
 }
