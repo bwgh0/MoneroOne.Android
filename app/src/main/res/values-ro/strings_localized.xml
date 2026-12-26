@@ -121,6 +121,7 @@
     <string name="l10n_adjust_to_explore_the_balance_and_activity_at_each_time_fc6ccd58" formatted="false">"Ajustează pentru a explora soldul și activitatea în fiecare moment. Revino la „Acum” pentru a afișa portofelul curent."</string>
     <string name="l10n_after_a_payment_arrives_receive_shows_a_new_address_old_579be71c" formatted="false">"După ce sosește o plată, Primește afișează o adresă nouă. Cele vechi funcționează în continuare."</string>
     <string name="l10n_after_an_address_receives_a_payment_receive_shows_a_new_6052e0da" formatted="false">"După ce o adresă primește o plată, ecranul Primește afișează o adresă nouă, nefolosită. Adresele vechi funcționează în continuare."</string>
+    <string name="l10n_after_the_update_enter_your_pin_once_to_turn_fingerprin_130287b0" formatted="false">"După actualizare, introdu PIN-ul o dată ca să activezi din nou deblocarea cu amprenta."</string>
     <string name="l10n_alert_type_bd47a0b1" formatted="false">"Tip de alertă"</string>
     <string name="l10n_alert_when_price_goes_f6934c4d" formatted="false">"Alertă când prețul trece"</string>
     <string name="l10n_alerts_are_checked_every_15_minutes_and_trigger_at_most_51785a43" formatted="false">"Alertele sunt verificate la fiecare 15 minute și se declanșează cel mult o dată pe oră."</string>
@@ -198,6 +199,7 @@
     <string name="l10n_broadcast_failed_s_99ac586d" formatted="false">"Transmiterea a eșuat: %1$s"</string>
     <string name="l10n_broadcasting_01aaf862" formatted="false">"Se transmite…"</string>
     <string name="l10n_built_in_1f439481" formatted="false">"Integrat"</string>
+    <string name="l10n_built_in_tor_cf1db6e4" formatted="false">"Tor integrat"</string>
     <string name="l10n_but_a_rating_really_helps_people_find_monero_one_i_ll_n_5af2ce08" formatted="false">"Dar o evaluare chiar îi ajută pe oameni să găsească Monero One. Nu voi mai cere niciodată."</string>
     <string name="l10n_camera_permission_required_9407beac" formatted="false">"Este necesară permisiunea camerei"</string>
     <string name="l10n_camera_input_not_supported_55e44330" formatted="false">"Camera nu este acceptată"</string>
@@ -338,6 +340,7 @@
     <string name="l10n_create_wallet_726aa71c" formatted="false">"Creează portofel"</string>
     <string name="l10n_create_a_fresh_wallet_or_restore_one_from_its_seed_phra_675edab8" formatted="false">"Creează un portofel nou sau restaurează unul din fraza seed. Va folosi PIN-ul existent."</string>
     <string name="l10n_create_a_new_wallet_or_restore_an_existing_one_from_you_fbf64730" formatted="false">"Creează un portofel nou sau restaurează unul existent din fraza seed."</string>
+    <string name="l10n_create_or_restore_a_wallet_that_also_needs_a_passphrase_1f9f6e23" formatted="false">"Creează sau restaurează un portofel care are nevoie și de o frază-parolă. Activează Folosește o frază-parolă."</string>
     <string name="l10n_create_subaddresses_for_better_privacy_when_receiving_p_1fdc2fc3" formatted="false">"Creează subadrese pentru mai multă confidențialitate când primești plăți."</string>
     <string name="l10n_created_d70b9e24" formatted="false">"Creat"</string>
     <string name="l10n_creates_a_new_subaddress_for_receiving_monero_e42be3bd" formatted="false">"Creează o subadresă nouă pentru a primi Monero"</string>
@@ -814,6 +817,7 @@
     <string name="l10n_permanently_delete_all_wallets_from_device_3b99fe4b" formatted="false">"Elimină toate portofelele de pe acest dispozitiv. Recuperarea cu fraza seed rămâne posibilă."</string>
     <string name="l10n_permission_denied_866a0a58" formatted="false">"Permisiune refuzată"</string>
     <string name="l10n_personal_wallet_9544fbaa" formatted="false">"Portofel personal"</string>
+    <string name="l10n_pick_24h_1w_1m_or_1y_and_tap_the_eye_to_hide_your_balan_bda72041" formatted="false">"Alege 24H, 1W, 1M sau 1Y și atinge ochiul ca să ascunzi soldul."</string>
     <string name="l10n_pick_the_day_you_created_this_wallet_to_skip_older_bloc_5f5fcc68" formatted="false">"Alege ziua în care ai creat acest portofel pentru a sări peste blocurile mai vechi."</string>
     <string name="l10n_please_confirm_that_you_have_safely_stored_your_seed_ph_6659a8f8" formatted="false">"Confirmă că ai notat fraza seed ca să continui"</string>
     <string name="l10n_please_enable_always_location_access_in_settings_to_use_e9e352b4" formatted="false">"Activează în Configurări accesul la localizare „Întotdeauna” pentru a folosi Locații de încredere."</string>
@@ -997,6 +1001,7 @@
     <string name="l10n_see_the_message_below_and_try_again_f84a4c89" formatted="false">"Citește mesajul de mai jos și încearcă din nou."</string>
     <string name="l10n_seed_copied_df4318a6" formatted="false">"Seed copiat"</string>
     <string name="l10n_seed_phrase_04c9c91b" formatted="false">"Frază seed"</string>
+    <string name="l10n_seed_passphrases_8aebcd02" formatted="false">"Fraze-parolă pentru seed"</string>
     <string name="l10n_seed_phrase_copied_48c2edb4" formatted="false">"Frază seed copiată"</string>
     <string name="l10n_seed_phrase_doesn_t_match_current_wallet_393d3429" formatted="false">"Fraza seed nu corespunde portofelului curent"</string>
     <string name="l10n_seed_phrase_input_ebada050" formatted="false">"Introducere frază seed"</string>
@@ -1019,6 +1024,7 @@
     <string name="l10n_send_maximum_amount_69c19f14" formatted="false">"Trimite suma maximă"</string>
     <string name="l10n_send_me_s_xmr_at_this_address_s_f46bae9e" formatted="false">"Trimite-mi %1$s XMR la această adresă:\n\n%2$s"</string>
     <string name="l10n_send_me_monero_xmr_at_this_address_s_b252c9ed" formatted="false">"Trimite-mi Monero (XMR) la această adresă:\n\n%1$s"</string>
+    <string name="l10n_send_tells_you_why_part_of_your_balance_cannot_be_sent__7c5b3dfd" formatted="false">"Trimite îți spune de ce o parte din sold nu poate fi trimisă încă."</string>
     <string name="l10n_send_to_s_eb35ff2a" formatted="false">"Trimite către %1$s"</string>
     <string name="l10n_send_to_a_name_ae1d1417" formatted="false">"Trimite către un nume"</string>
     <string name="l10n_send_transaction_7bc085c4" formatted="false">"Trimite tranzacția"</string>
@@ -1245,6 +1251,7 @@
     <string name="l10n_try_another_time_range_851cbdf5" formatted="false">"Încearcă alt interval de timp."</string>
     <string name="l10n_turkish_lira_ec6bf20b" formatted="false">"Liră turcească"</string>
     <string name="l10n_turn_on_1154e7fb" formatted="false">"Activează"</string>
+    <string name="l10n_turn_on_use_tor_in_sync_settings_remote_node_the_app_ru_99bf54b0" formatted="false">"Activează Folosește Tor în Configurări sincronizare &gt; Nod la distanță. Aplicația rulează Tor singură, așa că nu mai ai nevoie de Orbot."</string>
     <string name="l10n_type_baaddf70" formatted="false">"Tip"</string>
     <string name="l10n_type_the_6_digit_code_shown_on_the_trezor_screen_56aaf3f5" formatted="false">"Tastează codul de 6 cifre afișat pe ecranul Trezor."</string>
     <string name="l10n_url_is_required_0a588399" formatted="false">"URL-ul este obligatoriu"</string>
@@ -1277,6 +1284,7 @@
     <string name="l10n_update_restore_height_2b00103e" formatted="false">"Actualizează înălțimea de restaurare"</string>
     <string name="l10n_update_restore_height_ebec1431" formatted="false">"Actualizezi înălțimea de restaurare?"</string>
     <string name="l10n_update_your_wallet_pin_384f8403" formatted="false">"Schimbă PIN-ul"</string>
+    <string name="l10n_updated_to_monero_0_18_5_4_7db97a78" formatted="false">"Actualizat la Monero 0.18.5.4."</string>
     <string name="l10n_use_s_04064ec0" formatted="false">"Folosește %1$s"</string>
     <string name="l10n_use_biometrics_11377f11" formatted="false">"Biometrie"</string>
     <string name="l10n_use_new_address_4d01a4ee" formatted="false">"Folosește noua adresă"</string>
@@ -1352,6 +1360,7 @@
     <string name="l10n_when_you_re_inside_a_trusted_zone_your_wallet_checks_fo_77346de8" formatted="false">"Când te afli într-o zonă de încredere, portofelul caută tranzacții noi la momente optime."</string>
     <string name="l10n_whoever_opens_it_claims_the_funds_in_monero_one_in_send_989ec286" formatted="false">"Cine îl deschide primește fondurile în Monero One. În Trimite, alege Link."</string>
     <string name="l10n_widget_7dd7a28c" formatted="false">"Widget"</string>
+    <string name="l10n_widgets_1fda79ff" formatted="false">"Widgeturi"</string>
     <string name="l10n_will_scan_from_the_beginning_29785ed9" formatted="false">"Se va scana de la început"</string>
     <string name="l10n_will_scan_from_the_beginning_slower_ce4e8589" formatted="false">"Se va scana de la început (mai lent)"</string>
     <string name="l10n_with_tor_on_wallet_sync_prices_and_name_lookups_go_thro_c465a65c" formatted="false">"Cu Tor activat, sincronizarea portofelului, prețurile și căutările de nume trec prin proxy-ul tău Tor."</string>

@@ -121,6 +121,7 @@
     <string name="l10n_adjust_to_explore_the_balance_and_activity_at_each_time_fc6ccd58" formatted="false">"調整すると、各時点の残高とアクティビティを確認できます。「現在」に戻ると現在のウォレットを表示します。"</string>
     <string name="l10n_after_a_payment_arrives_receive_shows_a_new_address_old_579be71c" formatted="false">"支払いを受け取ると、「受け取る」に新しいアドレスが表示されます。以前のアドレスも引き続き使えます。"</string>
     <string name="l10n_after_an_address_receives_a_payment_receive_shows_a_new_6052e0da" formatted="false">"アドレスで支払いを受け取ると、「受け取る」に未使用の新しいアドレスが表示されます。以前のアドレスも引き続き使用できます。"</string>
+    <string name="l10n_after_the_update_enter_your_pin_once_to_turn_fingerprin_130287b0" formatted="false">"アップデート後に一度PINを入力すると、指紋でのロック解除がもう一度オンになります。"</string>
     <string name="l10n_alert_type_bd47a0b1" formatted="false">"アラートの種類"</string>
     <string name="l10n_alert_when_price_goes_f6934c4d" formatted="false">"通知する条件"</string>
     <string name="l10n_alerts_are_checked_every_15_minutes_and_trigger_at_most_51785a43" formatted="false">"アラートは15分ごとに確認され、最大1時間に1回通知されます。"</string>
@@ -198,6 +199,7 @@
     <string name="l10n_broadcast_failed_s_99ac586d" formatted="false">"ブロードキャストに失敗しました：%1$s"</string>
     <string name="l10n_broadcasting_01aaf862" formatted="false">"ブロードキャスト中…"</string>
     <string name="l10n_built_in_1f439481" formatted="false">"内蔵"</string>
+    <string name="l10n_built_in_tor_cf1db6e4" formatted="false">"内蔵Tor"</string>
     <string name="l10n_but_a_rating_really_helps_people_find_monero_one_i_ll_n_5af2ce08" formatted="false">"でも、評価はみんながMonero Oneを見つける大きな助けになります。二度とお願いしません。"</string>
     <string name="l10n_camera_permission_required_9407beac" formatted="false">"カメラの権限が必要です"</string>
     <string name="l10n_camera_input_not_supported_55e44330" formatted="false">"カメラ入力に対応していません"</string>
@@ -338,6 +340,7 @@
     <string name="l10n_create_wallet_726aa71c" formatted="false">"ウォレットを作成"</string>
     <string name="l10n_create_a_fresh_wallet_or_restore_one_from_its_seed_phra_675edab8" formatted="false">"新しいウォレットを作成するか、シードフレーズから復元します。現在のPINを使用します。"</string>
     <string name="l10n_create_a_new_wallet_or_restore_an_existing_one_from_you_fbf64730" formatted="false">"新しいウォレットを作成するか、シードフレーズから既存のウォレットを復元します。"</string>
+    <string name="l10n_create_or_restore_a_wallet_that_also_needs_a_passphrase_1f9f6e23" formatted="false">"パスフレーズも必要なウォレットを作成または復元できます。「パスフレーズを使用」をオンにしてください。"</string>
     <string name="l10n_create_subaddresses_for_better_privacy_when_receiving_p_1fdc2fc3" formatted="false">"サブアドレスを作成すると、支払いを受け取るときのプライバシーが向上します。"</string>
     <string name="l10n_created_d70b9e24" formatted="false">"作成日時"</string>
     <string name="l10n_creates_a_new_subaddress_for_receiving_monero_e42be3bd" formatted="false">"Moneroを受け取るための新しいサブアドレスを作成します"</string>
@@ -814,6 +817,7 @@
     <string name="l10n_permanently_delete_all_wallets_from_device_3b99fe4b" formatted="false">"このデバイスからすべてのウォレットを削除します。シードフレーズで引き続き復元できます。"</string>
     <string name="l10n_permission_denied_866a0a58" formatted="false">"アクセスが拒否されました"</string>
     <string name="l10n_personal_wallet_9544fbaa" formatted="false">"個人用ウォレット"</string>
+    <string name="l10n_pick_24h_1w_1m_or_1y_and_tap_the_eye_to_hide_your_balan_bda72041" formatted="false">"24H、1W、1M、1Yから選べます。目のアイコンをタップすると残高を隠せます。"</string>
     <string name="l10n_pick_the_day_you_created_this_wallet_to_skip_older_bloc_5f5fcc68" formatted="false">"このウォレットを作成した日を選ぶと、それより古いブロックをスキップできます。"</string>
     <string name="l10n_please_confirm_that_you_have_safely_stored_your_seed_ph_6659a8f8" formatted="false">"続けるには、シードフレーズを書き留めたことを確認してください"</string>
     <string name="l10n_please_enable_always_location_access_in_settings_to_use_e9e352b4" formatted="false">"「信頼できる場所」を使用するには、「設定」で位置情報へのアクセスを「常に」にしてください。"</string>
@@ -997,6 +1001,7 @@
     <string name="l10n_see_the_message_below_and_try_again_f84a4c89" formatted="false">"以下のメッセージを確認して、もう一度お試しください。"</string>
     <string name="l10n_seed_copied_df4318a6" formatted="false">"シードをコピーしました"</string>
     <string name="l10n_seed_phrase_04c9c91b" formatted="false">"シードフレーズ"</string>
+    <string name="l10n_seed_passphrases_8aebcd02" formatted="false">"シードのパスフレーズ"</string>
     <string name="l10n_seed_phrase_copied_48c2edb4" formatted="false">"シードフレーズをコピーしました"</string>
     <string name="l10n_seed_phrase_doesn_t_match_current_wallet_393d3429" formatted="false">"シードフレーズが現在のウォレットと一致しません"</string>
     <string name="l10n_seed_phrase_input_ebada050" formatted="false">"シードフレーズの入力"</string>
@@ -1019,6 +1024,7 @@
     <string name="l10n_send_maximum_amount_69c19f14" formatted="false">"最大額を送金"</string>
     <string name="l10n_send_me_s_xmr_at_this_address_s_f46bae9e" formatted="false">"このアドレスに%1$s XMRを送金してください：\n\n%2$s"</string>
     <string name="l10n_send_me_monero_xmr_at_this_address_s_b252c9ed" formatted="false">"このアドレスにMonero（XMR）を送金してください：\n\n%1$s"</string>
+    <string name="l10n_send_tells_you_why_part_of_your_balance_cannot_be_sent__7c5b3dfd" formatted="false">"「送金」で、残高の一部をまだ送れない理由が表示されます。"</string>
     <string name="l10n_send_to_s_eb35ff2a" formatted="false">"%1$sに送金"</string>
     <string name="l10n_send_to_a_name_ae1d1417" formatted="false">"名前宛てに送金"</string>
     <string name="l10n_send_transaction_7bc085c4" formatted="false">"送金する"</string>
@@ -1245,6 +1251,7 @@
     <string name="l10n_try_another_time_range_851cbdf5" formatted="false">"別の期間を試してください。"</string>
     <string name="l10n_turkish_lira_ec6bf20b" formatted="false">"トルコリラ"</string>
     <string name="l10n_turn_on_1154e7fb" formatted="false">"オンにする"</string>
+    <string name="l10n_turn_on_use_tor_in_sync_settings_remote_node_the_app_ru_99bf54b0" formatted="false">"「同期設定」&gt;「リモートノード」で「Torを使用」をオンにしてください。アプリがTorを自ら実行するので、Orbotは不要になりました。"</string>
     <string name="l10n_type_baaddf70" formatted="false">"種類"</string>
     <string name="l10n_type_the_6_digit_code_shown_on_the_trezor_screen_56aaf3f5" formatted="false">"Trezorの画面に表示された6桁のコードを入力してください。"</string>
     <string name="l10n_url_is_required_0a588399" formatted="false">"URLを入力してください"</string>
@@ -1277,6 +1284,7 @@
     <string name="l10n_update_restore_height_2b00103e" formatted="false">"復元ブロック高を更新"</string>
     <string name="l10n_update_restore_height_ebec1431" formatted="false">"復元ブロック高を更新しますか?"</string>
     <string name="l10n_update_your_wallet_pin_384f8403" formatted="false">"PINを変更"</string>
+    <string name="l10n_updated_to_monero_0_18_5_4_7db97a78" formatted="false">"Monero 0.18.5.4に更新しました。"</string>
     <string name="l10n_use_s_04064ec0" formatted="false">"%1$sを使用"</string>
     <string name="l10n_use_biometrics_11377f11" formatted="false">"生体認証"</string>
     <string name="l10n_use_new_address_4d01a4ee" formatted="false">"新しいアドレスを使用"</string>
@@ -1352,6 +1360,7 @@
     <string name="l10n_when_you_re_inside_a_trusted_zone_your_wallet_checks_fo_77346de8" formatted="false">"信頼ゾーン内にいるとき、ウォレットは最適なタイミングで新しいトランザクションを確認します。"</string>
     <string name="l10n_whoever_opens_it_claims_the_funds_in_monero_one_in_send_989ec286" formatted="false">"リンクを開いた人が Monero One で資金を受け取れます。「送金」で「リンク」を選択してください。"</string>
     <string name="l10n_widget_7dd7a28c" formatted="false">"ウィジェット"</string>
+    <string name="l10n_widgets_1fda79ff" formatted="false">"ウィジェット"</string>
     <string name="l10n_will_scan_from_the_beginning_29785ed9" formatted="false">"最初からスキャンします"</string>
     <string name="l10n_will_scan_from_the_beginning_slower_ce4e8589" formatted="false">"最初からスキャンします（低速）"</string>
     <string name="l10n_with_tor_on_wallet_sync_prices_and_name_lookups_go_thro_c465a65c" formatted="false">"Tor をオンにすると、ウォレットの同期、価格、名前の検索が Tor プロキシを経由します。"</string>

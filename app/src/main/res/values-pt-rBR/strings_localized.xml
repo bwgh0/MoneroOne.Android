@@ -121,6 +121,7 @@
     <string name="l10n_adjust_to_explore_the_balance_and_activity_at_each_time_fc6ccd58" formatted="false">"Ajuste para explorar o saldo e a atividade em cada momento. Volte para “Agora” para mostrar a carteira atual."</string>
     <string name="l10n_after_a_payment_arrives_receive_shows_a_new_address_old_579be71c" formatted="false">"Depois que um pagamento chega, Receber mostra um novo endereço. Os antigos continuam funcionando."</string>
     <string name="l10n_after_an_address_receives_a_payment_receive_shows_a_new_6052e0da" formatted="false">"Depois que um endereço recebe um pagamento, a tela Receber mostra um novo endereço não usado. Os endereços antigos continuam funcionando."</string>
+    <string name="l10n_after_the_update_enter_your_pin_once_to_turn_fingerprin_130287b0" formatted="false">"Depois da atualização, digite seu PIN uma vez para ativar de novo o desbloqueio por impressão digital."</string>
     <string name="l10n_alert_type_bd47a0b1" formatted="false">"Tipo de Alerta"</string>
     <string name="l10n_alert_when_price_goes_f6934c4d" formatted="false">"Alertar quando o preço ficar"</string>
     <string name="l10n_alerts_are_checked_every_15_minutes_and_trigger_at_most_51785a43" formatted="false">"Os alertas são verificados a cada 15 minutos e acionados no máximo uma vez por hora."</string>
@@ -198,6 +199,7 @@
     <string name="l10n_broadcast_failed_s_99ac586d" formatted="false">"Falha na transmissão: %1$s"</string>
     <string name="l10n_broadcasting_01aaf862" formatted="false">"Transmitindo…"</string>
     <string name="l10n_built_in_1f439481" formatted="false">"Integrado"</string>
+    <string name="l10n_built_in_tor_cf1db6e4" formatted="false">"Tor integrado"</string>
     <string name="l10n_but_a_rating_really_helps_people_find_monero_one_i_ll_n_5af2ce08" formatted="false">"Mas uma avaliação ajuda muito as pessoas a encontrarem o Monero One. Nunca mais vou pedir."</string>
     <string name="l10n_camera_permission_required_9407beac" formatted="false">"Permissão de câmera necessária"</string>
     <string name="l10n_camera_input_not_supported_55e44330" formatted="false">"Entrada de câmera não compatível"</string>
@@ -338,6 +340,7 @@
     <string name="l10n_create_wallet_726aa71c" formatted="false">"Criar Carteira"</string>
     <string name="l10n_create_a_fresh_wallet_or_restore_one_from_its_seed_phra_675edab8" formatted="false">"Crie uma carteira ou restaure uma com a frase semente. Ela usará seu PIN atual."</string>
     <string name="l10n_create_a_new_wallet_or_restore_an_existing_one_from_you_fbf64730" formatted="false">"Crie uma nova carteira ou restaure uma existente com sua frase-semente."</string>
+    <string name="l10n_create_or_restore_a_wallet_that_also_needs_a_passphrase_1f9f6e23" formatted="false">"Crie ou restaure uma carteira que também precisa de uma frase secreta. Ative Usar uma frase secreta."</string>
     <string name="l10n_create_subaddresses_for_better_privacy_when_receiving_p_1fdc2fc3" formatted="false">"Crie subendereços para ter mais privacidade ao receber pagamentos."</string>
     <string name="l10n_created_d70b9e24" formatted="false">"Criado"</string>
     <string name="l10n_creates_a_new_subaddress_for_receiving_monero_e42be3bd" formatted="false">"Cria um novo subendereço para receber Monero"</string>
@@ -814,6 +817,7 @@
     <string name="l10n_permanently_delete_all_wallets_from_device_3b99fe4b" formatted="false">"Remove todas as carteiras deste dispositivo. Ainda é possível recuperá-las com a frase-semente."</string>
     <string name="l10n_permission_denied_866a0a58" formatted="false">"Permissão Negada"</string>
     <string name="l10n_personal_wallet_9544fbaa" formatted="false">"Carteira Pessoal"</string>
+    <string name="l10n_pick_24h_1w_1m_or_1y_and_tap_the_eye_to_hide_your_balan_bda72041" formatted="false">"Escolha 24H, 1W, 1M ou 1Y e toque no olho para ocultar seu saldo."</string>
     <string name="l10n_pick_the_day_you_created_this_wallet_to_skip_older_bloc_5f5fcc68" formatted="false">"Escolha o dia em que você criou esta carteira para pular os blocos anteriores."</string>
     <string name="l10n_please_confirm_that_you_have_safely_stored_your_seed_ph_6659a8f8" formatted="false">"Confirme que anotou sua frase-semente para continuar"</string>
     <string name="l10n_please_enable_always_location_access_in_settings_to_use_e9e352b4" formatted="false">"Ative o acesso à localização “Sempre” em Ajustes para usar os Locais Confiáveis."</string>
@@ -997,6 +1001,7 @@
     <string name="l10n_see_the_message_below_and_try_again_f84a4c89" formatted="false">"Veja a mensagem abaixo e tente novamente."</string>
     <string name="l10n_seed_copied_df4318a6" formatted="false">"Semente Copiada"</string>
     <string name="l10n_seed_phrase_04c9c91b" formatted="false">"Frase-Semente"</string>
+    <string name="l10n_seed_passphrases_8aebcd02" formatted="false">"Frases secretas da semente"</string>
     <string name="l10n_seed_phrase_copied_48c2edb4" formatted="false">"Frase-semente copiada"</string>
     <string name="l10n_seed_phrase_doesn_t_match_current_wallet_393d3429" formatted="false">"A frase-semente não corresponde à carteira atual"</string>
     <string name="l10n_seed_phrase_input_ebada050" formatted="false">"Campo da frase-semente"</string>
@@ -1019,6 +1024,7 @@
     <string name="l10n_send_maximum_amount_69c19f14" formatted="false">"Enviar o valor máximo"</string>
     <string name="l10n_send_me_s_xmr_at_this_address_s_f46bae9e" formatted="false">"Envie-me %1$s XMR para este endereço:\n\n%2$s"</string>
     <string name="l10n_send_me_monero_xmr_at_this_address_s_b252c9ed" formatted="false">"Envie-me Monero (XMR) para este endereço:\n\n%1$s"</string>
+    <string name="l10n_send_tells_you_why_part_of_your_balance_cannot_be_sent__7c5b3dfd" formatted="false">"Enviar explica por que parte do seu saldo ainda não pode ser enviada."</string>
     <string name="l10n_send_to_s_eb35ff2a" formatted="false">"Enviar para %1$s"</string>
     <string name="l10n_send_to_a_name_ae1d1417" formatted="false">"Enviar para um nome"</string>
     <string name="l10n_send_transaction_7bc085c4" formatted="false">"Enviar transação"</string>
@@ -1245,6 +1251,7 @@
     <string name="l10n_try_another_time_range_851cbdf5" formatted="false">"Tente outro intervalo de tempo."</string>
     <string name="l10n_turkish_lira_ec6bf20b" formatted="false">"Lira turca"</string>
     <string name="l10n_turn_on_1154e7fb" formatted="false">"Ativar"</string>
+    <string name="l10n_turn_on_use_tor_in_sync_settings_remote_node_the_app_ru_99bf54b0" formatted="false">"Ative Usar Tor em Ajustes de Sincronização &gt; Nó Remoto. O app executa o Tor por conta própria, então você não precisa mais do Orbot."</string>
     <string name="l10n_type_baaddf70" formatted="false">"Tipo"</string>
     <string name="l10n_type_the_6_digit_code_shown_on_the_trezor_screen_56aaf3f5" formatted="false">"Digite o código de 6 dígitos exibido na tela do Trezor."</string>
     <string name="l10n_url_is_required_0a588399" formatted="false">"A URL é obrigatória"</string>
@@ -1277,6 +1284,7 @@
     <string name="l10n_update_restore_height_2b00103e" formatted="false">"Atualizar Altura de Restauração"</string>
     <string name="l10n_update_restore_height_ebec1431" formatted="false">"Atualizar Altura de Restauração?"</string>
     <string name="l10n_update_your_wallet_pin_384f8403" formatted="false">"Alterar PIN"</string>
+    <string name="l10n_updated_to_monero_0_18_5_4_7db97a78" formatted="false">"Atualizado para o Monero 0.18.5.4."</string>
     <string name="l10n_use_s_04064ec0" formatted="false">"Usar %1$s"</string>
     <string name="l10n_use_biometrics_11377f11" formatted="false">"Biometria"</string>
     <string name="l10n_use_new_address_4d01a4ee" formatted="false">"Usar o novo endereço"</string>
@@ -1352,6 +1360,7 @@
     <string name="l10n_when_you_re_inside_a_trusted_zone_your_wallet_checks_fo_77346de8" formatted="false">"Quando você está dentro de uma zona confiável, sua carteira procura novas transações nos momentos ideais."</string>
     <string name="l10n_whoever_opens_it_claims_the_funds_in_monero_one_in_send_989ec286" formatted="false">"Quem abrir recebe os fundos no Monero One. Em Enviar, escolha Link."</string>
     <string name="l10n_widget_7dd7a28c" formatted="false">"Widget"</string>
+    <string name="l10n_widgets_1fda79ff" formatted="false">"Widgets"</string>
     <string name="l10n_will_scan_from_the_beginning_29785ed9" formatted="false">"A varredura começará do início"</string>
     <string name="l10n_will_scan_from_the_beginning_slower_ce4e8589" formatted="false">"A varredura começará do início (mais lento)"</string>
     <string name="l10n_with_tor_on_wallet_sync_prices_and_name_lookups_go_thro_c465a65c" formatted="false">"Com o Tor ativado, a sincronização da carteira, os preços e as buscas de nomes passam pelo seu proxy Tor."</string>

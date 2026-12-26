@@ -121,6 +121,7 @@
     <string name="l10n_adjust_to_explore_the_balance_and_activity_at_each_time_fc6ccd58" formatted="false">"Змінюйте значення, щоб переглянути баланс і активність у будь-який момент. Поверніться до «Зараз», щоб побачити поточний гаманець."</string>
     <string name="l10n_after_a_payment_arrives_receive_shows_a_new_address_old_579be71c" formatted="false">"Після надходження платежу на екрані «Отримати» з’явиться нова адреса. Старі адреси й далі працюють."</string>
     <string name="l10n_after_an_address_receives_a_payment_receive_shows_a_new_6052e0da" formatted="false">"Коли на адресу надійде платіж, на екрані «Отримати» з’явиться нова невикористана адреса. Старі адреси й надалі працюють."</string>
+    <string name="l10n_after_the_update_enter_your_pin_once_to_turn_fingerprin_130287b0" formatted="false">"Після оновлення один раз введіть PIN-код, щоб знову ввімкнути розблокування відбитком пальця."</string>
     <string name="l10n_alert_type_bd47a0b1" formatted="false">"Тип сповіщення"</string>
     <string name="l10n_alert_when_price_goes_f6934c4d" formatted="false">"Сповістити, коли ціна буде"</string>
     <string name="l10n_alerts_are_checked_every_15_minutes_and_trigger_at_most_51785a43" formatted="false">"Сповіщення перевіряються кожні 15 хвилин і спрацьовують не частіше ніж раз на годину."</string>
@@ -198,6 +199,7 @@
     <string name="l10n_broadcast_failed_s_99ac586d" formatted="false">"Не вдалося передати транзакцію в мережу: %1$s"</string>
     <string name="l10n_broadcasting_01aaf862" formatted="false">"Передавання в мережу…"</string>
     <string name="l10n_built_in_1f439481" formatted="false">"Вбудований"</string>
+    <string name="l10n_built_in_tor_cf1db6e4" formatted="false">"Вбудований Tor"</string>
     <string name="l10n_but_a_rating_really_helps_people_find_monero_one_i_ll_n_5af2ce08" formatted="false">"Але оцінка справді допомагає людям знайти Monero One. Більше я не проситиму."</string>
     <string name="l10n_camera_permission_required_9407beac" formatted="false">"Потрібен доступ до камери"</string>
     <string name="l10n_camera_input_not_supported_55e44330" formatted="false">"Введення з камери не підтримується"</string>
@@ -338,6 +340,7 @@
     <string name="l10n_create_wallet_726aa71c" formatted="false">"Створити гаманець"</string>
     <string name="l10n_create_a_fresh_wallet_or_restore_one_from_its_seed_phra_675edab8" formatted="false">"Створіть новий гаманець або відновіть його із seed-фрази. Він використовуватиме ваш поточний PIN."</string>
     <string name="l10n_create_a_new_wallet_or_restore_an_existing_one_from_you_fbf64730" formatted="false">"Створіть новий гаманець або відновіть наявний за допомогою мнемонічної фрази."</string>
+    <string name="l10n_create_or_restore_a_wallet_that_also_needs_a_passphrase_1f9f6e23" formatted="false">"Створіть або відновіть гаманець, якому потрібна ще й парольна фраза. Увімкніть «Використовувати парольну фразу»."</string>
     <string name="l10n_create_subaddresses_for_better_privacy_when_receiving_p_1fdc2fc3" formatted="false">"Створюйте субадреси для кращої приватності під час отримання платежів."</string>
     <string name="l10n_created_d70b9e24" formatted="false">"Створено"</string>
     <string name="l10n_creates_a_new_subaddress_for_receiving_monero_e42be3bd" formatted="false">"Створює нову субадресу для отримання Monero"</string>
@@ -814,6 +817,7 @@
     <string name="l10n_permanently_delete_all_wallets_from_device_3b99fe4b" formatted="false">"Видаляє всі гаманці з цього пристрою. Їх можна відновити за допомогою мнемонічних фраз."</string>
     <string name="l10n_permission_denied_866a0a58" formatted="false">"Доступ заборонено"</string>
     <string name="l10n_personal_wallet_9544fbaa" formatted="false">"Особистий гаманець"</string>
+    <string name="l10n_pick_24h_1w_1m_or_1y_and_tap_the_eye_to_hide_your_balan_bda72041" formatted="false">"Виберіть 24H, 1W, 1M або 1Y і торкніться ока, щоб приховати баланс."</string>
     <string name="l10n_pick_the_day_you_created_this_wallet_to_skip_older_bloc_5f5fcc68" formatted="false">"Виберіть день створення цього гаманця, щоб пропустити старіші блоки."</string>
     <string name="l10n_please_confirm_that_you_have_safely_stored_your_seed_ph_6659a8f8" formatted="false">"Щоб продовжити, підтвердьте, що ви записали мнемонічну фразу"</string>
     <string name="l10n_please_enable_always_location_access_in_settings_to_use_e9e352b4" formatted="false">"Щоб користуватися функцією «Довірені місця», дозвольте в Параметрах доступ до локації «Завжди»."</string>
@@ -997,6 +1001,7 @@
     <string name="l10n_see_the_message_below_and_try_again_f84a4c89" formatted="false">"Прочитайте повідомлення нижче й повторіть спробу."</string>
     <string name="l10n_seed_copied_df4318a6" formatted="false">"Мнемонічну фразу скопійовано"</string>
     <string name="l10n_seed_phrase_04c9c91b" formatted="false">"Мнемонічна фраза"</string>
+    <string name="l10n_seed_passphrases_8aebcd02" formatted="false">"Парольні фрази для сиду"</string>
     <string name="l10n_seed_phrase_copied_48c2edb4" formatted="false">"Мнемонічну фразу скопійовано"</string>
     <string name="l10n_seed_phrase_doesn_t_match_current_wallet_393d3429" formatted="false">"Мнемонічна фраза не відповідає поточному гаманцю"</string>
     <string name="l10n_seed_phrase_input_ebada050" formatted="false">"Введення мнемонічної фрази"</string>
@@ -1019,6 +1024,7 @@
     <string name="l10n_send_maximum_amount_69c19f14" formatted="false">"Надіслати максимальну суму"</string>
     <string name="l10n_send_me_s_xmr_at_this_address_s_f46bae9e" formatted="false">"Надішліть мені %1$s XMR на цю адресу:\n\n%2$s"</string>
     <string name="l10n_send_me_monero_xmr_at_this_address_s_b252c9ed" formatted="false">"Надішліть мені Monero (XMR) на цю адресу:\n\n%1$s"</string>
+    <string name="l10n_send_tells_you_why_part_of_your_balance_cannot_be_sent__7c5b3dfd" formatted="false">"У розділі «Надіслати» видно, чому частину балансу ще не можна надіслати."</string>
     <string name="l10n_send_to_s_eb35ff2a" formatted="false">"Надіслати на %1$s"</string>
     <string name="l10n_send_to_a_name_ae1d1417" formatted="false">"Надсилання на ім’я"</string>
     <string name="l10n_send_transaction_7bc085c4" formatted="false">"Надіслати транзакцію"</string>
@@ -1245,6 +1251,7 @@
     <string name="l10n_try_another_time_range_851cbdf5" formatted="false">"Виберіть інший період."</string>
     <string name="l10n_turkish_lira_ec6bf20b" formatted="false">"Турецька ліра"</string>
     <string name="l10n_turn_on_1154e7fb" formatted="false">"Увімкнути"</string>
+    <string name="l10n_turn_on_use_tor_in_sync_settings_remote_node_the_app_ru_99bf54b0" formatted="false">"Увімкніть «Використовувати Tor» у розділі «Параметри синхронізації» &gt; «Віддалений вузол». Застосунок сам запускає Tor, тож Orbot більше не потрібен."</string>
     <string name="l10n_type_baaddf70" formatted="false">"Тип"</string>
     <string name="l10n_type_the_6_digit_code_shown_on_the_trezor_screen_56aaf3f5" formatted="false">"Введіть 6-значний код з екрана Trezor."</string>
     <string name="l10n_url_is_required_0a588399" formatted="false">"Потрібна URL-адреса"</string>
@@ -1277,6 +1284,7 @@
     <string name="l10n_update_restore_height_2b00103e" formatted="false">"Оновити висоту відновлення"</string>
     <string name="l10n_update_restore_height_ebec1431" formatted="false">"Оновити висоту відновлення?"</string>
     <string name="l10n_update_your_wallet_pin_384f8403" formatted="false">"Змінити PIN-код"</string>
+    <string name="l10n_updated_to_monero_0_18_5_4_7db97a78" formatted="false">"Оновлено до Monero 0.18.5.4."</string>
     <string name="l10n_use_s_04064ec0" formatted="false">"Використати %1$s"</string>
     <string name="l10n_use_biometrics_11377f11" formatted="false">"Біометрія"</string>
     <string name="l10n_use_new_address_4d01a4ee" formatted="false">"Використати нову адресу"</string>
@@ -1352,6 +1360,7 @@
     <string name="l10n_when_you_re_inside_a_trusted_zone_your_wallet_checks_fo_77346de8" formatted="false">"Коли ви в довіреній зоні, гаманець перевіряє нові транзакції в оптимальний час."</string>
     <string name="l10n_whoever_opens_it_claims_the_funds_in_monero_one_in_send_989ec286" formatted="false">"Той, хто його відкриє, отримає кошти в Monero One. У розділі «Надіслати» виберіть «Посилання»."</string>
     <string name="l10n_widget_7dd7a28c" formatted="false">"Віджет"</string>
+    <string name="l10n_widgets_1fda79ff" formatted="false">"Віджети"</string>
     <string name="l10n_will_scan_from_the_beginning_29785ed9" formatted="false">"Сканування почнеться з першого блоку"</string>
     <string name="l10n_will_scan_from_the_beginning_slower_ce4e8589" formatted="false">"Сканування почнеться з першого блоку (повільніше)"</string>
     <string name="l10n_with_tor_on_wallet_sync_prices_and_name_lookups_go_thro_c465a65c" formatted="false">"Коли Tor увімкнено, синхронізація гаманця, ціни та пошук імен ідуть через ваш проксі Tor."</string>

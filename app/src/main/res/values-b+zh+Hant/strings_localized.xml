@@ -121,6 +121,7 @@
     <string name="l10n_adjust_to_explore_the_balance_and_activity_at_each_time_fc6ccd58" formatted="false">"調整即可查看每個時間點的餘額與活動。返回「現在」可顯示目前錢包。"</string>
     <string name="l10n_after_a_payment_arrives_receive_shows_a_new_address_old_579be71c" formatted="false">"收到付款後，「收款」會顯示新地址。舊地址仍可使用。"</string>
     <string name="l10n_after_an_address_receives_a_payment_receive_shows_a_new_6052e0da" formatted="false">"某個位址收到付款後，「收款」會顯示一個未使用過的新位址。舊位址仍然有效。"</string>
+    <string name="l10n_after_the_update_enter_your_pin_once_to_turn_fingerprin_130287b0" formatted="false">"更新後，輸入一次你的 PIN 碼，即可重新開啟指紋解鎖。"</string>
     <string name="l10n_alert_type_bd47a0b1" formatted="false">"提醒類型"</string>
     <string name="l10n_alert_when_price_goes_f6934c4d" formatted="false">"提醒條件"</string>
     <string name="l10n_alerts_are_checked_every_15_minutes_and_trigger_at_most_51785a43" formatted="false">"每 15 分鐘檢查一次提醒，每小時最多觸發一次。"</string>
@@ -198,6 +199,7 @@
     <string name="l10n_broadcast_failed_s_99ac586d" formatted="false">"廣播失敗：%1$s"</string>
     <string name="l10n_broadcasting_01aaf862" formatted="false">"正在廣播⋯"</string>
     <string name="l10n_built_in_1f439481" formatted="false">"內建"</string>
+    <string name="l10n_built_in_tor_cf1db6e4" formatted="false">"內建 Tor"</string>
     <string name="l10n_but_a_rating_really_helps_people_find_monero_one_i_ll_n_5af2ce08" formatted="false">"但評分真的能幫助更多人找到 Monero One。我保證不會再問了。"</string>
     <string name="l10n_camera_permission_required_9407beac" formatted="false">"需要相機權限"</string>
     <string name="l10n_camera_input_not_supported_55e44330" formatted="false">"不支援相機輸入"</string>
@@ -338,6 +340,7 @@
     <string name="l10n_create_wallet_726aa71c" formatted="false">"建立錢包"</string>
     <string name="l10n_create_a_fresh_wallet_or_restore_one_from_its_seed_phra_675edab8" formatted="false">"建立新錢包或透過助記詞還原錢包。將使用您現有的 PIN。"</string>
     <string name="l10n_create_a_new_wallet_or_restore_an_existing_one_from_you_fbf64730" formatted="false">"建立新錢包，或用助記詞回復現有的錢包。"</string>
+    <string name="l10n_create_or_restore_a_wallet_that_also_needs_a_passphrase_1f9f6e23" formatted="false">"建立或回復一個還需要密碼短語的錢包。開啟「使用密碼短語」。"</string>
     <string name="l10n_create_subaddresses_for_better_privacy_when_receiving_p_1fdc2fc3" formatted="false">"建立子位址，在收款時更妥善地保護隱私。"</string>
     <string name="l10n_created_d70b9e24" formatted="false">"建立時間"</string>
     <string name="l10n_creates_a_new_subaddress_for_receiving_monero_e42be3bd" formatted="false">"建立用來接收 Monero 的新子位址"</string>
@@ -814,6 +817,7 @@
     <string name="l10n_permanently_delete_all_wallets_from_device_3b99fe4b" formatted="false">"從此裝置移除所有錢包。仍可使用助記詞回復。"</string>
     <string name="l10n_permission_denied_866a0a58" formatted="false">"權限遭拒"</string>
     <string name="l10n_personal_wallet_9544fbaa" formatted="false">"個人錢包"</string>
+    <string name="l10n_pick_24h_1w_1m_or_1y_and_tap_the_eye_to_hide_your_balan_bda72041" formatted="false">"選擇 24H、1W、1M 或 1Y，點一下眼睛圖像即可隱藏餘額。"</string>
     <string name="l10n_pick_the_day_you_created_this_wallet_to_skip_older_bloc_5f5fcc68" formatted="false">"選擇你建立此錢包的日期，即可略過更早的區塊。"</string>
     <string name="l10n_please_confirm_that_you_have_safely_stored_your_seed_ph_6659a8f8" formatted="false">"請確認你已寫下助記詞，然後繼續"</string>
     <string name="l10n_please_enable_always_location_access_in_settings_to_use_e9e352b4" formatted="false">"請在「設定」中開啟「永遠」位置取用權，以使用信任的位置。"</string>
@@ -997,6 +1001,7 @@
     <string name="l10n_see_the_message_below_and_try_again_f84a4c89" formatted="false">"請查看下方訊息，然後再試一次。"</string>
     <string name="l10n_seed_copied_df4318a6" formatted="false">"助記詞已拷貝"</string>
     <string name="l10n_seed_phrase_04c9c91b" formatted="false">"助記詞"</string>
+    <string name="l10n_seed_passphrases_8aebcd02" formatted="false">"助記詞密碼短語"</string>
     <string name="l10n_seed_phrase_copied_48c2edb4" formatted="false">"助記詞已拷貝"</string>
     <string name="l10n_seed_phrase_doesn_t_match_current_wallet_393d3429" formatted="false">"助記詞與目前的錢包不符"</string>
     <string name="l10n_seed_phrase_input_ebada050" formatted="false">"助記詞輸入欄位"</string>
@@ -1019,6 +1024,7 @@
     <string name="l10n_send_maximum_amount_69c19f14" formatted="false">"傳送最大金額"</string>
     <string name="l10n_send_me_s_xmr_at_this_address_s_f46bae9e" formatted="false">"請傳送 %1$s XMR 到此位址：\n\n%2$s"</string>
     <string name="l10n_send_me_monero_xmr_at_this_address_s_b252c9ed" formatted="false">"請傳送 Monero (XMR) 到此位址：\n\n%1$s"</string>
+    <string name="l10n_send_tells_you_why_part_of_your_balance_cannot_be_sent__7c5b3dfd" formatted="false">"「傳送」會告訴你部分餘額為何暫時無法傳送。"</string>
     <string name="l10n_send_to_s_eb35ff2a" formatted="false">"傳送至 %1$s"</string>
     <string name="l10n_send_to_a_name_ae1d1417" formatted="false">"傳送到名稱"</string>
     <string name="l10n_send_transaction_7bc085c4" formatted="false">"傳送交易"</string>
@@ -1245,6 +1251,7 @@
     <string name="l10n_try_another_time_range_851cbdf5" formatted="false">"請嘗試其他時間範圍。"</string>
     <string name="l10n_turkish_lira_ec6bf20b" formatted="false">"土耳其里拉"</string>
     <string name="l10n_turn_on_1154e7fb" formatted="false">"開啟"</string>
+    <string name="l10n_turn_on_use_tor_in_sync_settings_remote_node_the_app_ru_99bf54b0" formatted="false">"在「同步設定」&gt;「遠端節點」中開啟「使用 Tor」。App 會自行執行 Tor，因此你不再需要 Orbot。"</string>
     <string name="l10n_type_baaddf70" formatted="false">"類型"</string>
     <string name="l10n_type_the_6_digit_code_shown_on_the_trezor_screen_56aaf3f5" formatted="false">"輸入 Trezor 螢幕上顯示的 6 位數代碼。"</string>
     <string name="l10n_url_is_required_0a588399" formatted="false">"必須填寫 URL"</string>
@@ -1277,6 +1284,7 @@
     <string name="l10n_update_restore_height_2b00103e" formatted="false">"更新回復高度"</string>
     <string name="l10n_update_restore_height_ebec1431" formatted="false">"要更新回復高度嗎？"</string>
     <string name="l10n_update_your_wallet_pin_384f8403" formatted="false">"更改 PIN 碼"</string>
+    <string name="l10n_updated_to_monero_0_18_5_4_7db97a78" formatted="false">"已更新至 Monero 0.18.5.4。"</string>
     <string name="l10n_use_s_04064ec0" formatted="false">"使用 %1$s"</string>
     <string name="l10n_use_biometrics_11377f11" formatted="false">"生物辨識"</string>
     <string name="l10n_use_new_address_4d01a4ee" formatted="false">"使用新位址"</string>
@@ -1352,6 +1360,7 @@
     <string name="l10n_when_you_re_inside_a_trusted_zone_your_wallet_checks_fo_77346de8" formatted="false">"當你位於受信任區域內時，錢包會在最佳時機檢查新交易。"</string>
     <string name="l10n_whoever_opens_it_claims_the_funds_in_monero_one_in_send_989ec286" formatted="false">"開啟連結的人可在 Monero One 中領取資金。在「傳送」中選擇「連結」。"</string>
     <string name="l10n_widget_7dd7a28c" formatted="false">"小工具"</string>
+    <string name="l10n_widgets_1fda79ff" formatted="false">"小工具"</string>
     <string name="l10n_will_scan_from_the_beginning_29785ed9" formatted="false">"將從頭開始掃描"</string>
     <string name="l10n_will_scan_from_the_beginning_slower_ce4e8589" formatted="false">"將從頭開始掃描（較慢）"</string>
     <string name="l10n_with_tor_on_wallet_sync_prices_and_name_lookups_go_thro_c465a65c" formatted="false">"開啟 Tor 後，錢包同步、價格和名稱查詢都會經過你的 Tor 代理伺服器。"</string>

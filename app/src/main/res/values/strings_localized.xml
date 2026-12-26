@@ -121,6 +121,7 @@
     <string name="l10n_adjust_to_explore_the_balance_and_activity_at_each_time_fc6ccd58" formatted="false">"Adjust to explore the balance and activity at each time. Return to Now to show the current wallet."</string>
     <string name="l10n_after_a_payment_arrives_receive_shows_a_new_address_old_579be71c" formatted="false">"After a payment arrives, Receive shows a new address. Old ones keep working."</string>
     <string name="l10n_after_an_address_receives_a_payment_receive_shows_a_new_6052e0da" formatted="false">"After an address receives a payment, Receive shows a new unused address. Old addresses keep working."</string>
+    <string name="l10n_after_the_update_enter_your_pin_once_to_turn_fingerprin_130287b0" formatted="false">"After the update, enter your PIN once to turn fingerprint unlock back on."</string>
     <string name="l10n_alert_type_bd47a0b1" formatted="false">"Alert Type"</string>
     <string name="l10n_alert_when_price_goes_f6934c4d" formatted="false">"Alert when price goes"</string>
     <string name="l10n_alerts_are_checked_every_15_minutes_and_trigger_at_most_51785a43" formatted="false">"Alerts are checked every 15 minutes and trigger at most once per hour."</string>
@@ -198,6 +199,7 @@
     <string name="l10n_broadcast_failed_s_99ac586d" formatted="false">"Broadcast failed: %s"</string>
     <string name="l10n_broadcasting_01aaf862" formatted="false">"Broadcasting…"</string>
     <string name="l10n_built_in_1f439481" formatted="false">"Built-in"</string>
+    <string name="l10n_built_in_tor_cf1db6e4" formatted="false">"Built-in Tor"</string>
     <string name="l10n_but_a_rating_really_helps_people_find_monero_one_i_ll_n_5af2ce08" formatted="false">"But a rating really helps people find Monero One. I\'ll never ask again."</string>
     <string name="l10n_camera_permission_required_9407beac" formatted="false">"Camera Permission Required"</string>
     <string name="l10n_camera_input_not_supported_55e44330" formatted="false">"Camera input not supported"</string>
@@ -338,6 +340,7 @@
     <string name="l10n_create_wallet_726aa71c" formatted="false">"Create Wallet"</string>
     <string name="l10n_create_a_fresh_wallet_or_restore_one_from_its_seed_phra_675edab8" formatted="false">"Create a fresh wallet or restore one from its seed phrase. It will use your existing PIN."</string>
     <string name="l10n_create_a_new_wallet_or_restore_an_existing_one_from_you_fbf64730" formatted="false">"Create a new wallet or restore an existing one from your seed phrase."</string>
+    <string name="l10n_create_or_restore_a_wallet_that_also_needs_a_passphrase_1f9f6e23" formatted="false">"Create or restore a wallet that also needs a passphrase. Turn on Use a Passphrase."</string>
     <string name="l10n_create_subaddresses_for_better_privacy_when_receiving_p_1fdc2fc3" formatted="false">"Create subaddresses for better privacy when receiving payments."</string>
     <string name="l10n_created_d70b9e24" formatted="false">"Created"</string>
     <string name="l10n_creates_a_new_subaddress_for_receiving_monero_e42be3bd" formatted="false">"Creates a new subaddress for receiving Monero"</string>
@@ -814,6 +817,7 @@
     <string name="l10n_permanently_delete_all_wallets_from_device_3b99fe4b" formatted="false">"Permanently delete all wallets from device"</string>
     <string name="l10n_permission_denied_866a0a58" formatted="false">"Permission Denied"</string>
     <string name="l10n_personal_wallet_9544fbaa" formatted="false">"Personal Wallet"</string>
+    <string name="l10n_pick_24h_1w_1m_or_1y_and_tap_the_eye_to_hide_your_balan_bda72041" formatted="false">"Pick 24H, 1W, 1M or 1Y, and tap the eye to hide your balance."</string>
     <string name="l10n_pick_the_day_you_created_this_wallet_to_skip_older_bloc_5f5fcc68" formatted="false">"Pick the day you created this wallet to skip older blocks."</string>
     <string name="l10n_please_confirm_that_you_have_safely_stored_your_seed_ph_6659a8f8" formatted="false">"Please confirm that you have safely stored your seed phrase."</string>
     <string name="l10n_please_enable_always_location_access_in_settings_to_use_e9e352b4" formatted="false">"Please enable \"Always\" location access in Settings to use Trusted Locations."</string>
@@ -997,6 +1001,7 @@
     <string name="l10n_see_the_message_below_and_try_again_f84a4c89" formatted="false">"See the message below and try again."</string>
     <string name="l10n_seed_copied_df4318a6" formatted="false">"Seed Copied"</string>
     <string name="l10n_seed_phrase_04c9c91b" formatted="false">"Seed Phrase"</string>
+    <string name="l10n_seed_passphrases_8aebcd02" formatted="false">"Seed passphrases"</string>
     <string name="l10n_seed_phrase_copied_48c2edb4" formatted="false">"Seed phrase copied"</string>
     <string name="l10n_seed_phrase_doesn_t_match_current_wallet_393d3429" formatted="false">"Seed phrase doesn\'t match current wallet"</string>
     <string name="l10n_seed_phrase_input_ebada050" formatted="false">"Seed phrase input"</string>
@@ -1019,6 +1024,7 @@
     <string name="l10n_send_maximum_amount_69c19f14" formatted="false">"Send maximum amount"</string>
     <string name="l10n_send_me_s_xmr_at_this_address_s_f46bae9e" formatted="false">"Send me %s XMR at this address:\n\n%s"</string>
     <string name="l10n_send_me_monero_xmr_at_this_address_s_b252c9ed" formatted="false">"Send me Monero (XMR) at this address:\n\n%s"</string>
+    <string name="l10n_send_tells_you_why_part_of_your_balance_cannot_be_sent__7c5b3dfd" formatted="false">"Send tells you why part of your balance cannot be sent yet."</string>
     <string name="l10n_send_to_s_eb35ff2a" formatted="false">"Send to %s"</string>
     <string name="l10n_send_to_a_name_ae1d1417" formatted="false">"Send to a name"</string>
     <string name="l10n_send_transaction_7bc085c4" formatted="false">"Send transaction"</string>
@@ -1245,6 +1251,7 @@
     <string name="l10n_try_another_time_range_851cbdf5" formatted="false">"Try another time range."</string>
     <string name="l10n_turkish_lira_ec6bf20b" formatted="false">"Turkish Lira"</string>
     <string name="l10n_turn_on_1154e7fb" formatted="false">"Turn On"</string>
+    <string name="l10n_turn_on_use_tor_in_sync_settings_remote_node_the_app_ru_99bf54b0" formatted="false">"Turn on Use Tor in Sync Settings &gt; Remote Node. The app runs Tor itself, so you no longer need Orbot."</string>
     <string name="l10n_type_baaddf70" formatted="false">"Type"</string>
     <string name="l10n_type_the_6_digit_code_shown_on_the_trezor_screen_56aaf3f5" formatted="false">"Type the 6-digit code shown on the Trezor screen."</string>
     <string name="l10n_url_is_required_0a588399" formatted="false">"URL is required"</string>
@@ -1277,6 +1284,7 @@
     <string name="l10n_update_restore_height_2b00103e" formatted="false">"Update Restore Height"</string>
     <string name="l10n_update_restore_height_ebec1431" formatted="false">"Update Restore Height?"</string>
     <string name="l10n_update_your_wallet_pin_384f8403" formatted="false">"Update your wallet PIN"</string>
+    <string name="l10n_updated_to_monero_0_18_5_4_7db97a78" formatted="false">"Updated to Monero 0.18.5.4."</string>
     <string name="l10n_use_s_04064ec0" formatted="false">"Use %s"</string>
     <string name="l10n_use_biometrics_11377f11" formatted="false">"Use Biometrics"</string>
     <string name="l10n_use_new_address_4d01a4ee" formatted="false">"Use New Address"</string>
@@ -1352,6 +1360,7 @@
     <string name="l10n_when_you_re_inside_a_trusted_zone_your_wallet_checks_fo_77346de8" formatted="false">"When you\'re inside a trusted zone, your wallet checks for new transactions at optimal times."</string>
     <string name="l10n_whoever_opens_it_claims_the_funds_in_monero_one_in_send_989ec286" formatted="false">"Whoever opens it claims the funds in Monero One. In Send, choose Link."</string>
     <string name="l10n_widget_7dd7a28c" formatted="false">"Widget"</string>
+    <string name="l10n_widgets_1fda79ff" formatted="false">"Widgets"</string>
     <string name="l10n_will_scan_from_the_beginning_29785ed9" formatted="false">"Will scan from the beginning"</string>
     <string name="l10n_will_scan_from_the_beginning_slower_ce4e8589" formatted="false">"Will scan from the beginning (slower)"</string>
     <string name="l10n_with_tor_on_wallet_sync_prices_and_name_lookups_go_thro_c465a65c" formatted="false">"With Tor on, wallet sync, prices and name lookups go through your Tor proxy."</string>

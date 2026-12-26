@@ -121,6 +121,7 @@
     <string name="l10n_adjust_to_explore_the_balance_and_activity_at_each_time_fc6ccd58" formatted="false">"Pas aan om het saldo en de activiteit op elk moment te bekijken. Ga terug naar ‘Nu’ om de huidige portemonnee te tonen."</string>
     <string name="l10n_after_a_payment_arrives_receive_shows_a_new_address_old_579be71c" formatted="false">"Na een ontvangen betaling toont Ontvang een nieuw adres. Oude adressen blijven werken."</string>
     <string name="l10n_after_an_address_receives_a_payment_receive_shows_a_new_6052e0da" formatted="false">"Nadat een adres een betaling heeft ontvangen, toont het scherm ‘Ontvang’ een nieuw, ongebruikt adres. Oude adressen blijven werken."</string>
+    <string name="l10n_after_the_update_enter_your_pin_once_to_turn_fingerprin_130287b0" formatted="false">"Voer na de update één keer je PIN in om ontgrendelen met vingerafdruk weer aan te zetten."</string>
     <string name="l10n_alert_type_bd47a0b1" formatted="false">"Soort melding"</string>
     <string name="l10n_alert_when_price_goes_f6934c4d" formatted="false">"Melding bij prijs"</string>
     <string name="l10n_alerts_are_checked_every_15_minutes_and_trigger_at_most_51785a43" formatted="false">"Meldingen worden elke 15 minuten gecontroleerd en maximaal eenmaal per uur geactiveerd."</string>
@@ -198,6 +199,7 @@
     <string name="l10n_broadcast_failed_s_99ac586d" formatted="false">"Uitzenden mislukt: %1$s"</string>
     <string name="l10n_broadcasting_01aaf862" formatted="false">"Uitzenden…"</string>
     <string name="l10n_built_in_1f439481" formatted="false">"Ingebouwd"</string>
+    <string name="l10n_built_in_tor_cf1db6e4" formatted="false">"Ingebouwde Tor"</string>
     <string name="l10n_but_a_rating_really_helps_people_find_monero_one_i_ll_n_5af2ce08" formatted="false">"Maar een beoordeling helpt mensen echt om Monero One te vinden. Ik vraag het nooit meer."</string>
     <string name="l10n_camera_permission_required_9407beac" formatted="false">"Cameratoestemming vereist"</string>
     <string name="l10n_camera_input_not_supported_55e44330" formatted="false">"Camera-invoer wordt niet ondersteund"</string>
@@ -338,6 +340,7 @@
     <string name="l10n_create_wallet_726aa71c" formatted="false">"Maak portemonnee aan"</string>
     <string name="l10n_create_a_fresh_wallet_or_restore_one_from_its_seed_phra_675edab8" formatted="false">"Maak een nieuwe wallet of herstel er een met de herstelzin. Je bestaande pincode wordt gebruikt."</string>
     <string name="l10n_create_a_new_wallet_or_restore_an_existing_one_from_you_fbf64730" formatted="false">"Maak een nieuwe portemonnee aan of herstel een bestaande met je seedzin."</string>
+    <string name="l10n_create_or_restore_a_wallet_that_also_needs_a_passphrase_1f9f6e23" formatted="false">"Maak of herstel een portemonnee die ook een wachtzin nodig heeft. Zet Een wachtzin gebruiken aan."</string>
     <string name="l10n_create_subaddresses_for_better_privacy_when_receiving_p_1fdc2fc3" formatted="false">"Maak subadressen aan voor meer privacy bij het ontvangen van betalingen."</string>
     <string name="l10n_created_d70b9e24" formatted="false">"Aangemaakt"</string>
     <string name="l10n_creates_a_new_subaddress_for_receiving_monero_e42be3bd" formatted="false">"Maakt een nieuw subadres aan om Monero te ontvangen"</string>
@@ -814,6 +817,7 @@
     <string name="l10n_permanently_delete_all_wallets_from_device_3b99fe4b" formatted="false">"Verwijdert elke portemonnee van dit apparaat. Herstellen met de seedzin blijft mogelijk."</string>
     <string name="l10n_permission_denied_866a0a58" formatted="false">"Toestemming geweigerd"</string>
     <string name="l10n_personal_wallet_9544fbaa" formatted="false">"Persoonlijke portemonnee"</string>
+    <string name="l10n_pick_24h_1w_1m_or_1y_and_tap_the_eye_to_hide_your_balan_bda72041" formatted="false">"Kies 24H, 1W, 1M of 1Y, en tik op het oog om je saldo te verbergen."</string>
     <string name="l10n_pick_the_day_you_created_this_wallet_to_skip_older_bloc_5f5fcc68" formatted="false">"Kies de dag waarop je deze portemonnee hebt aangemaakt om oudere blokken over te slaan."</string>
     <string name="l10n_please_confirm_that_you_have_safely_stored_your_seed_ph_6659a8f8" formatted="false">"Bevestig dat je je seedzin hebt opgeschreven om door te gaan"</string>
     <string name="l10n_please_enable_always_location_access_in_settings_to_use_e9e352b4" formatted="false">"Schakel locatietoegang ‘Altijd’ in bij Instellingen om Vertrouwde locaties te gebruiken."</string>
@@ -997,6 +1001,7 @@
     <string name="l10n_see_the_message_below_and_try_again_f84a4c89" formatted="false">"Lees het bericht hieronder en probeer het opnieuw."</string>
     <string name="l10n_seed_copied_df4318a6" formatted="false">"Seedzin gekopieerd"</string>
     <string name="l10n_seed_phrase_04c9c91b" formatted="false">"Seedzin"</string>
+    <string name="l10n_seed_passphrases_8aebcd02" formatted="false">"Wachtzinnen voor je seed"</string>
     <string name="l10n_seed_phrase_copied_48c2edb4" formatted="false">"Seedzin gekopieerd"</string>
     <string name="l10n_seed_phrase_doesn_t_match_current_wallet_393d3429" formatted="false">"Seedzin hoort niet bij huidige portemonnee"</string>
     <string name="l10n_seed_phrase_input_ebada050" formatted="false">"Invoerveld seedzin"</string>
@@ -1019,6 +1024,7 @@
     <string name="l10n_send_maximum_amount_69c19f14" formatted="false">"Verzend maximaal bedrag"</string>
     <string name="l10n_send_me_s_xmr_at_this_address_s_f46bae9e" formatted="false">"Stuur me %1$s XMR naar dit adres:\n\n%2$s"</string>
     <string name="l10n_send_me_monero_xmr_at_this_address_s_b252c9ed" formatted="false">"Stuur me Monero (XMR) naar dit adres:\n\n%1$s"</string>
+    <string name="l10n_send_tells_you_why_part_of_your_balance_cannot_be_sent__7c5b3dfd" formatted="false">"Verzend vertelt je waarom een deel van je saldo nog niet verstuurd kan worden."</string>
     <string name="l10n_send_to_s_eb35ff2a" formatted="false">"Verzend naar %1$s"</string>
     <string name="l10n_send_to_a_name_ae1d1417" formatted="false">"Verzend naar een naam"</string>
     <string name="l10n_send_transaction_7bc085c4" formatted="false">"Verzend transactie"</string>
@@ -1245,6 +1251,7 @@
     <string name="l10n_try_another_time_range_851cbdf5" formatted="false">"Probeer een andere periode."</string>
     <string name="l10n_turkish_lira_ec6bf20b" formatted="false">"Turkse lira"</string>
     <string name="l10n_turn_on_1154e7fb" formatted="false">"Schakel in"</string>
+    <string name="l10n_turn_on_use_tor_in_sync_settings_remote_node_the_app_ru_99bf54b0" formatted="false">"Zet Gebruik Tor aan in Synchronisatie-instellingen &gt; Externe node. De app draait Tor zelf, dus je hebt Orbot niet meer nodig."</string>
     <string name="l10n_type_baaddf70" formatted="false">"Type"</string>
     <string name="l10n_type_the_6_digit_code_shown_on_the_trezor_screen_56aaf3f5" formatted="false">"Typ de 6-cijferige code die op het scherm van de Trezor staat."</string>
     <string name="l10n_url_is_required_0a588399" formatted="false">"URL is vereist"</string>
@@ -1277,6 +1284,7 @@
     <string name="l10n_update_restore_height_2b00103e" formatted="false">"Werk herstelhoogte bij"</string>
     <string name="l10n_update_restore_height_ebec1431" formatted="false">"Herstelhoogte bijwerken?"</string>
     <string name="l10n_update_your_wallet_pin_384f8403" formatted="false">"Wijzig PIN"</string>
+    <string name="l10n_updated_to_monero_0_18_5_4_7db97a78" formatted="false">"Bijgewerkt naar Monero 0.18.5.4."</string>
     <string name="l10n_use_s_04064ec0" formatted="false">"Gebruik %1$s"</string>
     <string name="l10n_use_biometrics_11377f11" formatted="false">"Biometrie"</string>
     <string name="l10n_use_new_address_4d01a4ee" formatted="false">"Nieuw adres gebruiken"</string>
@@ -1352,6 +1360,7 @@
     <string name="l10n_when_you_re_inside_a_trusted_zone_your_wallet_checks_fo_77346de8" formatted="false">"Als je in een vertrouwde zone bent, controleert je portemonnee op optimale momenten op nieuwe transacties."</string>
     <string name="l10n_whoever_opens_it_claims_the_funds_in_monero_one_in_send_989ec286" formatted="false">"Wie hem opent, ontvangt het geld in Monero One. Kies in Verzend voor Link."</string>
     <string name="l10n_widget_7dd7a28c" formatted="false">"Widget"</string>
+    <string name="l10n_widgets_1fda79ff" formatted="false">"Widgets"</string>
     <string name="l10n_will_scan_from_the_beginning_29785ed9" formatted="false">"Scant vanaf het begin"</string>
     <string name="l10n_will_scan_from_the_beginning_slower_ce4e8589" formatted="false">"Scant vanaf het begin (langzamer)"</string>
     <string name="l10n_with_tor_on_wallet_sync_prices_and_name_lookups_go_thro_c465a65c" formatted="false">"Met Tor aan lopen de synchronisatie van je portemonnee, prijzen en naamopzoekingen via je Tor-proxy."</string>

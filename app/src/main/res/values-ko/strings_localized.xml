@@ -121,6 +121,7 @@
     <string name="l10n_adjust_to_explore_the_balance_and_activity_at_each_time_fc6ccd58" formatted="false">"조정하여 각 시점의 잔액과 활동을 살펴보세요. ‘지금’으로 돌아가면 현재 지갑이 표시됩니다."</string>
     <string name="l10n_after_a_payment_arrives_receive_shows_a_new_address_old_579be71c" formatted="false">"결제를 받으면 받기에 새 주소가 표시됩니다. 이전 주소도 계속 사용할 수 있습니다."</string>
     <string name="l10n_after_an_address_receives_a_payment_receive_shows_a_new_6052e0da" formatted="false">"주소로 결제를 받으면 받기 화면에 사용하지 않은 새 주소가 표시됩니다. 이전 주소도 계속 사용할 수 있습니다."</string>
+    <string name="l10n_after_the_update_enter_your_pin_once_to_turn_fingerprin_130287b0" formatted="false">"업데이트 후 PIN을 한 번 입력하면 지문 잠금 해제가 다시 켜집니다."</string>
     <string name="l10n_alert_type_bd47a0b1" formatted="false">"알림 유형"</string>
     <string name="l10n_alert_when_price_goes_f6934c4d" formatted="false">"알림 조건"</string>
     <string name="l10n_alerts_are_checked_every_15_minutes_and_trigger_at_most_51785a43" formatted="false">"알림은 15분마다 확인되며 최대 시간당 한 번 발생합니다."</string>
@@ -198,6 +199,7 @@
     <string name="l10n_broadcast_failed_s_99ac586d" formatted="false">"전송 실패: %1$s"</string>
     <string name="l10n_broadcasting_01aaf862" formatted="false">"전송 중…"</string>
     <string name="l10n_built_in_1f439481" formatted="false">"내장"</string>
+    <string name="l10n_built_in_tor_cf1db6e4" formatted="false">"내장 Tor"</string>
     <string name="l10n_but_a_rating_really_helps_people_find_monero_one_i_ll_n_5af2ce08" formatted="false">"그래도 평점은 사람들이 Monero One을 찾는 데 정말 도움이 돼요. 다시는 부탁하지 않을게요."</string>
     <string name="l10n_camera_permission_required_9407beac" formatted="false">"카메라 권한 필요"</string>
     <string name="l10n_camera_input_not_supported_55e44330" formatted="false">"카메라 입력이 지원되지 않음"</string>
@@ -338,6 +340,7 @@
     <string name="l10n_create_wallet_726aa71c" formatted="false">"지갑 만들기"</string>
     <string name="l10n_create_a_fresh_wallet_or_restore_one_from_its_seed_phra_675edab8" formatted="false">"새 지갑을 만들거나 시드 문구로 복원하세요. 기존 PIN을 사용합니다."</string>
     <string name="l10n_create_a_new_wallet_or_restore_an_existing_one_from_you_fbf64730" formatted="false">"새 지갑을 만들거나 시드 문구로 기존 지갑을 복원하세요."</string>
+    <string name="l10n_create_or_restore_a_wallet_that_also_needs_a_passphrase_1f9f6e23" formatted="false">"암호 문구도 필요한 지갑을 만들거나 복원하세요. 암호 문구 사용을 켜세요."</string>
     <string name="l10n_create_subaddresses_for_better_privacy_when_receiving_p_1fdc2fc3" formatted="false">"결제를 받을 때 개인정보를 더 잘 보호하려면 하위 주소를 생성하세요."</string>
     <string name="l10n_created_d70b9e24" formatted="false">"생성일"</string>
     <string name="l10n_creates_a_new_subaddress_for_receiving_monero_e42be3bd" formatted="false">"Monero를 받을 새 하위 주소를 생성합니다"</string>
@@ -814,6 +817,7 @@
     <string name="l10n_permanently_delete_all_wallets_from_device_3b99fe4b" formatted="false">"이 기기에서 모든 지갑을 제거합니다. 시드 문구로 계속 복구할 수 있습니다."</string>
     <string name="l10n_permission_denied_866a0a58" formatted="false">"권한 거부됨"</string>
     <string name="l10n_personal_wallet_9544fbaa" formatted="false">"개인 지갑"</string>
+    <string name="l10n_pick_24h_1w_1m_or_1y_and_tap_the_eye_to_hide_your_balan_bda72041" formatted="false">"24H, 1W, 1M, 1Y 중에서 고르고, 눈 아이콘을 탭해 잔액을 숨기세요."</string>
     <string name="l10n_pick_the_day_you_created_this_wallet_to_skip_older_bloc_5f5fcc68" formatted="false">"이 지갑을 만든 날을 선택하면 이전 블록을 건너뜁니다."</string>
     <string name="l10n_please_confirm_that_you_have_safely_stored_your_seed_ph_6659a8f8" formatted="false">"계속하려면 시드 문구를 적어 두었는지 확인하세요"</string>
     <string name="l10n_please_enable_always_location_access_in_settings_to_use_e9e352b4" formatted="false">"신뢰할 수 있는 위치를 사용하려면 설정에서 ‘항상’ 위치 접근을 활성화하세요."</string>
@@ -997,6 +1001,7 @@
     <string name="l10n_see_the_message_below_and_try_again_f84a4c89" formatted="false">"아래 메시지를 확인하고 다시 시도하세요."</string>
     <string name="l10n_seed_copied_df4318a6" formatted="false">"시드 복사됨"</string>
     <string name="l10n_seed_phrase_04c9c91b" formatted="false">"시드 문구"</string>
+    <string name="l10n_seed_passphrases_8aebcd02" formatted="false">"시드 암호 문구"</string>
     <string name="l10n_seed_phrase_copied_48c2edb4" formatted="false">"시드 문구 복사됨"</string>
     <string name="l10n_seed_phrase_doesn_t_match_current_wallet_393d3429" formatted="false">"시드 문구가 현재 지갑과 일치하지 않음"</string>
     <string name="l10n_seed_phrase_input_ebada050" formatted="false">"시드 문구 입력"</string>
@@ -1019,6 +1024,7 @@
     <string name="l10n_send_maximum_amount_69c19f14" formatted="false">"최대 금액 보내기"</string>
     <string name="l10n_send_me_s_xmr_at_this_address_s_f46bae9e" formatted="false">"이 주소로 %1$s XMR을 보내 주세요:\n\n%2$s"</string>
     <string name="l10n_send_me_monero_xmr_at_this_address_s_b252c9ed" formatted="false">"이 주소로 Monero(XMR)를 보내 주세요:\n\n%1$s"</string>
+    <string name="l10n_send_tells_you_why_part_of_your_balance_cannot_be_sent__7c5b3dfd" formatted="false">"보내기에서 잔액의 일부를 아직 보낼 수 없는 이유를 알려 줍니다."</string>
     <string name="l10n_send_to_s_eb35ff2a" formatted="false">"%1$s 주소로 보내기"</string>
     <string name="l10n_send_to_a_name_ae1d1417" formatted="false">"이름으로 보내기"</string>
     <string name="l10n_send_transaction_7bc085c4" formatted="false">"거래 보내기"</string>
@@ -1245,6 +1251,7 @@
     <string name="l10n_try_another_time_range_851cbdf5" formatted="false">"다른 기간을 선택해 보세요."</string>
     <string name="l10n_turkish_lira_ec6bf20b" formatted="false">"튀르키예 리라"</string>
     <string name="l10n_turn_on_1154e7fb" formatted="false">"켜기"</string>
+    <string name="l10n_turn_on_use_tor_in_sync_settings_remote_node_the_app_ru_99bf54b0" formatted="false">"동기화 설정 &gt; 원격 노드에서 Tor 사용을 켜세요. 앱이 Tor를 직접 실행하므로 더 이상 Orbot이 필요 없습니다."</string>
     <string name="l10n_type_baaddf70" formatted="false">"유형"</string>
     <string name="l10n_type_the_6_digit_code_shown_on_the_trezor_screen_56aaf3f5" formatted="false">"Trezor 화면에 표시된 6자리 코드를 입력하세요."</string>
     <string name="l10n_url_is_required_0a588399" formatted="false">"URL이 필요합니다"</string>
@@ -1277,6 +1284,7 @@
     <string name="l10n_update_restore_height_2b00103e" formatted="false">"복원 높이 업데이트"</string>
     <string name="l10n_update_restore_height_ebec1431" formatted="false">"복원 높이를 업데이트하시겠습니까?"</string>
     <string name="l10n_update_your_wallet_pin_384f8403" formatted="false">"PIN 변경"</string>
+    <string name="l10n_updated_to_monero_0_18_5_4_7db97a78" formatted="false">"Monero 0.18.5.4로 업데이트했습니다."</string>
     <string name="l10n_use_s_04064ec0" formatted="false">"%1$s 사용"</string>
     <string name="l10n_use_biometrics_11377f11" formatted="false">"생체 인식"</string>
     <string name="l10n_use_new_address_4d01a4ee" formatted="false">"새 주소 사용"</string>
@@ -1352,6 +1360,7 @@
     <string name="l10n_when_you_re_inside_a_trusted_zone_your_wallet_checks_fo_77346de8" formatted="false">"신뢰 구역 안에 있을 때 지갑이 최적의 시간에 새 거래를 확인합니다."</string>
     <string name="l10n_whoever_opens_it_claims_the_funds_in_monero_one_in_send_989ec286" formatted="false">"링크를 연 사람이 Monero One에서 자금을 받습니다. 보내기에서 링크를 선택하세요."</string>
     <string name="l10n_widget_7dd7a28c" formatted="false">"위젯"</string>
+    <string name="l10n_widgets_1fda79ff" formatted="false">"위젯"</string>
     <string name="l10n_will_scan_from_the_beginning_29785ed9" formatted="false">"처음부터 스캔합니다"</string>
     <string name="l10n_will_scan_from_the_beginning_slower_ce4e8589" formatted="false">"처음부터 스캔합니다(더 느림)"</string>
     <string name="l10n_with_tor_on_wallet_sync_prices_and_name_lookups_go_thro_c465a65c" formatted="false">"Tor를 켜면 지갑 동기화, 가격, 이름 조회가 Tor 프록시를 거칩니다."</string>
