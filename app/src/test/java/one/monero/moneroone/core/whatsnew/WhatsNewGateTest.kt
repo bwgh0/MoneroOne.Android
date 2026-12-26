@@ -1,5 +1,6 @@
 package one.monero.moneroone.core.whatsnew
 
+import one.monero.moneroone.core.locale.localizedStrings
 import one.monero.moneroone.core.wallet.FakeSharedPreferences
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -214,5 +215,18 @@ class WhatsNewGateTest {
         assertEquals(v11, shipped?.version)
         assertEquals(5, shipped?.highlights?.size)
         assertEquals(9, shipped?.improvements?.size)
+    }
+
+    @Test
+    fun `the shipped notes have a 1_1_2 entry with three highlights, all translated`() {
+        val shipped = WhatsNewNotes.newest(NotesVersion(1, 1, 2))
+        assertEquals(NotesVersion(1, 1, 2), shipped?.version)
+        assertEquals(
+            listOf(WhatsNewGlyph.TOR, WhatsNewGlyph.PASSPHRASE, WhatsNewGlyph.WIDGETS),
+            shipped?.highlights?.map { it.glyph }
+        )
+        assertEquals(4, shipped?.improvements?.size)
+        val texts = shipped!!.highlights.flatMap { listOf(it.title, it.text) } + shipped.improvements
+        texts.forEach { assertTrue(it, it in localizedStrings) }
     }
 }

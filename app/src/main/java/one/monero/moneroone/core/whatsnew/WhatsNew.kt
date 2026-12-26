@@ -37,7 +37,7 @@ data class NotesVersion(val major: Int, val minor: Int, val patch: Int = 0) : Co
 }
 
 /** The glyph on a highlight's tile. */
-enum class WhatsNewGlyph { TRANSFER, LINK, CONTACTS, AT, KEY }
+enum class WhatsNewGlyph { TRANSFER, LINK, CONTACTS, AT, KEY, TOR, PASSPHRASE, WIDGETS }
 
 /** One highlight row: English source strings, translated with `tr` when shown. */
 data class WhatsNewHighlight(val glyph: WhatsNewGlyph, val title: String, val text: String)
@@ -90,6 +90,32 @@ object WhatsNewNotes {
                 "Fixes for custom node logins.",
                 "With Tor on, wallet sync, prices and name lookups go through your Tor proxy.",
                 "Fixed a crash when you create a wallet or set a wallet birthday with some phone languages.",
+                "General stability improvements and bug fixes."
+            )
+        ),
+        WhatsNewEntry(
+            version = NotesVersion(1, 1, 2),
+            highlights = listOf(
+                WhatsNewHighlight(
+                    WhatsNewGlyph.TOR,
+                    "Built-in Tor",
+                    "Turn on Use Tor in Sync Settings > Remote Node. The app runs Tor itself, so you no longer need Orbot."
+                ),
+                WhatsNewHighlight(
+                    WhatsNewGlyph.PASSPHRASE,
+                    "Seed passphrases",
+                    "Create or restore a wallet that also needs a passphrase. Turn on Use a Passphrase."
+                ),
+                WhatsNewHighlight(
+                    WhatsNewGlyph.WIDGETS,
+                    "Widgets",
+                    "Pick 24H, 1W, 1M or 1Y, and tap the eye to hide your balance."
+                )
+            ),
+            improvements = listOf(
+                "Send tells you why part of your balance cannot be sent yet.",
+                "Updated to Monero 0.18.5.4.",
+                "After the update, enter your PIN once to turn fingerprint unlock back on.",
                 "General stability improvements and bug fixes."
             )
         )

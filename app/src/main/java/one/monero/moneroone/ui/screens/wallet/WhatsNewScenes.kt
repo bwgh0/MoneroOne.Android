@@ -124,6 +124,21 @@ import java.math.BigDecimal
 import java.math.RoundingMode
 import kotlin.math.min
 import kotlin.math.roundToInt
+import androidx.compose.foundation.layout.height
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import one.monero.moneroone.core.network.TorMode
+import one.monero.moneroone.ui.components.GlassSegmentedPicker
+import one.monero.moneroone.ui.components.MoneroLogo
+import one.monero.moneroone.ui.components.MoneroSwitch
+import one.monero.moneroone.ui.components.StatusDot
 
 /*
  * The pictures of the What's New cards (iOS WhatsNewScenes.swift). Each one is laid out at its
@@ -137,7 +152,8 @@ private fun WhatsNewGlyph.nativeWidth(): Dp = when (this) {
     WhatsNewGlyph.TRANSFER -> 370.dp
     WhatsNewGlyph.LINK -> LINK_W.dp
     WhatsNewGlyph.CONTACTS -> 320.dp
-    WhatsNewGlyph.AT, WhatsNewGlyph.KEY -> 300.dp
+    WhatsNewGlyph.AT, WhatsNewGlyph.KEY, WhatsNewGlyph.PASSPHRASE -> 300.dp
+    WhatsNewGlyph.TOR, WhatsNewGlyph.WIDGETS -> 320.dp
 }
 
 /** The picture of one feature, centered in the space it gets, scaled to fit it. [animated]: the link and Transfer play their loops. */
@@ -157,6 +173,9 @@ internal fun WhatsNewScenePicture(glyph: WhatsNewGlyph, modifier: Modifier = Mod
                 WhatsNewGlyph.CONTACTS -> ContactsStill()
                 WhatsNewGlyph.AT -> NameStill()
                 WhatsNewGlyph.KEY -> SeedStill()
+                WhatsNewGlyph.TOR -> TorStill()
+                WhatsNewGlyph.PASSPHRASE -> PassphraseStill()
+                WhatsNewGlyph.WIDGETS -> WidgetsStill()
                 WhatsNewGlyph.LINK, WhatsNewGlyph.TRANSFER -> Unit
             }
         }
@@ -767,6 +786,225 @@ private fun seedSceneWords(locale: Locale): List<String> {
             listOf("幕", "树", "抬", "嘴", "胜")
         }
         else -> listOf("tuesday", "gnome", "vexed", "sapling", "jaded")
+    }
+}
+
+// MARK: Built-in Tor
+
+/** Remote Node's Tor card (TorProxySection): Use Tor on, Built-in, connected. */
+@Composable
+private fun TorStill() {
+    val secondary = MaterialTheme.colorScheme.onSurfaceVariant
+    val divider = MaterialTheme.colorScheme.outlineVariant
+    Column(Modifier.fillMaxWidth().scenePart(RoundedCornerShape(16.dp))) {
+        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(tr("Use Tor"), style = MaterialTheme.typography.titleSmall)
+                Text(
+                    tr("Wallet sync, prices and name lookups go through Tor."),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = secondary
+                )
+            }
+            MoneroSwitch(checked = true, onCheckedChange = null)
+        }
+        HorizontalDivider(Modifier.padding(start = 16.dp), color = divider)
+        GlassSegmentedPicker(
+            options = TorMode.entries,
+            selectedOption = TorMode.BuiltIn,
+            onOptionSelected = {},
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+            labelSelector = { tr(if (it == TorMode.BuiltIn) "Built-in" else "Custom proxy") }
+        )
+        HorizontalDivider(Modifier.padding(start = 16.dp), color = divider)
+        Row(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+            StatusDot(SuccessGreen)
+            Spacer(Modifier.width(8.dp))
+            Text(tr("Connected to Tor"), style = MaterialTheme.typography.bodySmall, color = secondary)
+        }
+    }
+}
+
+// MARK: Seed passphrases
+
+/** The last seed words (as the seed picture), then Use a Passphrase on with a hidden passphrase. */
+@Composable
+private fun PassphraseStill() {
+    val words = seedSceneWords(LocalConfiguration.current.locales[0])
+    val secondary = MaterialTheme.colorScheme.onSurfaceVariant
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            SceneSeedCell(24, words[3], Modifier.weight(1f))
+            SceneSeedCell(25, words[4], Modifier.weight(1f))
+        }
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .scenePart(RoundedCornerShape(16.dp))
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Row(Modifier.heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = tr("Use a Passphrase"),
+                    style = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier.weight(1f)
+                )
+                Spacer(Modifier.width(8.dp))
+                MoneroSwitch(checked = true, onCheckedChange = null)
+            }
+            // The passphrase field (54, radius 12, the cell fill in a card), hidden, with its eye.
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 54.dp)
+                    .background(CellFill, RoundedCornerShape(12.dp))
+                    .padding(start = 16.dp, end = 12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "\u2022".repeat(12),
+                    style = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier.weight(1f),
+                    maxLines = 1
+                )
+                Icon(Icons.Default.Visibility, contentDescription = null, tint = secondary, modifier = Modifier.size(24.dp))
+            }
+        }
+    }
+}
+
+// MARK: Widgets
+
+/** A made-up week of prices for the Price widget's chart: no network, the same on every phone. */
+private val widgetSceneWeek = listOf(
+    1.000, 0.991, 1.004, 0.998, 1.012, 1.021, 1.015, 1.009, 1.026, 1.034,
+    1.028, 1.041, 1.037, 1.049, 1.044, 1.052, 1.047, 1.058, 1.066, 1.061
+)
+
+private const val WIDGET_SCENE_PRICE = 412.37
+
+/**
+ * The Price widget on 1W (iOS and Android widgets: 24H 1W 1M 1Y, the chosen range in brand) over
+ * the Wallet widget with its amounts hidden by the eye. Sample values only.
+ */
+@Composable
+private fun WidgetsStill() {
+    val brand = MoneroTheme.colors.brand
+    val green = SuccessGreen
+    val secondary = MaterialTheme.colorScheme.onSurfaceVariant
+    val symbol = LocalWhatsNewFiat.current?.symbol ?: "$"
+    val change = (widgetSceneWeek.last() / widgetSceneWeek.first() - 1) * 100
+    val changeText = "+" + NumberFormat.getNumberInstance(Locale.getDefault()).apply {
+        minimumFractionDigits = 2
+        maximumFractionDigits = 2
+    }.format(change) + "%"
+    val shape = RoundedCornerShape(20.dp)
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .scenePart(shape)
+                .padding(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(20.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    MoneroLogo(size = 24.dp)
+                    Text("Monero", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                }
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        text = formatFiatAmount(WIDGET_SCENE_PRICE, symbol),
+                        style = MaterialTheme.typography.titleLarge.copy(fontFamily = MonoFamily),
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1
+                    )
+                    Text(
+                        text = changeText,
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = green,
+                        modifier = Modifier
+                            .background(green.copy(alpha = 0.15f), CapsuleShape)
+                            .padding(horizontal = 6.dp, vertical = 2.dp)
+                    )
+                }
+            }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(Modifier.fillMaxWidth()) {
+                    for (range in listOf("24H", "1W", "1M", "1Y")) {
+                        Text(
+                            text = range,
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Medium,
+                            color = if (range == "1W") brand else MoneroTheme.colors.gray,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                }
+                WidgetSceneChart(brand, Modifier.fillMaxWidth().height(72.dp))
+            }
+        }
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .scenePart(shape)
+                .padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            MoneroLogo(size = 28.dp)
+            Spacer(Modifier.width(8.dp))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    text = tr("Everyday Spending"),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text("\u25CF " + tr("Synced"), style = MaterialTheme.typography.labelSmall, color = green, maxLines = 1)
+            }
+            Column(horizontalAlignment = Alignment.End) {
+                // The eye hides the amounts as dots, as WalletWidget does.
+                Text("\u2022".repeat(6), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text("XMR", style = MaterialTheme.typography.labelSmall, color = MoneroTheme.colors.gray)
+                    Icon(Icons.Default.VisibilityOff, contentDescription = null, tint = secondary, modifier = Modifier.size(16.dp))
+                }
+            }
+        }
+    }
+}
+
+/** The widget chart's marks (PriceWidget drawSeries): a brand line over a brand fill from 40% to 0. */
+@Composable
+private fun WidgetSceneChart(brand: androidx.compose.ui.graphics.Color, modifier: Modifier) {
+    Canvas(modifier) {
+        val low = widgetSceneWeek.min()
+        val span = (widgetSceneWeek.max() - low).takeIf { it > 0 } ?: 1.0
+        val stroke = 2.dp.toPx()
+        val top = stroke
+        val bottom = size.height
+        val points = widgetSceneWeek.mapIndexed { i, v ->
+            Offset(
+                i * size.width / (widgetSceneWeek.size - 1),
+                (top + (1 - (v - low) / span) * (bottom - top - stroke)).toFloat()
+            )
+        }
+        val line = Path().apply {
+            moveTo(points.first().x, points.first().y)
+            points.drop(1).forEach { lineTo(it.x, it.y) }
+        }
+        val fill = Path().apply {
+            addPath(line)
+            lineTo(points.last().x, bottom)
+            lineTo(points.first().x, bottom)
+            close()
+        }
+        drawPath(fill, Brush.verticalGradient(listOf(brand.copy(alpha = 0.4f), brand.copy(alpha = 0f)), startY = 0f, endY = bottom))
+        drawPath(line, brand, style = Stroke(width = stroke, cap = StrokeCap.Round, join = StrokeJoin.Round))
     }
 }
 
