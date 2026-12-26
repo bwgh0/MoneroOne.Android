@@ -1,0 +1,6 @@
+- Built-in Tor. Turn on Use Tor, and the app runs Tor itself. You no longer need Orbot.
+- Seed passphrases. Restore or create a wallet that also needs a passphrase.
+- Widgets. Pick 24H, 1W, 1M or 1Y, and tap the eye to hide your balance.
+- Send tells you why part of your balance cannot be sent yet.
+- Updated to Monero 0.18.5.4.
+- General stability improvements and bug fixes.
